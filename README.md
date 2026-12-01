@@ -3,6 +3,7 @@
 Tern 官方文档的非官方简体中文翻译，按页面完整翻译并尽量保持上游结构。
 
 - 在线文档：[Tern 中文文档](https://explorer-cc.github.io/tern-doc-zh/)
+- [更新日志](tern-update-logs/README.md)：按版本查看软件发布公告，中文与英文原文逐条对照。新增公告时，在 `tern-update-logs/versions/` 下以版本号命名 Markdown 文件，并更新归档索引。软件版本与 SDK 文档的同步日期无关。
 - 上游文档：[docs.stencil.so/tern](https://docs.stencil.so/tern/)
 - Tern SDK：[stencil-hq/tern-sdk](https://github.com/stencil-hq/tern-sdk)
 - 参考实现：[Aieguu/omp-docs-cn](https://github.com/aieguu/omp-docs-cn)
@@ -90,3 +91,5 @@ GitHub Actions 在 `main` 更新后构建并发布到 GitHub Pages。首次部�
 本站原创站点代码、配置和维护脚本采用 [MIT License](LICENSE)，版权署名为 `tern-docs-zh contributors`。许可证选择参考 [aieguu/omp-docs-cn 的 MIT License](https://github.com/Aieguu/omp-docs-cn/blob/main/LICENSE)，不沿用其作者署名。
 
 Tern 官方文档原文、对应中文译文、上游示例代码及 `docs/assets/` 中的官方图片不纳入本站 MIT 授权范围，相关权利仍归原权利人，并按各自适用的许可处理。官方文档和图示的翻译、再发布授权尚未确认；本站的 MIT 声明不构成对这些内容的重新授权，也不表示已经取得公开再发布许可。第三方依赖保留各自许可证。
+
+`tern-update-logs/` 收录的 Tern 软件发布公告及其译文也不在本站 MIT 授权范围内。

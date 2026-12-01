@@ -71,6 +71,7 @@ export default withMermaid(defineConfig({
       { text: "指南", link: "/guides/getting-started" },
       { text: "Surface Protocol", link: "/protocol/" },
       { text: "API 参考", link: "/reference/api" },
+      { text: "更新日志", link: "/updates/" },
       { text: "上游文档", link: "https://docs.stencil.so/tern/" },
       { text: "源码", link: "https://github.com/stencil-hq/tern-sdk" }
     ],

@@ -127,6 +127,8 @@ async function checkExtraPages(dir, prefix = "") {
     if (entry.name.startsWith(".")) continue;
     const path = join(dir, entry.name);
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    // Update pages come from the release archive, not the upstream SDK manual.
+    if (relative === "updates/[release].md" || relative === "updates/pending.md") continue;
     if (entry.isDirectory()) await checkExtraPages(path, relative);
     else if (entry.name.endsWith(".md") && !(relative in pageMap)) {
       errors.push(`No upstream page mapping for docs/${relative}`);
