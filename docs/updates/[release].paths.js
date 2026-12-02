@@ -48,9 +48,8 @@ export default {
       return oldBookmark(release, anchor)
     })
     const pending = readFileSync(new URL('../pending.md', versions), 'utf8')
-    const range = pending.match(/\*\*(\d+\.\d+\.\d+–\d+\.\d+\.\d+)\*\*/)?.[1]
-    if (!range) throw new Error('Missing version range in pending.md')
-    notes.push(`## ${range} {#pending}`, '以下是软件内的跨版本公告。原文未注明每条变更属于哪个小版本。', chineseBody(pending))
+    notes.push('<section id="pending" aria-label="待核实版本的条目">', '<h2>待核实版本的条目</h2>',
+      '以下条目来自软件内的更新说明，目前无法从逐版公告中确认所属版本。', chineseBody(pending), '</section>')
     pages.push(oldBookmark('pending', 'pending'), { params: { release: 'index' }, content: notes.join('\n\n') })
     return pages
   },
