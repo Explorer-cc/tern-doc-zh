@@ -3,7 +3,7 @@
 Tern 官方文档的非官方简体中文翻译，按页面完整翻译并尽量保持上游结构。
 
 - 在线文档：[Tern 中文文档](https://explorer-cc.github.io/tern-doc-zh/)
-- [更新日志](tern-update-logs/README.md)：按版本查看软件发布公告，中文与英文原文逐条对照。新增公告时，在 `tern-update-logs/versions/` 下以版本号命名 Markdown 文件，并更新归档索引。软件版本与 SDK 文档的同步日期无关。
+- [更新日志](https://explorer-cc.github.io/tern-doc-zh/updates/)：同页阅读各版本的中文公告，用版本号书签跳转。中英对照保存在[维护归档](tern-update-logs/README.md)，新增公告时在 `tern-update-logs/versions/` 下以版本号命名 Markdown 文件，并更新归档索引。
 - 上游文档：[docs.stencil.so/tern](https://docs.stencil.so/tern/)
 - Tern SDK：[stencil-hq/tern-sdk](https://github.com/stencil-hq/tern-sdk)
 - 参考实现：[Aieguu/omp-docs-cn](https://github.com/aieguu/omp-docs-cn)
