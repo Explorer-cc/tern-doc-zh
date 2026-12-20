@@ -42,11 +42,14 @@ export default {
       const source = readFileSync(new URL(name, versions), 'utf8')
       const date = source.match(/^# Tern \S+ \((\d{4}-\d{2}-\d{2})\)/m)?.[1]
       const build = source.match(/^> Build (`[^`]+`) · commit (`[^`]+`)/m)
-      if (!date || !build) throw new Error(`Missing release metadata in ${name}`)
+      const metadata = date && build
+        ? `${date} · 构建 ${build[1]} · 提交 ${build[2]}`
+        : source.match(/\[官方变更日志\]\([^)]+\)/)?.[0]
+      if (!metadata) throw new Error(`Missing release metadata in ${name}`)
       const anchor = `v${release.replaceAll('.', '-')}`
       // Keep existing #pending links at the newest release that contained those entries.
       if (release === '0.9.41') notes.push('<span id="pending"></span>')
-      notes.push(`## ${release} {#${anchor}}`, `${date} · 构建 ${build[1]} · 提交 ${build[2]}`, chineseBody(source))
+      notes.push(`## ${release} {#${anchor}}`, metadata, chineseBody(source))
       return oldBookmark(release, anchor)
     })
     pages.push(oldBookmark('pending', 'v0-9-41'), { params: { release: 'index' }, content: notes.join('\n\n') })
