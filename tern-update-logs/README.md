@@ -1,14 +1,14 @@
 # Tern 更新日志
 
-每个小版本对应一份 Markdown，按版本从新到旧排列。打开版本页即可逐条对照中文译文和英文原文。部分 Discord 公告为节选，页末保留了省略行数；[完整发布说明](https://build.stencil.so/tern)由 Stencil 提供。
+每个版本对应一份 Markdown，按版本从新到旧排列。打开版本页即可逐条对照中文译文和英文原文。
+
+归档以 [Stencil 官方构建记录](https://build.stencil.so/api/products/tern/builds) 中与版本号和提交哈希对应的 `notes` 为准。构建列表未收录的版本，保留已有公告，按 [Tern 官方变更日志（v1.0.0）](https://github.com/stencil-hq/tern/blob/v1.0.0/app/tern/CHANGELOG.md) 补齐缺少的条目。仅有变更日志可查的版本不标注日期、构建号和提交哈希。
 
 ## 1.0.x
 
 - [1.0.0 (2026-12-20)](versions/1.0.0.md)
 
 ## 0.9.x
-
-0.9.37、0.9.38、0.9.40 和 0.9.41 的完整说明见 [Stencil 官方构建记录](https://build.stencil.so/api/products/tern/builds)。按版本号和提交哈希找到对应构建后，可在 `notes` 字段查看原文。
 
 - [0.9.61 (2026-12-19)](versions/0.9.61.md)
 - [0.9.60 (2026-12-17)](versions/0.9.60.md)
@@ -104,8 +104,27 @@
 - [0.4.4 (2026-10-04)](versions/0.4.4.md)
 - [0.4.3 (2026-10-04)](versions/0.4.3.md)
 - [0.4.2 (2026-10-04)](versions/0.4.2.md)
+- [0.4.1](versions/0.4.1.md)
 - [0.4.0 (2026-10-03)](versions/0.4.0.md)
 
 ## 0.3.x
 
 - [0.3.1 (2026-10-03)](versions/0.3.1.md)
+- [0.3.0](versions/0.3.0.md)
+
+## 0.2.x
+
+- [0.2.8](versions/0.2.8.md)
+- [0.2.7](versions/0.2.7.md)
+- [0.2.6](versions/0.2.6.md)
+- [0.2.5](versions/0.2.5.md)
+- [0.2.4](versions/0.2.4.md)
+- [0.2.3](versions/0.2.3.md)
+- [0.2.2](versions/0.2.2.md)
+- [0.2.1](versions/0.2.1.md)
+- [0.2.0](versions/0.2.0.md)
+
+## 0.1.x
+
+- [0.1.2](versions/0.1.2.md)
+- [0.1.1](versions/0.1.1.md)
