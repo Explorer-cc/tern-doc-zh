@@ -21,7 +21,7 @@
 
 ## 命令
 
-Tern 有 174 个内置命令。`tern.override`、`cx:command`、`tern.bind` 和 `settings.json` 中的 `keybinds` 使用 id；命令面板行显示的是标签。带有 `:` 的 id 按值分别对应一个命令（`layout:rail`、`layout:float`、…）；每个值都是独立 id，单独的前缀（`layout`）不是命令。
+Tern 有 179 个内置命令。`tern.override`、`cx:command`、`tern.bind` 和 `settings.json` 中的 `keybinds` 使用 id；命令面板行显示的是标签。带有 `:` 的 id 按值分别对应一个命令（`layout:rail`、`layout:float`、…）；每个值都是独立 id，单独的前缀（`layout`）不是命令。
 
 ```lua
 tern.override("split_right", function(cx)
@@ -42,6 +42,7 @@ end)
 | `new_tab` | New tab（新建标签页） | ⌘T | Ctrl+Shift+T | |
 | `new_window` | New window（新建窗口） | ⌘N | Ctrl+Shift+N | |
 | `switch_session` | Switch session…（切换会话…） | ⌃⌘K | Ctrl+Shift+Space | 切换器聚焦时再次按下会将其关闭 |
+| `find_pane` | Find pane in all sessions…（在所有会话中查找窗格…） | ⌃⌥⌘K | Ctrl+Alt+Shift+Space | 命令面板的 Panes 范围按会话名称分组列出所有会话的窗格；按 ↵ 切换到窗格所在的会话并聚焦该窗格。面板聚焦时再次按下快捷键会将其关闭 |
 | `new_session` | New session（新建会话） | | | |
 | `rename_session` | Rename session…（重命名会话…） | | | |
 | `lock_session` | Lock session（锁定会话） | | | 会话锁定期间，此命令显示为当前选中状态 |
@@ -51,20 +52,23 @@ end)
 | `collapse_all_sessions` | Collapse all sessions（折叠全部会话） | | | 折叠垂直标签列表中的所有会话；折叠状态与窗口一同保存 |
 | `expand_all_sessions` | Expand all sessions（展开全部会话） | | | 展开垂直标签列表中的所有会话 |
 | `close_tab` | Close tab（关闭标签页） | ⌥⌘W | Ctrl+Shift+Q, Ctrl+Alt+Shift+W | 有破坏性 |
+| `reopen_closed_tab` | Reopen closed tab（重新打开已关闭的标签页） | ⌥⇧⌘T | Ctrl+Alt+Shift+U | 在原位重新打开上次关闭的标签页；命令面板的 Recently closed 下列出了其他已关闭的标签页 |
 | `next_tab` | Next tab（下一个标签页） | ⇧⌘] | Ctrl+Shift+→ | |
 | `previous_tab` | Previous tab（上一个标签页） | ⇧⌘[ | Ctrl+Shift+← | |
 | `next_tab_across_sessions` | Next tab across sessions（跨会话切换到下一个标签页） | | | 越过某会话的最后一个标签页后，切换到下一个会话的第一个标签页 |
 | `previous_tab_across_sessions` | Previous tab across sessions（跨会话切换到上一个标签页） | | | |
 | `move_tab_right` | Move tab right（将标签页右移） | | Ctrl+Shift+. | |
 | `move_tab_left` | Move tab left（将标签页左移） | | Ctrl+Shift+, | |
+| `move_tab_to_window` | Move tab to window…（将标签页移至窗口…） | | | 移动整个标签页，包括所有分屏（`tern move BLOCK window KEY --whole-tab`） |
 | `rename_tab` | Rename tab…（重命名标签页…） | ⇧⌘R | Ctrl+Alt+Shift+T | |
 | `show_previous_tab` | Show previous tab（显示上一个标签页） | ⌃⇧Tab | Ctrl+Shift+Tab | |
 | `tidy_tab_title` | Tidy tab title（整理标签页标题） | | | |
+| `copy_session_link` | Copy link to session（复制会话链接） | ⌥⇧⌘C | Ctrl+Alt+Shift+C | 复制当前聚焦的 omp 聊天的链接（从命令面板或标签页菜单调用时，复制该标签页中 omp 聊天的链接）。打开 `tern://omp` 链接会将 Tern 切到前台并显示该聊天；如果聊天块已关闭，则恢复其会话 |
 | `focus_tabs` | Focus tab list（聚焦标签列表） | | | |
 | `peek` | Peek at tabs（预览标签页） | ⌃⌥↓ | Ctrl+Alt+↓ | |
 | `mission_control` | Mission Control（任务控制） | ⌃⌥↑ | Ctrl+Alt+↑ | 在 Mission Control 和标签页预览中，方向键或 h/j/k/l 移动选择，Home/End 选择第一张或最后一张卡片，⏎ 或 Space 打开卡片，Esc 关闭 |
 | `park_pane` | Park pane（暂存窗格） | ⌃⇧↓ | Ctrl+Shift+↓ | 将聚焦窗格从其标签页移出，放入会话的暂存窗格中；其中的程序会继续运行。打开暂存窗格后再次执行会关闭它们 |
-| `parked_panes` | Parked panes（暂存窗格） | ⌃⇧↑ | Ctrl+Shift+↑ | 打开会话的暂存窗格并选中第一张卡片；已打开时，会将所选窗格恢复到聚焦窗格旁边 |
+| `parked_panes` | Parked panes（暂存窗格） | ⌃⇧↑ | Ctrl+Shift+↑ | 按需要你处理的事项分列显示会话中的暂存窗格，默认选中最左侧非空列的第一张卡片；已打开时，再次按下会将所选窗格恢复到聚焦窗格旁边。按 ↓↑ 切换卡片，按 →← 切换列，按 ⏎ 或 Space 恢复所选窗格，按 ⌫ 关闭该窗格，按 Esc 收起卡片。选中卡片或将指针悬停在卡片上即可预览对应窗格 |
 | `inbox` | Show needs-attention inbox（显示需关注收件箱） | ⇧⌘I | Ctrl+Shift+I | |
 | `clear_inbox` | Clear needs-attention inbox（清空需关注收件箱） | | | |
 
@@ -79,12 +83,16 @@ end)
 | `profile_process` | Profile process（分析进程性能） | | | |
 | `new_screen_block` | New screen block（新建屏幕块） | | | |
 | `release_screen` | Stop controlling the screen（停止控制屏幕） | ⌃⌥Esc | Ctrl+Alt+Esc | 当前聚焦的屏幕块切换为仅查看模式（⌃⌥⎋，PC 上为 Ctrl+Alt+Esc）。半秒内再次按下此按键组合，会重新启用控制，并将该按键组合发送到屏幕所在的 Host |
+| `screen_full_screen` | Screen full screen（全屏显示屏幕） | ⌃⌥F | Ctrl+Alt+Shift+Enter | 让聚焦的屏幕块占满整个窗口，并将窗口切换到全屏模式；再次按下可还原。屏幕块处于仅查看模式时，按 Escape 也可退出全屏 |
+| `screen_grab` | Grab the screen's pointer（捕获屏幕指针） | ⌃⌥G | Ctrl+Alt+G | 聚焦的屏幕块在控制主机时可捕获指针：本地指针会隐藏并限制在窗口内，移动它会带动主机上的指针；除 ⌃⌥⎋（Ctrl+Alt+Esc）外，所有按键都发往主机。再次按下可释放指针 |
 | `new_git_block` | New git block（新建 Git 块） | ⌥⌘G | Ctrl+Alt+Shift+G | |
+| `review_changes` | Review changes（审阅更改） | | | 与点击 Branch 小部件一样，在标签页上方打开聚焦窗格中所检出代码的审阅视图，在未暂存或已暂存的文件列表旁显示差异。再次执行可关闭 |
 | `new_board_block` | New board block（新建看板块） | ⌥⌘K | Ctrl+Alt+Shift+K | |
 | `open_board` | Open board…（打开看板…） | | | |
 | `open_as_board` | Open as board（打开为看板） | | | |
 | `new_canvas_block` | New canvas block（新建画布块） | ⌥⌘E | Ctrl+Alt+Shift+E | |
 | `open_canvas` | Open canvas file…（打开画布文件…） | | | |
+| `new_workplane` | New Workplane（新建工作平面） | | | 在单独的标签页中打开工作平面。你可以平移和缩放平面，双击即可启动智能体，让它在独立的主卡片中运行。仅限开发版 |
 | `open_url_in_split` | Open URL in split（在分屏中打开 URL） | | | |
 | `focus_address` | Focus address field（聚焦地址栏） | ⌘L | Ctrl+Shift+L | |
 | `inspect_page` | Inspect page（检查页面） | ⌥⌘I, F12 | F12 | |
@@ -101,6 +109,7 @@ end)
 | `move_pane:down` | Move pane down（向下移动窗格） | ⌥⇧⌘↓ | Ctrl+Alt+Shift+PgDn | |
 | `move_pane_to_tab` | Move pane to tab…（移动窗格至标签页…） | | | |
 | `move_pane_to_session` | Move pane to session…（移动窗格至会话…） | | | |
+| `move_pane_to_window` | Move pane to window…（将窗格移至窗口…） | | | 移至另一个已打开的窗口或新窗口，程序会继续运行（在 Shell 中执行 `tern move BLOCK window KEY`） |
 
 ### 画中画
 
@@ -125,6 +134,7 @@ end)
 | Id | 命令面板标签 | Apple | PC | 说明 |
 | --- | --- | --- | --- | --- |
 | `copy` | Copy（复制） | ⌘C | Ctrl+Shift+C, Ctrl+Insert | 在 Apple 键盘上，⌘C 也由网格和文本字段原生处理 |
+| `select_all` | Select all（全选） | ⌘A | Ctrl+Alt+Shift+A | 在终端中，选中撰写器中的文本；没有撰写器时，选中整个回滚区和屏幕的内容 |
 | `paste` | Paste（粘贴） | ⌘V | Ctrl+Shift+V, Shift+Insert | 在 Apple 键盘上，⌘V 也由原生功能处理 |
 | `paste_selection` | Paste selection（粘贴选区） | | Ctrl+Shift+S | |
 | `find` | Find in scrollback（在回滚区中查找） | ⌘F | Ctrl+Shift+F | |
@@ -137,9 +147,11 @@ end)
 | `previous_prompt` | Jump to previous prompt（跳转到上一个提示符） | ⌘↑ | Ctrl+Shift+Z | |
 | `next_prompt` | Jump to next prompt（跳转到下一个提示符） | ⌘↓ | Ctrl+Shift+X | |
 | `reply_start` | Jump to start of reply（跳转到回复开头） | ⌘↑ | Ctrl+Shift+Z | 在聊天（如 omp）中：视图上方回复的开头；在那里按 ⌘↑ / Ctrl+Shift+Z |
+| `edit_draft` | Edit Draft in Editor（在编辑器中编辑草稿） | ⌃G | Ctrl+G | 在 omp 聊天中，用覆盖在标签页上的 Markdown 编辑器打开撰写器里的草稿。按 Esc、⌃G / Ctrl+G 或点击编辑器外部，可将草稿放回撰写器。附件标签呈胶囊形，悬停即可预览。编辑器底部为每个附件显示一张卡片，点击可选中或放回对应的标签，点击 Expand 可粘贴全文。粘贴或拖入编辑器的图片和文件会成为附件。没有草稿时，按键会传给程序 |
 | `open_scrollback` | Open scrollback in editor（在编辑器中打开回滚区） | | Ctrl+Shift+H | |
 | `toggle_output_fold` | Fold or unfold long output（折叠或展开较长输出） | | | 离当前视图最近的较长命令输出；点击其 `▸ N more lines` 标记也会执行相同操作 |
 | `clear` | Clear screen and scrollback（清除屏幕和回滚区） | ⇧⌘K | Ctrl+Shift+K | |
+| `record_pane` | Record pane（录制窗格） | | | 录制聚焦终端的输出（也可从窗格菜单启动；需要登录 Stencil）。录制期间，此项显示为 Stop recording，点击即可将录制片段上传到 live.omp.sh 并复制链接 |
 | `restart` | Restart shell（重启 Shell） | | | |
 | `goto_directory` | Go to directory…（转到目录…） | ⇧⌘G | Ctrl+Shift+G | |
 | `insert_path` | Insert path…（插入路径…） | ⌥⌘P | Ctrl+Shift+/ | |
@@ -170,6 +182,7 @@ end)
 | Id | 命令面板标签 | Apple | PC | 说明 |
 | --- | --- | --- | --- | --- |
 | `open_file` | Open file…（打开文件…） | ⌘O, ⌘P | Ctrl+F12 | |
+| `search_project` | Search in project…（在项目中搜索…） | ⇧⌘F | Ctrl+Alt+Shift+F | 命令面板的 Search 范围会在聚焦窗格所在的主机上，查找该窗格项目文件中包含搜索内容的所有行。搜索从 Git 仓库根目录开始，若没有仓库则从窗格的文件夹开始。跳过 Git 忽略的文件、隐藏文件、二进制文件和超过 1 MiB 的文件。搜索内容中有大写字母时区分大小写。按 ↵ 打开文件并跳转到对应行 |
 | `new_note` | New note（新建笔记） | ⌥⌘N | Ctrl+Alt+Shift+N | |
 | `session_note` | Session note（会话笔记） | | | |
 | `pane_note` | Block note（块笔记） | | | |
@@ -190,6 +203,7 @@ end)
 | `reveal_file` | Reveal file in Finder（在 Finder 中显示文件） | | | |
 | `open_file_outside` | Open file in default app（在默认应用中打开文件） | | | |
 | `copy_file_path` | Copy file path（复制文件路径） | | | |
+| `send_selection_to_agent` | Send selection to agent（将选区发送给智能体） | ⌥⌘L | Ctrl+Alt+Shift+L | 将聚焦文件块的选区（包括未保存的编辑）填入智能体块的提示词中，放在路径和行号范围下方，不立即发送。在 Git 差异中，通过文本选区或行号栏选取的行会以 `diff` 形式放在路径、更改及新旧行号下方，只包含所选行。有多个智能体块时，选择器会列出所有智能体块，最近使用的排在最前面。文本的上下文菜单中也有此操作 |
 
 ### 文件窗格
 
@@ -219,14 +233,16 @@ end)
 | `appearance:light` | Light appearance（浅色外观） | | | |
 | `appearance:dark` | Dark appearance（深色外观） | | | |
 | `copy_on_select` | Copy on select（选中时复制） | | | |
-| `contrast` | Automatic contrast correction（自动对比度校正） | | | |
 | `native_surfaces` | Native program surfaces（原生程序 surface） | | | |
 | `surface_headings:auto` | Markdown headings: Automatic（Markdown 标题：自动） | | | |
 | `surface_headings:annotated` | Markdown headings: Annotated（Markdown 标题：带注释） | | | |
 | `surface_headings:sized` | Markdown headings: Sized（Markdown 标题：调整大小） | | | |
+| `surface_md_colors:auto` | Markdown colors: Automatic（Markdown 颜色：自动） | | | |
+| `surface_md_colors:plain` | Markdown colors: Plain（Markdown 颜色：朴素） | | | |
+| `surface_md_colors:theme` | Markdown colors: Theme（Markdown 颜色：主题） | | | |
 | `surface_diffs` | Edits: inline or split（编辑：行内或分屏） | | | |
-| `surface_fold` | Fold tool calls（折叠工具调用） | | | |
-| `expand_thoughts` | Expand thoughts（展开思考内容） | | | |
+| `fold_work` | Fold work（折叠工作过程） | | | |
+| `fold_thinking` | Fold thinking（折叠思考过程） | | | |
 | `composer_text` | Composer: plain text or Markdown（撰写器：纯文本或 Markdown） | | | |
 | `chat:reader` | Chat style: Reader（聊天样式：阅读） | | | |
 | `chat:spine` | Chat style: Spine（聊天样式：脊柱） | | | |
@@ -252,6 +268,7 @@ end)
 | `layout:float` | Layout: Float（布局：Float） | | | |
 | `layout:tiles` | Layout: Tiles（布局：Tiles） | | | |
 | `layout:studio` | Layout: Studio（布局：Studio） | | | |
+| `layout:dock` | Layout: Dock（布局：Dock） | | | |
 | `toggle_tab_orientation` | Toggle tab orientation（切换标签方向） | ⇧⌘S | Ctrl+Shift+\ | |
 | `tabs:horizontal` | Horizontal tabs（水平标签页） | | | |
 | `tabs:vertical` | Vertical tabs（垂直标签页） | | | |
@@ -259,7 +276,8 @@ end)
 | `pane_headers:never` | Pane headers: Never（窗格标题：从不显示） | | | |
 | `pane_headers:split` | Pane headers: When split（窗格标题：分屏时显示） | | | |
 | `pane_headers:always` | Pane headers: Always（窗格标题：始终显示） | | | |
-| `status_bar` | Show status line（显示状态行） | | | |
+| `toggle_widget_bar` | Show/hide widget bar（显示/隐藏小部件栏） | ⌘J | Ctrl+Alt+Shift+J | |
+| `edit_widgets` | Edit widgets…（编辑小部件…） | | | |
 | `interface_style` | Change interface style…（更改界面样式…） | | | |
 
 ### 远程主机
@@ -267,9 +285,11 @@ end)
 | Id | 命令面板标签 | Apple | PC | 说明 |
 | --- | --- | --- | --- | --- |
 | `switch_host` | Switch host…（切换主机…） | ⌃⌘H | Ctrl+Shift+J | |
+| `switch_host_window` | Switch host window…（切换主机窗口…） | | | 选择在此窗口中显示当前远程主机的哪个窗口 |
 | `add_remote_host` | Add remote host…（添加远程主机…） | ⌃⌘N | Ctrl+Shift+Y | |
 | `new_session_on_host` | New session on host…（在主机上新建会话…） | | | |
 | `disconnect_host` | Disconnect from host…（断开主机连接…） | | | |
+| `forget_host` | Forget saved host…（忘记已保存的主机…） | | | 列出已保存但未连接的主机；移除主机及其固定的密钥前会先请求确认 |
 | `update_remote_host` | Update remote host…（更新远程主机…） | | | 连接的主机运行旧版 Tern 时显示 |
 
 ### 应用
@@ -277,7 +297,6 @@ end)
 | Id | 命令面板标签 | Apple | PC | 说明 |
 | --- | --- | --- | --- | --- |
 | `preferences` | Settings…（设置…） | ⌘, | Ctrl+, | 设置聚焦时再次按下会将其关闭；设置已打开但未聚焦时，会将焦点移至设置 |
-| `secure_keyboard_entry` | Toggle Secure Keyboard Entry（切换安全键盘输入） | | | 仅限 macOS |
 | `open_config` | Open settings.json（打开 settings.json） | | Ctrl+Shift+F2 | |
 | `reload_config` | Reload settings（重新加载设置） | | Ctrl+Shift+F5 | |
 | `reload_plugins` | Reload plugins（重新加载插件） | | | |
@@ -289,6 +308,7 @@ end)
 | `devtools` | Toggle developer tools（切换开发者工具） | ⌥⌘I, F12 | F12 | 在浏览器块中，这些按键改为检查其页面（`inspect_page`） |
 | `screenshot` | Screenshot（截图） | | | |
 | `show_commands` | Show all commands（显示所有命令） | ⇧⌘P | Ctrl+Shift+F1 | 命令面板聚焦且列出命令时，再次按下会将其关闭 |
+| `sign_in` | Sign in to Stencil（登录 Stencil） | | | 桌面版；未登录时 |
 | `sign_out` | Sign out of Stencil（退出 Stencil） | | | |
 | `check_for_updates` | Check for updates（检查更新） | | | |
 | `release_notes` | What's new: release notes（更新内容：发行说明） | | | |
@@ -298,6 +318,12 @@ end)
 | `install_omp` | Install omp（安装 omp） | | | 桌面版；直到 Tern 管理 omp 为止 |
 | `check_omp_updates` | Check for omp updates（检查 omp 更新） | | | Tern 管理 omp 期间 |
 | `stop_managing_omp` | Stop managing omp（停止管理 omp） | | | Tern 管理 omp 期间 |
+| `install_ovnfs` | Install ovnfs（安装 ovnfs） | | | 桌面版；直到 Tern 管理 ovnfs 为止 |
+| `check_ovnfs_updates` | Check for ovnfs updates（检查 ovnfs 更新） | | | Tern 管理 ovnfs 期间 |
+| `stop_managing_ovnfs` | Stop managing ovnfs（停止管理 ovnfs） | | | Tern 管理 ovnfs 期间 |
+| `install_abkit` | Install ABKit（安装 ABKit） | | | 桌面版；直到 Tern 管理 ABKit 为止 |
+| `check_abkit_updates` | Check for ABKit updates（检查 ABKit 更新） | | | Tern 管理 ABKit 期间 |
+| `stop_managing_abkit` | Stop managing ABKit（停止管理 ABKit） | | | Tern 管理 ABKit 期间 |
 
 
 ### 覆盖的运行方式
@@ -316,9 +342,9 @@ end)
 | 操作 | 功能 | Apple | PC | 说明 |
 | --- | --- | --- | --- | --- |
 | `palette` | 打开命令面板 | ⌘K | Ctrl+Shift+P | 命令面板聚焦并显示 All 时，再次按下会将其关闭 |
-| `goto_tab:N` | 激活会话的标签页 `N` | ⌘1 … ⌘9, ⌥1 … ⌥9 | Ctrl+Shift+1 … Ctrl+Shift+9, Ctrl+Shift+0 (tab 10), Alt+1 … Alt+9 | 从 1 开始；`goto_tab:0` 和非数字值无法解析 |
-| `last_tab` | 激活会话的最后一个标签页 | | | |
-| `focus_pane:DIR` | 聚焦 `DIR` 方向上的窗格 | ⌥⌘ 和方向键 | Ctrl+Alt+Shift 和方向键 | `left`, `right`, `up`, `down` |
+| `goto_tab:N` | 激活当前会话中编号为 `N` 的标签页；启用 Settings › Appearance › Number side tabs across sessions 后，改用侧边标签页列表中的编号 | ⌘1 … ⌘9, ⌥1 … ⌥9 | Ctrl+Shift+1 … Ctrl+Shift+9, Ctrl+Shift+0 (tab 10), Alt+1 … Alt+9 | 从 1 开始；`goto_tab:0` 和非数字值无法解析 |
+| `last_tab` | 激活当前会话中最后一个带编号的标签页；启用上述设置后，改为激活侧边标签页列表中最后一个带编号的标签页 | | | |
+| `focus_pane:DIR` | 聚焦 `DIR` 方向上的窗格；若有多个，选择最近聚焦过的窗格。可在 Settings › General 中设置到达边缘时的行为：移入 Files、在窗格间循环，或切换到下一个标签页（不在标签页间循环） | ⌥⌘ 和方向键 | Ctrl+Alt+Shift 和方向键 | `left`, `right`, `up`, `down` |
 | `resize_split:DIR` | 移动最近的分隔线 | ⌃⌘ 和方向键 | Alt+Shift 和方向键 | `left`, `right`, `up`, `down` |
 | `find_older` | 切换到较早的查找匹配项 | ⌘G | F3, Ctrl+Shift+G | 查找栏打开时 |
 | `find_newer` | 切换到较新的查找匹配项 | ⇧⌘G | Shift+F3 | 查找栏打开时 |
@@ -425,6 +451,7 @@ tern.bind("ctrl+a>%", "split_right")
 | --- | --- | --- | --- |
 | browser.back | 返回上一页 | ⌘[ | Alt+← |
 | browser.forward | 前进到下一页 | ⌘] | Alt+→ |
+| browser.reload | 重新加载页面 | ⌘R | Ctrl+R, F5 |
 
 ### Git：`git.*`
 
@@ -445,19 +472,22 @@ tern.bind("ctrl+a>%", "split_right")
 | git.commit_message | 提交撰写器的摘要字段 |
 | git.refresh | 重新读取仓库 |
 | git.filter_refs | Refs 标签页的筛选器 |
-| git.next_hunk | 已打开差异中的下一个区块（整文件视图中为下一个更改） |
-| git.previous_hunk | 已打开差异中的上一个区块 |
+| git.next_hunk | 已打开差异中的下一个区块（整文件视图中为下一个更改）（⌥↓、⌃↓） |
+| git.previous_hunk | 已打开差异中的上一个区块（⌥↑、⌃↑） |
+| git.next_line | 在审阅视图中将行光标下移一行，越过末行时进入下一个文件（↓、J） |
+| git.previous_line | 在审阅视图中将行光标上移一行，越过首行时进入上一个文件（↑、K） |
 | git.next_file | 下一个有更改的文件 |
 | git.previous_file | 上一个有更改的文件 |
 | git.toggle_wrap | 长差异行自动换行 |
 | git.cycle_whitespace | 空白字符：精确 → 忽略空白字符 → 忽略格式 |
-| git.toggle_hunk_view | 一次显示一个区块 |
 | git.expand_context | 显示当前区块上下各 20 行未更改内容 |
 | git.toggle_all_context | 显示已打开差异中的所有未更改行，或再次折叠它们 |
 | git.edit_file | 在文件块中编辑已打开的工作树文件 |
-| git.stage | 暂存/取消暂存所选行；否则在区块视图中操作该区块；再否则操作整个文件 |
-| git.discard_lines | 丢弃所选行；否则在区块视图中丢弃区块（会先确认） |
+| git.stage | 暂存或取消暂存所选行；未选中行时操作整个文件 |
+| git.discard_lines | 丢弃所选行（会先确认） |
 | git.discard_file | 丢弃已打开文件尚未暂存的更改（会先确认） |
+| git.comment | 在审阅视图中评论所选行；未选中行时评论光标所在行（C） |
+| git.mark_reviewed | 将审阅视图中显示的文件标为已审阅，或取消标记（V） |
 
 ### SQLite 块：`sqlite.*`
 

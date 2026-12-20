@@ -12,7 +12,7 @@ Tern Surface Protocol（TSP）允许终端窗格中的程序将自己的 UI 描�
 | --- | --- | --- |
 | 显示内容 | 程序 | 由[元素词汇表](../elements/index.md)中的节点组成的文档，通过帧操作更新。 |
 | 布局 | Tern | 程序不会测量文本。只有 `rows` 回退方案和 ANSI 输出宽度需要使用单元格宽度（hello 回复和 `resize` 事件中的 `cols`）。 |
-| 动画 | Tern | Tern 根据时钟驱动动效 kind（`spinner`、`shimmer`、`elapsed` 等），并遵守“减少动态效果”设置。程序不发送逐帧更新。 |
+| 动画 | Tern | Tern 根据时钟驱动动效 kind（`spinner`、`shimmer`、`elapsed` 等）。程序不发送逐帧更新。 |
 | 状态与输入 | 程序 | 按键通过 pty 输入到达程序。编辑器、选择列表和模式都属于程序自己的状态机，并根据程序发送的状态绘制。指针操作会作为事件返回。 |
 | 仅用于视图的状态 | Tern | 悬停和滚动位置由 Tern 独占，不会上报。折叠，以及点击 `el` 复选框或单选框，会立即在窗口中生效并通过 `toggle`、`change` 上报，程序可以据此同步状态。 |
 | 主题 | Tern | Tern 的主题为 surface 着色；程序可以添加自己的样式表。 |

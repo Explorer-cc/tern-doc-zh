@@ -29,7 +29,7 @@
 
 | 命令 | 作用 |
 | --- | --- |
-| `git select wip` | 选择工作树，并显示 Files 窗格的 Changes 标签。 |
+| `git select wip` | 选择工作树。块的检查器会显示工作树中的变更和提交信息编辑框。 |
 | `git select none` | 清除选择。 |
 | `git select <n>` | 选择图中的第 `n` 行并滚动到该行，行号从零开始。 |
 | `git select <a>..<b>` | 选择图中两行之间的范围。 |
@@ -38,7 +38,7 @@
 
 行必须存在于已加载的图中。修订版本从已加载仓库的分支、标签和 stashes 中解析，不接受任意 Git 修订表达式。即使加了引号，数字形式的词也会被视为行号；十六进制 ID/前缀必须至少包含一个字母，才会被视为修订版本。缺少行或无法解析修订版本都会导致失败。stash 会被检查，而不会在图中定位。
 
-这些命令反映在 `git_blocks.blocks[].repo.selection`（`kind` 为 `none`、`wip` 或 `commits`，并带有提交 `ids`）和 `repo.search` 中。选择工作树还会将 `git_blocks.files_tab` 改为 `changes`。
+这些命令反映在 `git_blocks.blocks[].repo.selection` 和 `repo.search` 中。前者的 `kind` 可以是 `none`、`wip`、`worktree`（带有关联工作树或 ovnfs 检出目录的 `root`）或 `commits`（带有提交 `ids`）。
 
 ## 差异与文件
 
@@ -72,7 +72,6 @@ shot git-context
 | 命令 | 作用 |
 | --- | --- |
 | `git set split on\|off` | 切换并排差异视图。 |
-| `git set hunk on\|off` | 切换差异块视图。 |
 | `git set wrap on\|off` | 切换自动换行。 |
 | `git set tree on\|off` | 在树形和列表视图之间切换文件列表。 |
 | `git whitespace exact\|ignore-space\|ignore-formatting` | 设置空白字符比较方式。 |
@@ -99,7 +98,7 @@ shot git-context
 | `git ai staging` | 选择工作树并显示正在运行的 AI 暂存横幅。 |
 | `git ai staged` | 选择工作树并显示已完成的 AI 暂存横幅。 |
 
-这些命令只会呈现示例 UI，不会发出真实的 AI 请求，也不会执行暂存操作。如果 `HEAD` 没有提交，`explain` 和 `message` 会失败。`staging` 和 `staged` 也会显示 Changes 标签。状态会反映所选项和 `git_blocks.files_tab`，但不会公开示例 AI 答案或横幅。
+这些命令只会呈现示例 UI，不会发出真实的 AI 请求，也不会执行暂存操作。如果 `HEAD` 没有提交，`explain` 和 `message` 会失败。`staging` 和 `staged` 会在块的检查器中显示横幅。状态会反映所选项，但不会公开示例 AI 答案或横幅。
 
 ## 对话框、菜单与预览
 

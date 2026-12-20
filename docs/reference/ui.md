@@ -293,7 +293,7 @@ type SparkCell = { spark: { values: { number }, tone: string?, min: number?, max
 | `priority` | `0` | 表格较窄时，优先级最低的列最先隐藏（整数） |
 | `grow` | `0` | 此列占用的剩余宽度份额 |
 | `truncate` | `"end"` | 单元格放不下时从何处截断：`"end"` 保留开头（`abcd…`），`"start"` 保留结尾（`…wxyz`），`"middle"` 保留两端（路径会优先省略目录）。其他值会抛出 ``unknown truncate "<v>" (end\|start\|middle)`` |
-| `mono` | `false` | 在无衬线字体区域中以等宽字体显示单元格（ID、版本、大小、时间） |
+| `mono` | `false` | 将单元格内容视为标识符，沿用所在区域的字体，数字等宽显示（ID、版本、大小、时间） |
 
 输出：`{k = "table", p = {cols = {{id, head, align, truncate, priority, grow, mono}, …}, rows = {{id = "r0", cells = {[colId] = cell}}, …}, selectable?, selected?, empty?}}`。以单元格列表形式提供的行会按位置获得 `r0`、`r1`、… 这些 id；`TableRow` 会保留其 `id`、`disabled`、`menu` 和 `title`。
 
@@ -411,7 +411,7 @@ tern.ui.list({
 | --- | --- | --- |
 | `code` | `(text: string, lang: string?, start: number?) -> Node` | `{k = "code", p = {text, lang?, start?, numbers?}}`：以 `lang`（文件扩展名或语言名称）进行语法高亮的代码；设置 `start` 时，行号从该值开始显示 |
 | `diff` | `(text: string, path: string?) -> Node` | `{k = "diff", p = {text, path?}}`：统一格式差异；`path` 用于选择语法 |
-| `md` | `(text: string) -> Node` | `{k = "md", p = {text}}`：Markdown |
+| `md` | `(text: string, opts: MdOpts?) -> Node` | `{k = "md", p = {text, cwd?, run?, icons?, head?}}`：Markdown。`opts` 可设置代码块的 Run 工作目录（`cwd`，`~` 和相对路径以窗格的文件夹为基准解析）、关闭 Run（`run = false`）、在代码块头部显示图标（`icons = true`），以及让头部始终显示（`head = "always"`）；参见 [`md`](../elements/text.md#md) |
 | `ansi` | `(text: string) -> Node` | `{k = "ansi", p = {text}}`：将 ANSI 转义序列渲染为迷你终端 |
 
 `text`、`md`、`code` 和 `ansi` 都是文本类型，`math`、`editor`、`input`、`shimmer` 和 `el` 也一样（参见[Elements](../elements/index.md#所有-kind)）：在块中，仅在末尾增加后缀的 `text` 属性会以追加操作发送。参见[Host API](api-host.md#视图模型)。
@@ -478,6 +478,23 @@ tern.ui.node: (kind: string, props: { [string]: any }?, children: { Node }?) -> 
 local id = cx:blob(tern.fs.read("chart.png"), "image/png")
 return { main = tern.ui.col({ tern.ui.node("image", { blob = id, alt = "Chart" }) }) }
 ```
+
+### Shell 可视化
+
+```lua
+return {
+	main = tern.ui.col({
+		tern.ui.node("shell", {
+			key = "command",
+			presentation = state.presentation,
+			trace = state.trace, -- optional metadata, not a trace-only fallback
+			cwd = state.cwd,
+		}),
+	}),
+}
+```
+
+必需的 [`ShellVizPresentation`](../elements/text.md#shell) 由主机计算，与 ANSI 共用。它仅提供 Raw 和 Pseudo 两种视图，支持五个图层、原始源码分栏显示与交叉链接，以及按实际保留的历史记录回放。变量注释以低对比度显示在最近一次为该变量赋值的代码旁。界面渲染的是 `row.annotations`，不会把作为权威数据源的 `watches` 另列为一栏。重新赋值或回放时，当前作用域内的变量注释会移到相应的赋值行；分栏显示的原始源码不加注释。默认使用类似 Python 的 Pseudo 视图。解析随编译单元的通知逐步进行，绝不会预先解析整个脚本。尚未编译的源码原样保留。非活动代码保留语法高亮的色相，但降低不透明度；唯一的播放头指向当前执行的可视化片段。所有源码范围都用相对于外层脚本的 UTF-16 偏移量表示。原生控件发送 `action {id = shellId, act = "shell-viz", value = "view:pseudo"}`（或 `layer:inline`、`split`、`play`、`pause`、`step`、`reset`、`live`、`speed:2`、`seek:42`、`select:31`、`expand:31`、`inspect`）；收到后请更新偏好设置并重新发送展示数据。执行成功的命令没有标记；执行失败的部分用 `×` 标记，即使管道或命令列表整体成功，其中失败的部分也会标出。界面没有标题栏，只有第一行代码上的 Raw/Pseudo 切换开关和菜单。图层、分栏和 Inspect 都在菜单中；只有显式打开检查器才会显示回放控件，没有事件计数器。折叠时，`preview: {lines}` 限制 Expand 下方显示的命令行数；在 `stream` 期间，可见区域跟随写入位置，随后跟随播放头，外层作用域的起始行固定显示。单击或拖动代码可正常选择文本，不会触发 AST 操作，也不会给源码加下划线。按实际执行的 `executionSeq`/`executedAtNs` 标识显示的渐隐效果恰好持续 500 ms，不会因补丁更新而重新开始。`inspector` 显示回放控件和行号栏控件，`replayEpoch` 在显式跳转时重设时间基准，`liveOrigin` 仅在本次挂载期间观察到实际执行时设置，加载历史记录时绝不设置。
 
 ### `el`
 

@@ -45,7 +45,7 @@ await print(
 | 协议部分 | SDK 的职责 |
 | --- | --- |
 | [传输](transport.md) | 为每条消息添加帧，在 Tern 的解析器会完整读取每个片段的 `apc` 限制处对正文分块，并编码 blob，返回用于命名每个 blob 的 SHA-256 ID。其输入解析器会从 pty 输入中拆出 `tsp;r` 和 `tsp;e`（APC 或 OSC 877），并传递按键；方括号括起的粘贴内容中的文本绝不会被读取为 TSP。 |
-| [握手](handshake.md) | 将 tty 设为原始模式，随 DA1 发送 `hello`；在 `TERN_TSP=0`、没有 tty、处于 screen 或 zellij 中、DA1 先响应，或一秒内未收到 `hello` 回复时，报告不支持 TSP。在 tmux 中，只有 Tern 绘制该会话时才会探测，并且只发送 `hello`；窗格的 `allow-set-title` 会保持关闭，直到程序停止使用 TSP（[在 tmux 中](handshake.md#在-tmux-中)）。保持 `cols`、`dark` 和 `reduceMotion` 为最新值，并提供 `hour12`（不发送该值的终端会令其为 false）。 |
+| [握手](handshake.md) | 将 tty 设为原始模式，随 DA1 发送 `hello`；在 `TERN_TSP=0`、没有 tty、处于 screen 或 zellij 中、DA1 先响应，或一秒内未收到 `hello` 回复时，报告不支持 TSP。在 tmux 中，只有 Tern 绘制该会话时才会探测，并且只发送 `hello`；窗格的 `allow-set-title` 会保持关闭，直到程序停止使用 TSP（[在 tmux 中](handshake.md#在-tmux-中)）。保持 `cols` 和 `dark` 为最新值，并提供 `hour12`（不发送该值的终端会令其为 false）。 |
 | [界面表面](surfaces.md) | 打开、设置样式并关闭 surface；关闭时先发送最后一个待处理帧，再发送 `x`，撤销终端模式并排空输入，使回复不会到达 shell。 |
 | [文档与帧](documents.md) | 渲染完整视图并仅发送差异；ID 按键生成，与 Tern 的[插件 worker](../guides/blocks.md#区域、节点-id-和键)生成方式完全一致：`main.<key or index>…`。仅在后缀增长的文本会以 `append` 发送。 |
 | [输入与事件](input.md) | 解码按键（旧版 xterm、kitty `CSI u`、粘贴），并按 surface 和节点 ID 将每个事件路由给该节点上的处理器；其余事件交给你的循环。 |

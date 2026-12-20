@@ -9,14 +9,21 @@
 | `screen open` | 在聚焦窗格旁打开屏幕块并聚焦；没有打开标签页时会单独创建标签页。 |
 | `screen display <id>\|main` | 共享指定显示器或主机的主显示器。 |
 | `screen fit` | 将显示器缩放后放入块内，只缩小、不放大。 |
-| `screen actual` | 以一个帧像素对应一个设备像素显示，并允许滚动。 |
+| `screen actual` | 一个显示器像素对应一个设备像素（100%），以显示器中心为视图中心。 |
+| `screen zoom fit\|in\|out` | 让画面适应块的大小，或放大、缩小一级（各级从 25% 到 800%；缩小到低于适配比例时改用适配模式）。 |
+| `screen zoom <percent>` | 按指定百分比缩放，取值范围为 25 到 800（100 表示实际大小）。 |
+| `screen pan <x> <y>` | 将缩放视图的中心移到显示器上的指定点（以显示器像素为单位），并限制平移范围，让画面尽可能铺满块。 |
+| `screen full on\|off` | 让块覆盖整个窗口（真实窗口还会进入全屏模式），或恢复原状。 |
+| `screen grab on\|off` | 捕获或释放块中的指针。捕获指针需要已建立共享连接并启用控制。 |
+| `screen quality auto\|lossless\|high\|balanced\|low` | 向主机请求预设的画质。 |
+| `screen quality custom <codec> <jpeg> <kbps>` | 请求 `lossless` 或 `jpeg` 图块，指定 JPEG 质量（1–100）和码率上限（单位为 kbit/s，0 表示不限）。 |
 | `screen control on\|off` | 启用主机输入，或将块设为仅查看。 |
 
-新块默认共享当前主机的主显示器、使用适配模式并启用控制。除 `open` 外，所有命令都要求聚焦屏幕块；否则会报错 `no screen block has focus`。显示器 ID 来自 `tern ctl state` → `screen_blocks[].displays`。`main` 表示默认显示器，而不是字面上的显示器 ID。显示器选择和模式会在查看同一块的窗口间共享。
+新块默认共享当前主机的主显示器，使用适配模式并启用控制。画质沿用上次为这台主机的屏幕块所选的设置（未选过则为 `auto`）。除 `open` 外，所有命令都要求聚焦屏幕块，否则会报错 `no screen block has focus`。显示器 ID 来自 `tern ctl state` → `screen_blocks[].displays`。`main` 表示默认显示器，而不是字面上的显示器 ID。查看同一块的窗口共享显示器选择和模式。
 
-`open` 会实时等待首帧显示 250 毫秒，或直到共享失败，然后稳定处理 300 毫秒应用时间。`display`、`fit` 和 `actual` 会按照下方输入等待规则等到主机下一帧。`control` 只稳定处理 300 毫秒应用时间；它不会等待帧或权限批准。
+`open` 会等到首帧已显示 250 ms（实际时间）或共享失败，再等 300 ms（应用时间）。`display`、`fit`、`actual`、`zoom` 和 `quality` 会按照下方的输入等待规则，等待主机的下一帧。`control`、`pan`、`full` 和 `grab` 只等 300 ms 应用时间，不等待新帧或权限批准。查看同一块的窗口共享适配模式、实际大小和画质设置；其他缩放比例、平移位置、全屏和指针捕获状态则各自独立。
 
-在 `screen_blocks` 中，`chosen` 记录所请求的显示器（`main` 对应 `null`）；`display` 和 `display_name` 描述实际显示器。`actual` 和 `control` 记录所选模式。`frame` 和 `fit` 报告帧和适配尺寸，`frames` 统计已显示的帧数。
+在 `screen_blocks` 中，`chosen` 记录请求的显示器（`main` 对应 `null`）；`display` 和 `display_name` 描述实际显示器。`actual` 和 `control` 记录所选模式。`zoom` 为 `"fit"` 或缩放比例（每个显示器像素对应的设备像素数），`center` 为缩放视图中心所在的显示器坐标（`null` 表示正中央），`full` 表示块是否覆盖窗口，`grab` 为捕获的指针在显示器上的位置（未捕获时为 `null`）。`quality` 是块保存的画质设置（`{"preset": "auto"}` 或自定义的 `codec`、`jpeg` 和 `bitrate`），`asked` 是上次向主机请求的参数（`codec`、`jpeg`、`kbps`），`codecs` 列出主机能发送的编码格式（运行旧版 Tern 的主机不支持更改画质，此列表为空）。`frame` 和 `fit` 分别报告帧尺寸和适配尺寸，`frames` 统计已显示的帧数。
 
 ## 主机输入和等待
 

@@ -17,7 +17,7 @@ return await(cx.session:settle(pane, 30000))
 
 `cx.session:settle(pane, ms?) -> Awaitable<string>` 会等待 Shell 命令完成（OSC 133）或达到截止时间，并返回最后几行输出。默认等待 30000 ms，最多 120000 ms；如果窗格关闭，则 awaitable 会失败。插件通过 `:next(function(text, err, cx) … end)` 使用同一个 awaitable；回调会收到新的上下文。Carly 使用 `await` 或 `await_all({a, b})`。Carly 的 `cx` 及其 `session`、`layout`、`canvas` 和 `browser` 对象在抢占和 await 期间仍然有效；保存的引用会解析到当前正在运行的调用。在有效调用之外使用这些对象会报错。插件上下文仍会在处理器返回时失效。
 
-打印内容和返回值会成为 Carly 的工具答案；`_` 和 `_out` 保留第一个完整返回值及打印文本。已保存的工作区 `snippets/*.luau` 模块必须通过 `require("name")` 显式加载，不会自动加载。无头模式下，`carly lua "<code>"` 会将原始答案存入 `state.carly.last_tool`；其卡片会以围栏代码块显示内容，以保留打印输出和错误回溯的换行。面向模型的工具答案仍为纯文本。
+打印内容和返回值会成为 Carly 的工具答案；`_` 和 `_out` 保留第一个完整返回值及打印文本。`see(path)` 会将 `path` 指向的图片附在答案中供模型查看，并添加一行 `[image N: path]`。路径必须是绝对路径或以 `~/` 开头；图片按字节内容识别，格式必须是 PNG、JPEG、GIF 或 WebP，大小不超过 5 MiB。每次调用最多附加 8 张图片，不符合要求时会抛出 `see: <path>: <why>`。已保存的工作区 `snippets/*.luau` 模块必须通过 `require("name")` 显式加载，不会自动加载。无头模式下，`carly lua "<code>"` 会将原始答案存入 `state.carly.last_tool`；其卡片会以围栏代码块显示内容，以保留打印输出和错误回溯的换行。面向模型的工具答案仍为纯文本。
 Carly 拥有常规 Window 端插件 API 能力：读取环境变量、读写文件系统、运行进程、发起网络请求、向任意指定窗格输入内容，以及操作窗口。相对文件路径根据 Carly VM 的工作目录解析；该目录并非写入范围的边界。参数校验、操作错误、截止时间和资源预算仍然适用。
 
 ## Carly 导出项与请求上下文
@@ -165,7 +165,7 @@ type OpenRequest = {
 	origin: Origin,
 }
 
-type How = "default" | "beside" | "below" | "split" | "tab" | "replace" | "over" | "preview"
+type How = "default" | "beside" | "below" | "split" | "tab" | "replace" | "over" | "preview" | "glimpse"
 type Origin = "palette" | "files" | "drop" | "link" | "system" | "cli" | "carly"
 ```
 
@@ -176,7 +176,7 @@ type Origin = "palette" | "files" | "drop" | "link" | "system" | "cli" | "carly"
 | `path` | 绝对路径；文件存在时为规范路径（已解析符号链接和 `..`） |
 | `line`、`col` | 请求指定位置时要显示的位置，从 1 开始 |
 | `host` | 文件所在主机的名称 |
-| `how` | 文件打开位置：`default`、`beside`、`below`、`split`、`tab`、`replace`（替换当前聚焦块）、`over`（占据当前聚焦窗格的位置，直到关闭）或 `preview` |
+| `how` | 文件打开位置：`default`、`beside`、`below`、`split`、`tab`、`replace`（替换当前聚焦块）、`over`（占据当前聚焦窗格的位置，直到关闭）、`preview` 或 `glimpse`（浮在整个标签页上方，直到点击浮层外部；点击 Files 窗格中的文件时会请求这种打开方式） |
 | `origin` | 请求来源：`palette`、`files`（Files 窗格）、`drop`、`link`（窗格或文件块中的文件链接）、`system`（Finder 的“Open With”、Dock）、`cli`（`tern open`）或 `carly`（Carly 的 window 上下文） |
 
 守护进程窗格中的 `tern open` 会转发给接受打开请求的窗口，并由该路由处理。Tern 自己发起的打开操作（恢复状态、Git 和看板视图、Files 预览）不会经过路由。
@@ -242,7 +242,7 @@ type RouteDecision = {
 | `{ block = "<plugin>.<id>", args = {…} }` | 在文件所在主机（`req.host`）和目录中，以 `args` 为参数打开该插件块，并按请求的 `how` 放置 | 在被点击窗格所在的主机和目录中打开该块；按住 ⌥ 时放在该窗格旁边 |
 | `{ url = "…" }` | 将 URL 视为被点击的链接：链接路由会看到它一次，然后交给内置处理 | 使用该 URL 的内置链接处理（不会再次运行路由） |
 | `{ path = "…", how = … }` | 替换路径（设置 `how` 时也替换放置方式），然后执行内置打开 | 在窗格所在主机的文件块中打开路径，并按 `how` 放置（默认：按住 ⌥ 时放旁边，否则使用默认位置） |
-| `{ handled = true }` | 不再运行其他处理 | 不再运行其他处理 |
+| `{ handled = true }` | 不再运行其他处理；`tern open` 会成功，但不会为该文件打开块 | 不再运行其他处理 |
 
 如果 `block` 指向的类型未由该主机上的任何 Ready 插件定义，则不会打开内容，并会显示错误提示“Could not open the block”，下方为 `No plugin on <host> defines block type <kind>`（同时记录 `no plugin block type for a route decision`）。该决策仍然有效：内置打开操作不会运行。
 
@@ -254,7 +254,7 @@ type RouteDecision = {
 
 ## Chrome 格式化器
 
-格式化器是针对小型输入表的纯函数：没有 `cx`，预算 4 ms，钩子名为 `tab_title`、`window_title` 和 `status`。每个插件对每种类型各有一个格式化器（后续调用会替换它）。结果按不同输入缓存（每种最多 256 个输入，之后清空重建）；插件注册发生变化或调用 [`tern.chrome.refresh`](#tern-chrome-refresh) 时会清除缓存。因此，除非输入变化，否则格式化器不会再次运行。格式化器失败时会在窗口下次轮询时显示提示；运行超过 4 ms 时会暂停 5 秒，若持续超时则暂停更久。
+格式化器是针对小型输入表的纯函数：没有 `cx`，预算 4 ms，钩子名为 `tab_title`、`window_title`、`status` 和 `widget <id>`（小部件的 `render`）。每个插件对每种类型各有一个格式化器，每个小部件各有一个 `render`（后续调用会替换它）。结果按不同输入缓存（每种最多 256 个输入，之后清空重建）；插件注册发生变化或调用 [`tern.chrome.refresh`](#tern-chrome-refresh) 时会清除缓存。因此，除非输入变化，否则格式化器不会再次运行。格式化器失败时会在窗口下次轮询时显示提示；运行超过 4 ms 时会暂停 5 秒，若持续超时则暂停更久。
 
 ### `tern.chrome.tab_title`
 
@@ -325,7 +325,7 @@ type StatusSegment = {
 }
 ```
 
-当前聚焦窗格的状态栏片段。每个插件的片段都会按插件顺序显示；`nil` 表示不添加片段。声明中 `cwd` 是可选字段；窗口总会设置它，目录未知时值为 `""`。
+当前聚焦窗格的片段。用户在小部件栏中放置 **Plugin segments** 小部件（`status`）后，这些片段就会显示在其中。每个插件的片段都会按插件顺序显示；`nil` 表示不添加片段。声明中 `cwd` 是可选字段；窗口总会设置它，目录未知时值为 `""`。
 
 Shell 集成报告有命令运行时，`busy` 为 true；命令结束或窗格程序退出后则为 false。它是格式化器缓存键的一部分；对于未使用 Shell 集成的程序，不会据此推断活动状态。
 
@@ -336,7 +336,7 @@ Shell 集成报告有命令运行时，`busy` 为 true；命令结束或窗格�
 | `tone` | 设置 `data-tone`（`"accent"`、`"muted"`、`"error"` 等） |
 | `command` | 点击时运行的任意操作名称（[内置操作](actions.md)） |
 
-片段在状态栏中渲染为 `<span class="sl-plugin" data-plugin="<id>">`；设置 `data-tone` 时会带上该属性，可点击时会带上 `on` 类和 `role="button"`。如果 `command` 无法解析，点击时会提示“A status segment's command is unknown”。结果不是列表或 `nil` 时，会以 `a status formatter returns a list of segments or nil` 失败。
+片段在 `#widgetbar` 的 `status` 小部件中渲染为 `.wg-seg[data-plugin="<id>"]`；设置 `data-tone` 时会带上该属性，可点击时会带上 `on` 类和 `role="button"`。如果 `command` 无法解析，点击时会提示“A status segment's command is unknown”。结果不是列表或 `nil` 时，会以 `a status formatter returns a list of segments or nil` 失败。
 
 ```lua
 tern.chrome.status(function(pane)
@@ -344,6 +344,139 @@ tern.chrome.status(function(pane)
 		return { { text = "k8s", icon = "box", tone = "accent", command = "plugin.k8s.contexts" } }
 	end
 	return nil
+end)
+```
+
+### `tern.chrome.widget`
+
+```lua
+tern.chrome.widget: (id: string, spec: WidgetSpec?) -> ()
+
+type WidgetSpec = {
+	name: string,
+	description: string?,
+	icon: string?,
+	styles: { "text" | "bar" | "ring" | "graph" }?,
+	render: (pane: StatusPaneInfo?) -> WidgetView?,
+}
+
+type WidgetView = {
+	text: string,
+	icon: string?,
+	tone: string?,
+	title: string?,
+	command: string?,
+	value: number?,
+	series: { number }?,
+	card: { WidgetCardRow }?,
+}
+
+type WidgetCardRow = {
+	id: string?,
+	label: string?,
+	text: string,
+	href: string?,
+	tone: string?,
+	actions: { { id: string, label: string } }?,
+}
+```
+
+向窗口底部的小部件栏提供小部件 `id`，它在栏中的标识为 `<plugin>/<id>`。用户可以在小部件栏编辑器中放置它（命令面板 › **Edit widgets…**）。这是一项注册，Tern 会在执行注册的调用返回时读取它。再次提供相同的 `id` 会原位替换小部件，传入 `nil` 作为 `spec` 则会移除它。小部件先按插件 ID 排列，同一插件的小部件再按提供顺序排列。
+
+Window 端的 `render` 在本机的当前窗口中运行：即使聚焦窗格在远程主机上运行，它读取的也是本机的数据（`tern.kv`、`tern.fs`、`tern.process`）。要显示主机维护的状态，应在 Host 端实现小部件（[Host API](api-host.md#tern-chrome-widget)）：小部件在该主机上渲染，所有连接到该主机的窗口都能收到它。如果 Window 端也提供了相同 ID 的小部件，该窗口会优先使用 Window 端的小部件。
+
+| 规格字段 | 含义 |
+| --- | --- |
+| `name` | 小部件在编辑器中的名称（必填） |
+| `description` | 编辑器中显示在名称下方的一行说明 |
+| `icon` | 显示在小部件前的 Tern 图标名称 |
+| `styles` | 用户可选的样式，第一项为默认样式；默认为 `{ "text" }` |
+| `render` | 格式化器（必填）：返回聚焦窗格的视图；没有聚焦窗格时，传入的窗格参数为 `nil` |
+
+| 视图字段 | 含义 |
+| --- | --- |
+| `text` | 小部件的文本（必填，可以为空） |
+| `icon` | Tern 图标名称，取代声明中的图标 |
+| `tone` | 设置 `data-tone`（`"accent"`、`"muted"`、`"error"` 等） |
+| `title` | 小部件的工具提示 |
+| `command` | 任意操作名称（[内置操作](actions.md)），点击时运行 |
+| `value` | 取值限制在 0–1 之间（NaN 视为未设置），决定 `bar` 和 `ring` 的填充比例 |
+| `series` | 每个值都限制在 0–1 之间，最早的值在前；`graph` 绘制最新的 120 个值 |
+| `card` | 悬停卡片显示的行，取代 `title` 中的各行（[小部件卡片](#widget-cards)） |
+
+所有样式都会显示 `text`；`bar` 和 `ring` 在文本前绘制 `value`，`graph` 将 `series` 绘制成迷你折线图。小部件渲染为 `#widgetbar .wg[data-widget="<plugin>/<id>"][data-plugin="<plugin>"]`，带有 `data-style` 属性；设置了 `data-tone` 时也会带上该属性，可点击时会带上 `on` 类和 `role="button"`。参见 [Chrome 与样式](../guides/chrome.md#小部件)。
+
+ID 必须以小写字母开头，后面最多跟 31 个小写字母、数字或 `-`，否则会抛出 ``tern.chrome.widget: bad id `<id>` ``。其他注册错误以 ``tern.chrome.widget `<id>`: `` 开头，后接 `no name`、`no render function`、``unknown icon `<name>` `` 或 ``unknown style `<word>` ``。`render` 结果不是表或 `nil` 时，会报错 `a widget's render returns a view table or nil`；字段类型错误时，会报错 ``a widget view's `<field>` is <type>``。失败时会显示提示 `Plugin <name>: widget <id> failed`。
+
+```lua
+tern.chrome.widget("context", {
+	name = "Kube context",
+	icon = "box",
+	render = function(pane)
+		if pane == nil or pane.program ~= "kubectl" then
+			return nil
+		end
+		return { text = context, tone = "accent", command = "plugin.k8s.contexts" }
+	end,
+})
+```
+
+#### 小部件卡片 {#widget-cards}
+
+将指针停在小部件上（或点击没有 `command` 的小部件）会显示卡片：先显示小部件的图标和名称，再逐行显示 `title` 的内容，格式为 `Label: value` 的行会拆成两部分。如果视图提供了 `card`，卡片就会改为显示其中的各行，和 Tern 自带的小部件一样：每行包含标签、可以带链接的文本和按钮。
+
+| 行字段 | 含义 |
+| --- | --- |
+| `id` | 行 ID，长度为 1–64 个字符；该行按钮的事件会通过 `row` 携带此 ID。设置了 `actions` 时必填 |
+| `label` | 显示在文本前，最多 200 个字符 |
+| `text` | 该行的文本（必填，最多 200 个字符） |
+| `href` | 点击文本打开的链接，打开方式与插件视图中带 `href` 的文本片段相同：按住 ⌘ 点击（PC 上按住 Ctrl 点击），或在 Settings › General › Links › **Open links with** 设为 **Click** 时直接点击。可以是带主机名的 `http`/`https` URL（按 Settings › General › Links 的设置在浏览器块或浏览器中打开）、`file:` URL，或由 [`tern.route.link`](#tern-route-link) 处理器接管的 `tern-<plugin>:` URL |
+| `tone` | 设置文本色调（`"accent"`、`"muted"`、`"ok"`、`"warn"`、`"error"`），对应行的 `data-tone` |
+| `actions` | 文本后最多放置 3 个按钮，每个按钮为 `{ id, label }`（两个字段各为 1–64 个字符） |
+
+卡片保留前 32 行。如果某行不符合上述规则（缺少 `text`、字段类型错误或长度超限、`href` 使用其他协议、按钮超过 3 个，或有按钮却未设置行的 `id`），Tern 会跳过该行并在日志中记录，视图的其余部分仍会显示。若 `card` 不是列表，则与其他字段类型错误一样，会导致渲染失败。
+
+点击按钮会向提供小部件的一端发送 `widget_action`，就像画布按钮向所有者发送 `canvas_action` 一样（[事件](events.md#widget_action)）。载荷为 `{ widget, row, act }`，分别是小部件的 ID、行的 `id` 和按钮的 `id`。在 Window 端，注册 `tern.on("widget_action", function(ev, cx) ... end)`；第一个返回真值的处理器会消费此次点击，若没有处理器消费，窗口会提示 `Nothing handles “<act>” here`。Host 端的处理器会收到 `(ev, cx: EffectCx)`（[Host API](api-host.md#tern-on)），其中 `ev.window` 是发生点击的窗口的窗口键。如果窗口连接的主机上运行的 Tern 版本较早，尚不支持小部件操作，该主机的按钮就会显示为禁用状态。点击按钮后卡片仍保持打开，因此处理器只要更改小部件显示的内容并调用 [`tern.chrome.refresh`](#tern-chrome-refresh)，就能原位更新卡片。
+
+下面在 Host 端实现一个开发服务器小部件，每台服务器占一行，显示其 URL 链接和 **Stop** 按钮（服务器与窗格在同一台主机上运行）：
+
+```lua
+-- name -> { port = number, child = Child }: each server the plugin
+-- started with tern.process.spawn.
+local servers = {}
+
+tern.chrome.widget("servers", {
+	name = "Dev servers",
+	description = "Local dev servers and their URLs",
+	icon = "globe",
+	render = function()
+		local rows = {}
+		for name, server in servers do
+			local url = `http://localhost:{server.port}`
+			table.insert(rows, {
+				id = name,
+				label = name,
+				text = url,
+				href = url,
+				tone = "ok",
+				actions = { { id = "stop", label = "Stop" } },
+			})
+		end
+		if #rows == 0 then
+			return nil
+		end
+		table.sort(rows, function(a, b) return a.id < b.id end)
+		return { text = `{#rows} up`, tone = "accent", card = rows }
+	end,
+})
+
+tern.on("widget_action", function(ev, cx)
+	local server = servers[ev.row]
+	if ev.widget == "servers" and ev.act == "stop" and server then
+		server.child:kill()
+		servers[ev.row] = nil
+		tern.chrome.refresh()
+	end
 end)
 ```
 
@@ -375,7 +508,7 @@ tern.chrome.program_icon("codex", "provider-openai")
 tern.chrome.refresh: () -> ()
 ```
 
-清除当前窗口所有格式化器的缓存结果并唤醒窗口；窗口会在下一帧重绘标签页、状态栏和标题，并使用当前输入重新运行每个格式化器。当格式化器读取的输入之外的数据发生变化时（例如由定时器、进程或事件更新的上值），请调用此方法。其他窗口的缓存不受影响；每个窗口会运行各自的 Window 端。
+清除当前窗口所有格式化器的缓存结果并唤醒窗口；窗口会在下一帧重绘标签页、小部件栏和标题，并使用当前输入重新运行每个格式化器。当格式化器读取的输入之外的数据发生变化时（例如由定时器、进程或事件更新的上值），请调用此方法。其他窗口的缓存不受影响；每个窗口会运行各自的 Window 端。
 
 从格式化器中调用时会抛出 `tern.chrome.refresh: not from a formatter`。只有存在需要计数的内容时，计时状态栏片段才会通过定时器刷新：
 
@@ -484,7 +617,7 @@ tern.css: (name: string, source: string) -> ()
 
 ```lua
 tern.css("status", [[
-#statusline .sl-plugin[data-plugin="k8s"] { color: var(--accent); }
+#widgetbar .wg-seg[data-plugin="k8s"] { color: var(--accent); }
 ]])
 ```
 
@@ -512,6 +645,10 @@ tern.on: (name: string, fn: (...any) -> ...any) -> ()
 | `session_ended` | `({session, name, shown}, cx)`：会话结束（在此处或其他位置关闭、通过 `tern kill session` 关闭，或由退出码为 0 的 `--end-on-success` 块结束）；若它是当前显示的会话（`shown`），窗口已经切回之前显示的会话 |
 | `budget` | `({hook, state, ms?, paused_ms?}, cx)`：此插件的某个钩子因超出预算而暂停（`state = "paused"`，预算 `ms`，暂停时间 `paused_ms`），或恢复运行（`state = "resumed"`） |
 | `canvas_action` | `(ev: CanvasAction, cx) -> boolean?`，仅适用于由此插件拥有的 canvas |
+| `canvas_resized` | `(ev: CanvasResized, cx)`：用户在此插件拥有的画布中拖动（或重置）`split` 后松开控制柄；画布此时已将 `ev.sizes` 保存为该分割区的 `sizes`（[画布上下文（cx）](#画布上下文-cx)） |
+| `widget_action` | `(ev: {widget, row, act}, cx) -> boolean?`：用户点击此插件的[小部件卡片](#widget-cards)上的按钮；第一个返回真值的处理器会消费此次点击 |
+| `process_exit` | `({pid, status, stdout, stderr, timed_out}, cx)`：此插件在此窗口中先前的 VM 通过 `tern.process.run` 启动的子进程，在该 VM 已不存在后结束（[事件](events.md#unload-and-process_exit)） |
+| `unload` | `(cx)`：重新加载即将替换此插件在当前窗口中的 VM，或即将停用此插件 |
 
 未知的窗口事件会抛出 ``tern.on: unknown window event `<name>` ``。钩子名与事件名称相同。[事件](events.md#window-事件)介绍各事件的触发时机和顺序。
 
@@ -622,7 +759,7 @@ type BlockOpts = { focus: boolean?, target: number?, dir: Dir?, ratio: number? }
 
 `how` 的值包括：`default`、`beside`、`split`（与 `beside` 相同）、`below`、`tab`、`replace`（替换当前聚焦块；没有聚焦块时使用 `default`）、`over`（见下文）和 `preview`。`replace` 和 `preview` 用于放置文件：`cx:new_block` 在除 `below`、`tab` 和 `over` 以外的所有情况下，都会将插件块放在聚焦块旁边；只有 `over` 会占据另一个块的位置。
 
-`over` 会在聚焦窗格的位置打开任意类型的新块（如果 `cx:new_block` 的 `opts` 或 `cx.canvas:open` 的规格指定了 `target`，则使用该目标窗格的位置），效果相当于在该窗格中运行程序。原窗格会从视野中消失，停放在其会话的卡组中，但程序仍在运行。新块关闭时（通过 `cx:exit`、⌘W 或程序退出），窗格会以原 ID 返回同一位置并获得焦点。如果没有聚焦内容，`over` 等同于 `default`；如果聚焦在浮动窗格上，则新块会打开在它所浮动于其上的窗格旁边。若窗格在此期间已从卡组取出，则会留在取出后的位置，新块只会关闭；如果新块之后被停放或浮动，也一样。只有打开新块的窗口会放回窗格：该窗口重启后，或新块在会话的其他窗口中关闭时，窗格会留在卡组中。
+`over` 会在聚焦窗格的位置打开任意类型的新块（如果 `cx:new_block` 的 `opts` 或 `cx.canvas:open` 的规格指定了 `target`，则使用该目标窗格的位置），效果相当于在该窗格中运行程序。原窗格会从视野中消失，停放在其会话的卡组中，但程序仍在运行。无论通过哪种方式关闭新块（`cx:exit`、⌘W、`cx.layout:close`、`tern close` 或程序退出），无论是在会话的哪个窗口中、重启前还是重启后，原窗格都会保留原有 ID 和状态，回到同一位置并获得焦点。关闭标签页时也会先放回原窗格，再随标签页一同关闭。使用 **Reopen closed tab** 可以恢复标签页被新块覆盖前的样子。如果没有聚焦内容，`over` 等同于 `default`；如果聚焦在浮动窗格上，则新块会在该浮动窗格下方所覆盖的窗格旁边打开。若窗格在此期间已从卡组取出，则会留在取出后的位置，新块只会关闭；如果新块之后被停放或浮动，也一样。
 
 布局和会话变化会同步到该会话的其他窗口；焦点仍由当前窗口独立管理。
 
@@ -737,8 +874,10 @@ declare extern type CanvasCx with
 	function set(self, pane: number, change: CanvasChange): ()
 	function get(self, pane: number): CanvasInfo?
 	function list(self): { CanvasInfo }
+	function reveal(self, pane: number, target: CanvasReveal): (boolean, string?)
 end
 
+type CanvasReveal = { heading: string?, anchor: string? }
 type CanvasSpec = {
 	title: string, about: string?, view: Node?, md: string?, dock: Node?,
 	how: How?, focus: boolean?, target: number?, dir: Dir?, ratio: number?,
@@ -756,15 +895,28 @@ type CanvasAction = {
 	value: string?, mods: { string }?,
 	text: string?, title: string?, about: string?,
 }
+type CanvasResized = { pane: number, owner: string, node: string, sizes: { number } }
 ```
 
 `open` 接受使用 `tern.ui` 构建的 `view` 树，或 Markdown `md`，但不能两者兼用。默认位置为 `"beside"`；对于插件和 Carly，会聚焦新窗格。`target`、`dir` 和 `ratio` 可用于[按已保存尺寸打开](#按已保存尺寸打开)。不支持 canvas 的主机会返回 `nil, err`。视图根节点会被绘制；`dock` 固定在底部。视图根键 `__canvas` 为隐藏元数据保留，使用时会同步报错。其他键（包括根键 `"0"`）都会保留。`get` 读取此窗口的副本；如果不是 canvas，或状态尚未到达，则返回 `nil`。`list` 不返回 `view`/`dock` 树。
 
 `set` 会替换提供的字段。其 `set` 映射会修补 view 根节点下的路径：有键子节点使用各自的键；无键子节点使用从零开始的索引（例如 `"jobs.build"` 或 `"0"`）。`false` 会移除节点。在现有父节点下新增键会追加；未知父节点会报错。插件更新必须指定自身 ID；Carly 可以更新任意 canvas。创建者的插件 ID 或 `"carly"` 会一直保存在其中。任何调用方都能读取 canvas。
 
+`reveal` 将画布窗格滚动到其中显示的 Markdown 标题（来自 `md` 或视图中的 `md` 节点）。可以用标题文本（`{heading = "Setup guide"}`）或链接片段（`{anchor = "setup-guide"}`，允许带 `#` 和 GitHub 的 `user-content-` 前缀）指定标题。标题锚点遵循 GitHub 的规则：转为小写、去掉标点、将空格换成 `-`，每个 Markdown 视图内的重复标题依次编号为 `notes-1`、`notes-2` 等。滚动后返回 `true`；若窗格中未绘制该标题，则返回 `false` 和原因（在同一处理器中用 `set` 设置的视图要到下一帧才会绘制）。两个字段必须且只能提供一个；如果窗格不是画布，会抛出错误。插件自行处理 `[Setup](#setup-guide)` 这样的链接时，可在 `canvas_action` 或链接路由处理器中调用此方法；将 `#fragment` 链接交给 Tern 处理时，滚动方式相同。
+
 每个编码变更最多 256 KiB，最多 2000 个节点，深度最多 32，标题最多 80 个字符，`about` 最多 2000 个字符。无效树和路径会在发送前报错，未声明的字段（包括 `owner`）以及没有任何字段的 `set` 也会报错。输入/编辑器节点会被拒绝（canvas 不接收按键），图片也会被拒绝（没有 blob 传输）。状态会在守护进程重启后保留；重新加载插件不会重置其 canvas。
 
-只有在点击窗口中，`action` 事件才会发送给所有者。插件应注册 `tern.on("canvas_action", function(ev, cx) ... end)`。第一个真值返回会消费此次点击；没有处理器或所有处理器都返回假值时，会提示 `Nothing handles “<act>” here`。开关和选择状态为本地状态。`cx.session:event(pane, {ev = "action", id = node, act = name})` 会在调用处理器返回后发送相同操作，不需要指针操作，例如可从测试命令调用。
+在点击产生的事件中，只有 `action` 事件会发给所有者，且只在发生点击的窗口中送达。插件应注册 `tern.on("canvas_action", function(ev, cx) ... end)`。第一个真值返回会消费此次点击；没有处理器或所有处理器都返回假值时，会提示 `Nothing handles “<act>” here`。开关和选择状态为本地状态。`cx.session:event(pane, {ev = "action", id = node, act = name})` 会在调用处理器返回后发送相同操作，不需要指针操作，例如可从测试命令调用。
+
+画布中的 [`split`](../elements/layout.md#split) 会随用户拖动而调整。用户拖动控制柄后松开（或双击控制柄恢复到 `sizes`）时，画布会在所有窗口中将新的占比保存为该分割区的 `sizes`。调用 `get` 可以读取这些值，重建画布或重启 Tern 后分割区仍会保留这些值。随后，所有者的全部 `tern.on("canvas_resized", function(ev, cx) ... end)` 处理器都会在该窗口中运行，收到 `{pane, owner, node, sizes}`。其中 `node` 是分割区的 ID，与点击时报告的一致（键为 `regions` 的根分割区对应 `main.regions`）；`sizes` 包含各窗格的占比，总和为 1。保存 `sizes` 即可将布局用于其他画布，也可以在重新构建视图时将它作为分割区的 `sizes` 传入。Carly 的画布会保留占比，但不触发事件。
+
+```lua
+tern.on("canvas_resized", function(ev, cx)
+	if ev.node == "main.regions" then
+		state.regions = ev.sizes -- the next view passes `sizes = state.regions`
+	end
+end)
+```
 
 Carly 在其对话 VM 中通过 `tern.carly.on_canvas(fn)` 注册处理器，收到相同的事件载荷、新的常规能力上下文，并使用 50 ms 预算。在处理器内部应使用异步 `:next` 后续回调，而不是仅限根调用使用的 `await`。对话重置时会移除处理器。未处理的点击会成为显示给用户的一轮 agent 任务，其中引用操作、节点文本、标题和持久化的 `about`，以 JSON 数据形式描述按钮用途。回复使用常规标签条和卡片行为；卡片关闭时会显示提示。iOS 上没有 Carly 回退；Web 没有 Window 端 Lua。
 
@@ -784,6 +936,32 @@ tern plugin install github.com/stencil-hq/tern-sdk/plugins/examples/canvas
 
 在无头环境中查看时，`carly last` 会显示最后一次工具结果或排队中的 canvas Action 提示；`carly last "<contains>"` 还会断言答案包含给定文本。相同文本位于 `state.carly.last_tool.text`。
 
+#### 布局过渡
+
+`set` 路径指定父节点下的子节点，而节点 ID 由父节点 ID、一个点和节点自身的键组成。因此，将卡片从一个分区移到另一个分区，相当于从原分区移除卡片，再将它添加到新分区。默认情况下，卡片会在原处消失、在新位置出现，周围的元素也会突然跳到新位置。要启用过渡效果，请在容器上设置 `transition = "layout"`（可以是视图根节点，也可以是其下的任意容器），并为每个需要移动的元素指定一个在该容器内唯一的 `motionKey`。每次更新时，即使父节点发生变化，节点也会保留 `motionKey`，从原先显示的位置平滑移到新位置并调整到新尺寸，耗时 200 ms（可用 `transitionMs` 更改，最大为 1000，设为 0 则立即到位）。受它挤动的同级节点和分区标题如果也有 `motionKey`，同样会平滑移动。新键对应的节点在目标位置淡入，移除的键所对应的节点在原位置淡出。计数、状态和操作立即以新视图为准，只有画面会逐渐变化。如果同一容器中的两个节点共用一个 `motionKey`，两者都不会播放动画，Tern 会记录一次日志。未设置 `transition` 时没有移动动画。
+
+```lua
+local ui = tern.ui
+
+-- Cards move between Attention and Working; the sections, whose heads
+-- show the counts, glide with them.
+local function board(items: { { id: string, title: string, blocked: boolean } })
+	local attention, working = {}, {}
+	for _, item in items do
+		local card = ui.node("card", { key = item.id, motionKey = item.id, head = item.title })
+		table.insert(if item.blocked then attention else working, card)
+	end
+	return ui.node("col", { transition = "layout" }, {
+		ui.node("section", { key = "attention", motionKey = "attention",
+			head = "Attention · " .. #attention }, attention),
+		ui.node("section", { key = "working", motionKey = "working",
+			head = "Working · " .. #working }, working),
+	})
+end
+
+cx.canvas:set(pane, { view = board(items) })
+```
+
 #### 按已保存尺寸打开
 
 `target`、`dir` 和 `ratio`（位于 `CanvasSpec` 或 `cx:new_block` 的 `opts` 中）可在同一次调用中放置新块并设置大小，因此它的第一帧就具有最终宽度：不会先以默认的一半宽度显示一帧，再调整大小。
@@ -791,7 +969,7 @@ tern plugin install github.com/stencil-hq/tern-sdk/plugins/examples/canvas
 - `target` 是要分割的窗格（默认是聚焦窗格），`dir` 是新块所在方向：`right`（默认）、`down`、`left` 或 `up`。其中任意一项都会将放置方式指定为分割该窗格，因此 `how` 只能为 `default`、`beside` 或 `split`；`how` 为 `tab` 或 `below` 时会报错，`target` 不属于任何标签页时也会报错。
 - `ratio` 是新块在其所在分割区域中的占比，必须大于 0 且小于 1；拖动分隔线时会确保它不小于窗格最小尺寸。未指定 `target` 或 `dir` 时，它会调整 `how` 所建立分割区域的大小；如果块单独在一个标签页中打开，则忽略该值。
 
-若要按用户上次保留的宽度重新打开侧栏，请在关闭前从 `cx.session:layout(tab)` 读取其占比：`TabTree` 分割节点的 `ratio` 是第一个子节点的占比，因此左侧侧栏的占比就是其分割的 `ratio`，右侧侧栏则为 `1 - ratio`。相邻窗格仍会通过常规分割动画让位；`reduce_motion` 会关闭此动画。
+若要按用户上次保留的宽度重新打开侧栏，请在关闭前从 `cx.session:layout(tab)` 读取其占比：`TabTree` 分割节点的 `ratio` 是第一个子节点的占比，因此左侧侧栏的占比就是其分割的 `ratio`，右侧侧栏则为 `1 - ratio`。相邻窗格仍会通过常规分割动画让位。
 
 ```lua
 local pane, err = cx.canvas:open({
@@ -868,7 +1046,7 @@ end
 | `tabs()` | 窗口所有 session 中的全部标签页，类型为 [`TabInfo`](#tern-chrome-tab-title) |
 | `focused()` | 当前聚焦窗格的 ID；没有时为 `nil` |
 | `resolve(spec)` | `spec` 所指的 pane；无法解析时为 `nil`。匹配顺序：`"@focused"`、pane ID、完全匹配的标题、不区分大小写匹配的标题、程序名称；包含已停放窗格。匹配多个时，优先返回活动标签页中的窗格，然后是其他标签页中的窗格，最后是已停放窗格 |
-| `block_types()` | 当前 host 上可打开的块类型，返回 `{kind, title, icon, palette}`：先是原生 canvas，然后是该处所有 Ready 插件的块（`kind` 为 `"<plugin>.<block>"`；`palette` 表示命令面板是否提供该块） |
+| `block_types()` | 当前窗口在当前主机上可打开的块类型，返回 `{kind, title, icon, palette, fullscreen}`：先是原生画布，然后是该主机上所有 Ready 插件的块（`kind` 为 `"<plugin>.<block>"`；`palette` 表示命令面板是否提供该块，`fullscreen` 表示该块是否独占一个标签页） |
 
 ```lua
 local pane = cx.session:resolve("nvim")
@@ -905,6 +1083,8 @@ end
 | `procs` | `sampled`、`totals`、`sort`、`descending`、`tree`、`filter`、`rows`、`selected` |
 | `profile` | `process`、`pid`、`take`（主机的会话守护进程负责采样时，录制带有 `hosted = true`）、`show`、`samples`、包含名称/自身/总计样本数的 `functions`、`focus`、`thread`、`query` |
 | `screen` | `host`、`display`、`phase`、`failure`、`control`、`frame = {w, h}`；像素不是文本 |
+| `chooser` | `title`、`choices`（筛选后保留的块类型，按顺序列出）、`selected`、`query`（新标签页或新分割区询问要打开哪种块） |
+| `workplane` | `title`、`sheets`（每个 `pane`、它在工作平面上的位置 `x`、`y` 和挂在它上面的 `tiles`），以及视图挂载后的 `camera = {x, y, zoom}` |
 
 超出上限的行列表会带有 `more`（或 `<list>_more`）；支持时，`first`/`total` 会描述选取的数据范围。`as = "text"` 会在省略标记中写明上限。当前版本不支持的类型字段不会返回。SQL NULL 单元格和未缓存的整行占位符是 `tern.json.null`；已加载行始终为表，即使所有单元格都是 NULL。空数组仍带有数组标签。
 
@@ -1048,12 +1228,14 @@ local pane = await(cx.git:open(repo, {how = "tab"}))
 | `keybinds()` | 用户快捷键覆盖，而非有效按键映射 |
 | `bind(chord, action_or_actions)` | 绑定操作或按优先级排列的操作数组 |
 | `unbind(chord)` | 写入空覆盖，让按键由程序接收 |
+| `reset(chord)` | 移除该按键组合的覆盖设置，无论采用哪种写法，都恢复其默认绑定 |
 
-未知键、无效类型/枚举及重叠路径会失败，且不会改变偏好设置。嵌套对象补丁会合并；`keybinds` 会替换整个覆盖映射。符合其存储类型的数值会经过现有设置范围限制。Null/nil 会清除可选偏好；`get` 对这些项返回 nil。`list` 会保留未设置的键，并将其值表示为 `tern.json.null`。无头会话中的设置仍是临时的。若要恢复某快捷键的默认绑定，请从替换后的 `keybinds` 映射中移除该快捷键；`cx.actions:keys()` 会显示有效绑定。
+未知键、无效类型/枚举及重叠路径会失败，且不会改变偏好设置。嵌套对象补丁会合并；`keybinds` 会替换整个覆盖映射。符合其存储类型的数值会经过现有设置范围限制。Null/nil 会清除可选偏好；`get` 对这些项返回 nil。`list` 会保留未设置的键，并将其值表示为 `tern.json.null`。无头会话中的设置仍是临时的。`cx.actions:keys()` 会显示有效绑定。
 
 ```lua
 cx.settings:set_many({["carly.model"] = "@smol", notebook = {start_on_open = true}})
 cx.settings:bind("cmd+shift+h", "new_tab")
+cx.settings:reset("cmd+shift+h")
 local font = cx.settings:describe("terminal.font_size")
 ```
 
@@ -1202,7 +1384,7 @@ type FloatOpts = { focus: boolean?, size: { number }? }
 
 `park` 会像 **Park pane**（⌃⇧↓）一样，将块从标签页移到 session 已停放窗格卡组中，同时保留正在运行的程序：分割区会折叠；若标签页只有这一个块，则关闭标签页。对未知或已停放块返回 `false, why`。`unpark` 会像 **Parked panes** 一样，将已停放块放到当前标签页的聚焦块旁边；若块未停放，则返回 `false, why`。若想将已停放块放到其他位置，`move`、`move_to_tab`、`move_to_new_tab`、带 `over` 的 `float`、`arrange` 和 `focus` 都可以直接从卡组中取出它。已停放块具有 `parked = true`，且没有 `tab`。
 
-`even` 会按标签页 ID 平衡分割区。`name_tab` 的名称为 nil/空白时会清除显式标题；`color_tab` 为 nil 时会清除颜色；`order_tab` 使用从 1 开始的会话位置。`rename_session` 会拒绝空名称和未知会话。`snapshot` 会捕获树、浮动窗格、名称、颜色、顺序和已停放窗格，但不包含程序。
+`even` 会按标签页 ID 平衡分割区。`name_tab` 的名称为 nil/空白时会清除显式标题；`color_tab` 为 nil 时会清除颜色。若标签页不存在，两者都会抛出错误，并列出该会话中的标签页。`order_tab` 使用从 1 开始的会话位置。`rename_session` 会拒绝空名称和未知会话。`snapshot` 会捕获树、浮动窗格、名称、颜色、顺序和已停放窗格，但不包含程序。
 如果有块在快照保存后打开/关闭，或保存的会话消失，`restore` 会返回 `false, why`；否则会还原布局，但不会夺取当前显示的焦点。
 
 Carly 在每轮对话中的首次变更会捕获一次布局快照。如果布局发生变化，会在该轮结束时显示一次 **Carly rearranged your workspace** 提示，并附带 **Undo**。若块不再匹配，撤销会安全拒绝。恢复的标签页标题和选中状态的填充色会立即显示，不会播放新标签页进入动画。
@@ -1221,11 +1403,11 @@ local tabs, err = cx.layout:arrange({
 })
 ```
 
-`session` 可以是 ID 或名称（默认当前会话）。`tab` 可以是 ID 或 `find_tab` 目标描述；`blocks` 可以是 ID 或 `"@focused"` 之类的 `resolve` 目标描述。若未指定标签页，则复用包含该组中最多块的标签页（数量相同时取第一个），否则新建标签页。`blocks` 为空时不会向标签页移动内容，因此可仅用于重命名。组会按提供顺序排列在标签页列表前方；未修改的标签页保持相对顺序。省略 `split` 时保留目标树，并追加移入块；使用 `columns`、`rows` 或平衡的 `grid` 会重建布局。未提及的块会留在原处（`rest = "keep"`），或收集到最后一个 **Other** 标签页（`"last"`）；被组指定的已停放块会从卡组移入该组标签页。空标签页会关闭，但不会结束程序。
+`session` 可以是 ID 或名称（默认当前会话）。`tab` 可以是 ID 或 `find_tab` 目标描述；`blocks` 可以是 ID 或 `"@focused"` 之类的 `resolve` 目标描述。若未指定标签页，则复用包含该组中最多块的标签页（数量相同时取第一个），否则新建标签页。`blocks` 为空时不会向标签页移动内容，因此可仅用于重命名。各组已有的标签页会按给定顺序互换位置，新标签页排在其中最后一个之后；未涉及的标签页留在原位，因此仅重命名不会移动任何标签页。省略 `split` 时保留目标树，并追加移入块；使用 `columns`、`rows` 或平衡的 `grid` 会重建布局。未提及的块会留在原处（`rest = "keep"`），或收集到最后一个 **Other** 标签页（`"last"`）；被组指定的已停放块会从卡组移入该组标签页。空标签页会关闭，但不会结束程序。
 
 在任何变更发生前会校验参数；未知、重复或跨主机的块会导致拒绝。结果会为会话中每个标签页返回 `{id, position, name, blocks}`。焦点仍保持在同一块，并随之切换标签页。
 
-Carly 的直接 `arrange` 工具接受等价 JSON，并返回每个请求上下文中同样有上限的窗口概览，包括分割树。Carly 会用该概览确定位置，并使用共享 Lua API 完成聚焦、标签页切换、打开文件/URL 和创建终端。
+Carly 的直接 `arrange` 工具接受等价的 JSON，唯一区别是：如果 `tab` 的文本是数字，就一律按标签页 ID 处理，绝不表示位置。该工具返回的窗口概览与每个请求的上下文中提供的相同，有同样的大小上限，并包含分割树。Carly 会用该概览确定位置，并使用共享 Lua API 完成聚焦、标签页切换、打开文件/URL 和创建终端。
 
 ### `Launch`
 

@@ -180,13 +180,17 @@ async function main() {
   };
   // Pages only the sidebar links to are crawled last, so body-linked pages keep their order.
   await crawl([new URL("index.md", SITE).href]);
-  await crawl(await sidebarPages());
+  const sidebar = await sidebarPages();
+  await crawl([...sidebar]);
 
-  const pageMap = Object.fromEntries(Object.entries(records).map(([path, record]) => [path, {
-    title: record.title,
-    source: record.url,
+  // VitePress reads the map in order. Keep pages outside the sidebar at the end.
+  const paths = new Set(sidebar.map(url => relativePagePath(url).replaceAll(sep, "/")));
+  for (const path of Object.keys(records)) paths.add(path);
+  const pageMap = Object.fromEntries([...paths].map(path => [path, {
+    title: records[path].title,
+    source: records[path].url,
     translated: `docs/${path}`,
-    assets: record.assets,
+    assets: records[path].assets,
   }]));
   const pageMapPath = join(ROOT, "upstream-pages.json");
   await writeFile(pageMapPath, `${JSON.stringify(pageMap, null, 2)}\n`);

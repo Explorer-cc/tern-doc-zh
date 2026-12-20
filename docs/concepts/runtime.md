@@ -64,15 +64,16 @@ luau-lsp 不会解析 `require("tern")`；需要进行类型检查的代码应�
 | 调用 | 预算 | 原因 |
 | --- | --- | --- |
 | Host：每次调用，包括运行 `host.luau` | 2 s | 运行缓慢的工作线程只会阻塞它自己的插件 |
-| Window：chrome 格式化器（`tab_title`、`window_title`、`status`）和 `available` | 4 ms | 它们在窗口构建一帧时运行 |
+| Host：小部件的 `render` | 4 ms | 与窗口中的一样，是纯格式化器 |
+| Window：chrome 格式化器（`tab_title`、`window_title`、`status`、小部件的 `render`）和 `available` | 4 ms | 它们在窗口构建一帧时运行 |
 | Window：其他所有调用，包括运行 `window.luau` | 50 ms | 它在 UI 线程上运行；此时窗口不会做其他事情 |
-| 守护进程等待 `spawn` 过滤器 | 每个插件 50 ms | Shell 正等待启动 |
+| 守护进程等待 `spawn` 或 `reopen` 过滤器 | 每个插件 50 ms | Shell 正等待启动 |
 
-`spawn` 等待时间不是 VM 预算：过滤器本身在工作线程上以 2 s 的 Host 端预算运行，但守护进程在等待该插件的答复 50 ms 后就会停止等待，并按照该插件处理前的启动配置启动 Shell（日志为 `plugin spawn filter took over 50 ms; skipped`）。请参阅[Host 钩子与 Spawn 过滤器](../guides/hooks.md)。
+`spawn` 和 `reopen` 的等待时间不属于 VM 预算。过滤器本身在工作线程上运行，受 Host 端 2 s 的预算限制。但如果 50 ms 后插件仍未答复，守护进程就会停止等待，沿用该插件处理前的启动配置或命令（日志分别为 `plugin spawn filter took over 50 ms; skipped`、`plugin reopen filter took over 50 ms; skipped`）。请参阅 [Host 钩子与 Spawn 过滤器](../guides/hooks.md)。
 
 如果某次调用是在同一 VM 的另一次调用中发起的，内部调用会沿用外部调用的截止时间（如果外部截止时间更早）。
 
-预算统计 Lua 运行的时间。原生代码耗时不计入：Tern API（`cx.board:open`、`cx.agents:list`、`tern.fs.read`、`tern.process.run`）、为 `require` 编译模块、运行耗时较长的内置函数（例如巨大的 `string.rep`），以及线程等待 CPU 的时间。定时器若延迟触发，会从实际运行时开始计算预算，而不是从原定触发时间开始。为确保一连串缓慢的原生调用最终也会结束，一次调用还受实际耗时上限约束：最多为时间预算的十倍，包含原生调用耗时（Window 端中为 500 ms、chrome 格式化器中为 40 ms、Host 端中为 20 s）；超过后会引发 `tern: <hook> exceeded <n> ms, native calls included`。
+预算只统计 Lua 运行的时间，不计入以下耗时：调用原生的 Tern API（`cx.board:open`、`cx.agents:list`、`tern.fs.read`、`tern.process.run`）、为 `require` 编译模块、运行耗时较长的内置函数（例如处理超大字符串的 `string.rep`），以及线程等待 CPU 的时间。定时器若延迟触发，会从实际运行时开始计算预算，而不是从原定触发时间开始。为确保循环执行缓慢的原生调用也能结束，一次调用占用的线程 CPU 时间（含原生调用）最多为预算的 10 倍（Window 端为 500 ms、chrome 格式化器为 40 ms、Host 端为 20 s）。超限会引发 `tern: <hook> exceeded <n> ms of CPU time, native calls included`。线程没有运行的时间不算在内，例如阻塞在原生调用中、一直得不到调度，或被系统暂停（如 macOS 的 App Nap 对隐藏窗口所做的处理）。如果调用阻塞在原生代码中，实际经过的时间一旦达到预算的 100 倍（Window 端为 5 s、chrome 格式化器为 400 ms、Host 端为 200 s），调用就会结束并报错：`tern: <hook> exceeded <n> ms of wall time, blocked native calls included`。
 
 预算通过 Luau 中断机制强制执行，该机制会在函数调用、返回和循环迭代时运行。原生调用不会在中途停止：Tern 会在原生调用返回后再次检查；如果调用始终不返回，其线程就会挂起。无界的 `tern.fs.read` 若读取 FIFO，或读取已停止响应的网络挂载上的文件，会一直阻塞窗口；这可能持续到 Tern 被终止。请传入 `max_bytes`，它会拒绝读取任何非普通文件。`tern.process.run` 会在返回前于调用线程上启动进程，因此启动缓慢程序（例如加载繁重配置文件的 Shell，或 Windows 上的 PowerShell）也会占用 UI 线程时间。
 
@@ -135,7 +136,7 @@ STENCIL_LOG=warn,stencil=info,tern::plugin=debug
 
 ## 定时器、进程与 Fetch 回调
 
-`tern.timer`、`tern.process.run` 和 `tern.fetch` 的回调绝不会在其他线程上运行。定时器到期、进程结束或请求完成时，VM 所有者会被唤醒，并在与该 VM 其他所有处理器相同的线程上自行运行回调：
+`tern.timer`、`tern.process` 和 `tern.fetch` 的回调绝不会在其他线程上运行。定时器到期、进程结束或请求完成时，VM 所有者会被唤醒，并在与该 VM 其他所有处理器相同的线程上自行运行回调：
 
 | 上下文 | 运行位置 | 回调参数 | 预算 |
 | --- | --- | --- | --- |

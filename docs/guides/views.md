@@ -53,7 +53,7 @@ local node = ui.card({ ui.span("Build", "strong") }, {
 | 值 | `badge(t, tone)`, `kv({ {key, value}, … })`, `stats({ {label, value, sub?}, … })`, `meter(value, label)`, `progress(value?, label)` |
 | 表格 | `table(cols, rows, opts?)`, `meter_cell(value, {warn, bad}?)`, `meter_parts_cell({ {value, token}, … })` |
 | 树和列表 | `tree({ {label, icon?, open?, children?}, … })`, `list({ {label, detail?, value?, icon?, tone?}, … })` |
-| 文本和代码 | `code(text, lang?, start?)`, `diff(text, path?)`, `md(text)`, `ansi(text)` |
+| 文本和代码 | `code(text, lang?, start?)`, `diff(text, path?)`, `md(text, opts?)`, `ansi(text)` |
 | 图表 | `bars({ {label, value}, … })`, `spark({ {label, value}, … })` |
 | 结果 | `diagnostic(d, cwd?)`, `test_summary(passed, failed, skipped, took?)`, `overflow(hidden)` |
 | 其他 | `node(kind, props?, children?)` |
@@ -85,6 +85,8 @@ ui.node("elapsed", { age = 1500, format = "short" })
 | `collapsible` | 用于 `card` 和 `section`；设为 `true` 时启用标题栏的展开/折叠控件 |
 | `collapsed` | 当 `collapsible = true` 时，设为 `true` 可使 `card` 或 `section` 初始折叠；单独设置不会折叠内容 |
 | `actions` | 指针操作的行为：`{ click = "name", dblclick = "name", menu = { … } }` |
+| `drag` | 用于容器：可以拖动子节点改变其索引位置，松开时发送此操作（见[拖动子节点](#拖动子节点)） |
+| `drop` | 可以将另一个 `drag` 容器的子节点拖放到此节点上，松开时发送此操作 |
 
 当节点没有 props 时，构建器会省略 `p`；声明类型也将 `p` 定义为可选。因此，在 `--!strict` 下，应通过局部变量设置 props：
 
@@ -123,7 +125,7 @@ return ui.col({ retry, details }) -- lens view; for a block wrap in { main = ...
 
 对于 `list` 项上的 `select` 和 `activate`，`id` 是列表，`item` 是该项；对于 `selectable` 表格中的行，`id` 是表格，`item` 是该行的 `id`；其他情况下二者都是节点。表格的按钮单元格和行菜单会发送 `action`，其中 `item` 是该行（见[数据](../elements/data.md#table)）。[`button`](../elements/input.md#button) 会发送包含其 `actions.click` 的 `action`，若未设置则 `act = "click"`。
 
-当 `toggle`、`open` 或 `zoom` 没有可操作对象时（节点不可折叠、没有 `href` 或 `path`，或不是 `image`），Tern 会像处理其他名称一样将其作为 `{ev = "action", id, act}` 发送。
+当 `toggle`、`copy`、`open` 或 `zoom` 没有可操作对象时（节点不可折叠、没有可复制的文本或 `href`、没有 `href` 或 `path`，或不是 `image`），Tern 会像处理其他名称一样将其作为 `{ev = "action", id, act}` 发送。
 
 自定义操作的事件根据其名称构建：
 
@@ -137,7 +139,7 @@ p.actions = { click = "sort=name" }
 - `mods` 列出按住的修饰键（`"shift"`、`"ctrl"`、`"alt"`、`"meta"`）；未按下修饰键时该字段不存在。
 - `id` 是节点的 id：在块中是 worker 提供的 id；在 Lens 中是 Tern 为该视图生成的 id。
 
-`menu` 按顺序列出右键菜单提供的项目，随后是 Tern 的 Copy，除非列表中包含 `copy`（当菜单含图标、按键或分隔符时，Copy 会放在分隔线之后）。字符串是根据名称生成标签的操作（`open-file` 显示为 Open file），`"-"` 表示分隔符，`{ header = "…" }` 表示弱化的分区标题。菜单项对象接受 [`menu`](../elements/lists.md#menu) 行的字段：`id`（操作）、`label`、`icon`、`keys`（仅显示；绑定由你完成）、`detail`（此处用作工具提示）、`checked`（用于复选行）、`radio`（指定单选行的分组）、`disabled`（字符串表示禁用原因）、`danger` 和 `items`（子菜单）。选择某一行会像点击一样执行其 `id`，但不会带有 `mods`；复选或单选行的事件还会携带 `checked`，表示该行的新状态。
+`menu` 按顺序列出右键菜单提供的项目。如果列表中没有 `copy`，Tern 会在末尾追加 Copy（使用 `{ id = "copy", hidden = true }` 可将其隐藏；否则，当菜单含图标、按键或分隔符时，Copy 会放在分隔线之后）。字符串是根据名称生成标签的操作（`open-file` 显示为 Open file），`"-"` 表示分隔符，`{ header = "…" }` 表示弱化的分区标题。菜单项对象接受 [`menu`](../elements/lists.md#menu) 行的字段：`id`（操作）、`label`、`icon`、`keys`（仅显示；绑定由你完成）、`detail`（此处用作工具提示）、`checked`（用于复选行）、`radio`（指定单选行的分组）、`disabled`（字符串表示禁用原因）、`danger`、`hidden`（不显示）和 `items`（子菜单）。选择某一行会像点击一样执行其 `id`，但不会带有 `mods`；复选或单选行的事件还会携带 `checked`，表示该行的新状态。
 
 ```lua
 p.actions = { menu = {
@@ -155,9 +157,57 @@ p.actions = { menu = {
 -- { ev = "action", id = "main.0.1", act = "follow", checked = false }
 ```
 
+`hold` 列出在触摸屏上长按时提供的选项，条目格式与 `menu` 相同。在手机上，长按菜单会将按住的节点浮在模糊处理后的视图上方，逐行显示各项的图标和标签，并在行末以低对比度显示 `detail`，跳过分隔符和标题。选择某一行会像点击一样执行其 `id`（`{ev = "action", id, act, value?}`，不带 `mods`）。桌面端忽略 `hold`：右键仍显示 `menu`，未设置时则显示宿主自带的菜单。例如，一轮聊天可以提供 `hold = { "copy", "edit", "retry", { id = "rewind", label = "Rewind to here…" } }`。
+
 块的 `event(state, ev, cx)` 会接收 `action`、`select`、`activate`、`change` 和 `toggle` 事件（以及来自编辑器节点的 `focus`）。Lens 的 `event` 以相同方式接收其视图事件。两者都会在处理器运行后重新渲染：块会运行其渲染周期，Lens 会运行 `view`。
 
 `toggle` 无需处理：Tern 已经切换了节点。由于块的视图会进行差异比较，如果视图中的 `collapsed` 属性保持不变，也不会撤销用户的选择。只有当你想在重启后保留该状态时，才需要记录 `ev.collapsed`。
+
+### 拖动子节点
+
+为容器设置 `drag = "name"` 后，用户就可以拖动任一子节点，在同级节点中重新排列它的位置。用鼠标拖动几像素即可开始；在触摸屏上则先长按（此时不会打开长按菜单），然后拖动。整个过程由 Tern 绘制：子节点浮起并跟随指针移动，预计落下的位置会空出一个与它大小相同的空位，其他同级节点会让开。拖动期间，你的代码不会收到任何消息。松开时，Tern 会像处理点击一样发送一个事件：
+
+```lua
+-- { ev = "action", id = "main.layers", act = "reorder-layer", item = "main.layers.b", value = 2 }
+```
+
+`id` 标识容器，`item` 是被移动子节点的 id，`value` 是它在容器所有子节点中的新索引，从 0 开始计数（Lua 列表要用 `value + 1`）。在原位松开不会发送事件，拖动中断时也不会。如果失去指针跟踪，或你的代码在拖动期间重新渲染并改变了容器，子节点就会回到原位。
+
+为任意节点设置 `drop = "name"`，就能将另一个 `drag` 容器的子节点拖放到它上面。插入到该节点之前还是之后，取决于指针落在节点的哪一半（同级节点横向排列时看左半还是右半）：
+
+```lua
+-- { ev = "action", id = "main.facts.y", act = "move-fact", item = "main.layers.b", value = "before" }
+```
+
+为列表中的每一项设置 `drop`，就能将节点放在列表项之间；也给列表本身设置 `drop`，就能在列表为空时接收拖放。拖到原容器内仍算在容器内移动。
+
+处理事件时，请修改状态；下次渲染时节点就会移动。在此之前，子节点会显示在放下的位置，因此只要处理器响应够快，就不会出现跳动。如果你拒绝移动（约一秒半内容器没有变化），子节点就会回到原位。子节点的 `key` 是其 id 的最后一部分，紧跟在容器 id 和一个点号之后：
+
+```lua
+local ui = tern.ui
+tern.block.define("layers", {
+	init = function() return { layers = { "a", "b", "c" } } end,
+	view = function(state)
+		local rows = {}
+		for _, name in state.layers do
+			table.insert(rows, ui.node("text", { key = name, text = "Layer " .. name }))
+		end
+		return { main = ui.col({ ui.node("col", { key = "layers", drag = "reorder-layer" }, rows) }) }
+	end,
+	event = function(state, ev)
+		if ev.ev == "action" and ev.act == "reorder-layer" then
+			local key = string.sub(ev.item, #ev.id + 2)
+			local from = table.find(state.layers, key)
+			if from then
+				table.remove(state.layers, from)
+				table.insert(state.layers, ev.value + 1, key)
+			end
+		end
+	end,
+})
+```
+
+键盘操作也由你负责：拖动不能取代块提供的键盘移动操作（⌥↑/⌥↓、菜单中的 Move up）。不用指针时，用户仍靠这些操作调整顺序。
 
 ## 表单与控件
 
@@ -217,7 +267,8 @@ Span 的 `s` 是以空格分隔的 token 列表：
 | `accent`、`success`、`warning`、`error`、`info`、`pending`、`muted`、`dim` | 颜色 |
 | `strong`、`em` | 字重、斜体 |
 | `title` | 页面标题，显示在其标题行中 |
-| `code`、`mono` | 代码颜色、等宽字体 |
+| `code` | 代码颜色、等宽字体 |
+| `mono` | 使用正文字体的等宽数字 |
 | `num`、`path`、`key`、`link` | 数字、路径、按键和链接的颜色 |
 | `ins`、`del` | 新增和删除的文本，如差异视图中所示 |
 | `mark` | 高亮显示，例如搜索匹配项 |

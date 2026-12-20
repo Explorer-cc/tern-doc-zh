@@ -71,6 +71,14 @@
 | chord | 按键组合 | `tern.bind` 与 `keybinds` 的写法；不写“组合键” |
 | toast | 提示 | `cx:toast` 等代码保留；行文写“提示”或“提示消息” |
 | window key | 窗口键 | 守护进程中标识一个窗口全部会话的键 |
+| agent / agent chat | 智能体 / 智能体聊天 | 产品名、界面标签和命令名保留原文 |
+| widget / widget bar | 小部件 / 小部件栏 | 沿用小部件栏发布公告的译法；不要与旧版状态栏混用 |
+| side tabs | 侧边标签页 | sidebar 译为“侧栏” |
+| scrollback | 回滚区 | 指终端保留的历史输出 |
+| workplane | 工作平面 | 与 workspace（工作区）区分 |
+| sheet / tile | 主卡片 / 磁贴 | 工作平面中的主卡片承载智能体，磁贴挂在主卡片旁；不用于样式表 |
+| composer | 消息输入框 | 聊天界面中编辑和发送消息的区域；保留 `composerPart` 等字段名 |
+| tmux | tmux | 产品名，保留小写 |
 
 术语表页（`reference/glossary.md`）的术语列写作“中文（English）”，按英文原词排序；站内没有定型中文译名的术语行只保留英文。
 

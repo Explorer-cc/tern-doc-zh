@@ -67,7 +67,7 @@ Chrome 类用于框定视图，而非承载视图内容：沿边缘排列的 `st
 | `side` | `"right"` | left | 在 `status` 中放入右侧组 |
 | `priority` | number | `0` | 条带较窄时的移除顺序：数值越低越先移除 |
 | `min` | `{ w = extent }` | none | 截断至此宽度，而不是移除。可用 `"20ch"`（单元格）或行宽的比例（`0.3`）。此处会忽略 `"Nlines"`。对 `seg` 而言，`min.w` 不是 CSS `min-width`：条带适配逻辑会应用该值，最后留下的段仍会截断至小于该值 |
-| `actions` | `{ click?, dblclick?, menu? }` | none | 通用操作：点击会发送 `action` 事件 |
+| `actions` | `{ click?, dblclick?, menu?, hold?, outside? }` | none | 通用操作（参见[通用 props](index.md)）：点击会发送 `action` 事件 |
 
 若 `icon` 未设置，`role` 为 `omp.status.<icon>` 时也会选择相应图标；这是为 omp 提供的行为。
 
@@ -134,7 +134,9 @@ return { dock = ui.col({ bar(state) }) }
 
 ## `toast`
 
-短暂显示的通知。节点自身的元素为空且隐藏（`.sf-toast { display: none }`、`aria-hidden`）；Tern 通过工具包的 toast 图层显示通知：玻璃质感通知，圆角 12 px，固定在窗口底部中央（距底部 28 px），宽度适配文本，并在超过 560 px（或窗口宽度减去 32 px）时换行。它位于 `<body>` 下，而不是你的 surface 中。当 dock 中有内容显示在屏幕上（例如编辑器）时，toast 会改为显示在其上方 12 px 处，因此不会遮挡输入区。在手机上，toast 会改为显示在顶部栏下方。节点首次绘制时会显示通知；每当其 `text`、`sub`、`tone` 或 `ttl` 改变时也会再次显示。其他属性变化不会让通知重新显示；节点滚出长记录再滚回来也不会。整个窗口同一时间只显示一个 toast，因此新通知（无论来自你还是 Tern）都会就地替换当前通知：快速连续更新的 toast 会直接更改文本，不会再次播放进入动画。成功通知会停留 2.2 秒，信息和错误通知会停留 5.2 秒，然后淡出 260 ms；`ttl` 可以让通知更早消失（淡出 200 ms；启用减少动态效果时立即消失）。移除节点会同时移除仍在显示的 toast，无论它是否已滚出记录；稍后以相同 id 添加的节点属于新 toast，即使属性相同也会显示。
+短暂显示的通知。节点自身的元素为空且隐藏（`.sf-toast { display: none }`、`aria-hidden`）；Tern 通过工具包的 toast 图层显示通知：玻璃质感通知，圆角 12 px，固定在窗口底部中央（距底部 28 px），宽度适配文本，并在超过 560 px（或窗口宽度减去 32 px）时换行。它位于 `<body>` 下，而不是你的 surface 中。当 dock 中有内容显示在屏幕上（例如编辑器）时，toast 会改为显示在其上方 12 px 处，因此不会遮挡输入区。在手机上，toast 会改为显示在顶部栏下方。节点首次绘制时会显示通知；每当其 `text`、`sub`、`tone` 或 `ttl` 改变时也会再次显示。其他属性变化不会让通知重新显示；节点滚出长记录再滚回来也不会。提示只用于告知新消息，因此以下几类提示在内容或上述属性改变前都不会显示：窗口连接时树中已有的提示（Tern 启动、手机端打开或重新连接时）；窗格不可见时收到的提示（窗格在另一个标签页中、缩略图中或手机端的监看卡片中）；窗格绘制时已过显示期限的提示（例如一分钟后才重新显示其标签页）。每个窗口按自己收到提示的时间独立判断。整个窗口同一时间只显示一个提示，因此新提示（无论来自你还是 Tern）都会就地替换当前提示：快速连续更新的提示会直接更改文本，不会再次播放进入动画。成功提示停留 2.2 秒，信息和错误提示停留 5.2 秒，带 `action` 的提示停留 6 秒，然后用 260 ms 淡出；`ttl` 可以让提示更早消失（用 200 ms 淡出）。移除节点会同时移除仍在显示的提示，无论它是否已滚出记录；稍后以相同 id 添加的节点属于新提示，即使属性相同也会显示。
+
+设置 `action` 后，提示会在文本后显示一个按钮（工具包的操作提示）。按钮文字取自 `label`；未设置时，按菜单字符串的规则把操作名转为标签（`undo` 显示为 Undo）。点击按钮会关闭提示，并为提示节点发送 `action` 事件。仅更改 `action` 或 `label` 不会让提示重新显示。
 
 若要在不保留节点的情况下从处理器显示通知，请使用 `cx:toast`（参见 [Host API](../reference/api-host.md)）。
 
@@ -143,13 +145,15 @@ return { dock = ui.col({ bar(state) }) }
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
 | `text` | string | `""` | 通知内容 |
-| `sub` | string | `""` | 文本后的等宽字体详情：仅显示第一行，最多 120 个字符；为空时隐藏 |
+| `sub` | string | `""` | 文本后的详情：仅显示第一行，最多 120 个字符；为空时隐藏 |
 | `tone` | string | success | `error` → 错误通知（警告图标、`--bad` 边框、`role="alert"`）；`info` 或 `accent` → 信息通知（信息图标、强调色）；其他值 → 成功通知（勾号图标） |
 | `ttl` | number (ms) | none | 在此毫秒数后关闭（截断小数；忽略负数）。只能缩短显示时间；超过 2.2 秒 / 5.2 秒后通知已经消失 |
+| `action` | string | 无 | 操作名称（允许 `name=value`）：文本后显示一个按钮，提示停留 6 秒 |
+| `label` | string | 由操作名称生成的标签 | 按钮文字 |
 
 **子节点：** 无（会忽略）。
 
-**事件：** 无。
+**事件：** 点击 `action` 按钮时发送 `action`（`{ev = "action", id, act, value?}`）；其他情况下不发送事件。
 
 **样式：**
 
@@ -158,7 +162,7 @@ return { dock = ui.col({ bar(state) }) }
 <div class="sf sf-toast" data-id="main.saved" data-tone="error" aria-hidden="true"></div>
 <!-- what shows, under <body> -->
 <div class="toast err" role="alert" aria-live="assertive">
-	<svg class="ico" aria-hidden="true">…</svg><span>Save failed</span><span class="mono">disk full</span>
+	<svg class="ico" aria-hidden="true">…</svg><span>Save failed</span><span class="toast-sub">disk full</span>
 </div>
 ```
 
@@ -189,8 +193,8 @@ return { main = ui.col(main) }
 当 `state.notice = "Save failed"`、`state.failed = true` 且 `state.detail = "disk full: /Users/me/notes"` 时，通知会显示在窗口底部：
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-toast.light.png" srcset="../assets/figures/elements-chrome-toast.light.png 2x" alt="窗口底部中央显示一条错误 toast：玻璃质感通知带有红色边框，包含警告图标、Save failed，以及比例字体详情 disk full: /Users/me/notes">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-toast.dark.png" srcset="../assets/figures/elements-chrome-toast.dark.png 2x" alt="窗口底部中央显示一条错误 toast：玻璃质感通知带有红色边框，包含警告图标、Save failed，以及比例字体详情 disk full: /Users/me/notes">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-toast.light.png" srcset="../assets/figures/elements-chrome-toast.light.png 2x" alt="窗口底部中央显示一条错误提示：玻璃质感通知带有红色边框，包含警告图标、Save failed，以及详情 disk full: /Users/me/notes">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-toast.dark.png" srcset="../assets/figures/elements-chrome-toast.dark.png 2x" alt="窗口底部中央显示一条错误提示：玻璃质感通知带有红色边框，包含警告图标、Save failed，以及详情 disk full: /Users/me/notes">
 </figure>
 
 
@@ -198,7 +202,7 @@ return { main = ui.col(main) }
 ## `overlay`
 
 位于 `layer` 区域中的悬浮玻璃卡片：弹出菜单、选择器、对话框、全屏抽屉，或停靠在 layer 边缘的抽屉或侧边面板（[侧边面板与抽屉](#侧边面板与抽屉)）。节点元素覆盖整个 layer，但允许指针事件穿过；其中可放置可选的暗色背景遮罩（设置 `modal` 时显示）和卡片。
-卡片可带标题行（`head`，可包含 `icon`、弱化显示的 `meta` 和 `end` 控件，与 [`card`](layout.md#card) 的标题行类似）、可滚动并承载子节点的主体，以及可选的页脚栏（`foot`），用于放置抽屉中的按钮。卡片会以短暂的弹出动画出现（缩放和淡入，220 ms）；停靠的卡片则从边缘滑入，同时背景遮罩淡入。启用减少动态效果时，卡片和背景遮罩都保持静止（`.sf-still`）。
+卡片可带标题行（`head`，可包含 `icon`、弱化显示的 `meta` 和 `end` 控件，与 [`card`](layout.md#card) 的标题行类似）、可滚动并承载子节点的主体，以及可选的页脚栏（`foot`），用于放置抽屉中的按钮。卡片会以短暂的弹出动画出现（缩放和淡入，220 ms）；停靠的卡片则从边缘滑入，同时背景遮罩淡入。
 
 将 overlay 放入视图的 `layer`：
 
@@ -224,7 +228,7 @@ return { main = …, layer = ui.col({ ui.node("overlay", { … }, { … }) }) }
 
 **覆盖视图。** 当 layer 中有 `modal` 或 `full` overlay（或 `picker`）时，Tern 会为 `main` 和 `dock` 区域添加 `.sf-covered`：其中的所有动画都会暂停（`animation-play-state: paused`），使暗色及模糊背景下方的画面保持原样。面板关闭后会移除该类。
 
-**按键。** Overlay 不会接收键盘输入。按键会继续传给块的 `key` 处理器，因此要根据自己的状态路由按键（例如，状态中存在打开的对话框时，让 ↑/↓/Enter/Escape 操作该对话框）。`modal` 背景遮罩会拦截指针：点击遮罩不会触及下方内容，也不会发送事件，因此应通过 Escape 或 overlay 内部的按钮关闭它。omp 的只读面板抽屉（`role` 为 `omp.overlay.report`、`.context`、`.usage`、`.sessionInfo`、`.jobs`、`.hotkeys`、`.btwHistory`、`.spotlight`）是例外：按下其背景遮罩会为程序输入 Escape，从而关闭面板，效果与点击 Tern 自有弹出菜单之外的区域相同。
+**按键。** Overlay 不会接收键盘输入。按键会继续传给块的 `key` 处理器，因此要根据自己的状态路由按键（例如，状态中存在打开的对话框时，让 ↑/↓/Enter/Escape 操作该对话框）。`modal` 背景遮罩会拦截指针：点击遮罩不会触及下方内容。要在卡片外按下时关闭浮层，请为浮层设置 `actions = { outside = "close" }`。在背景遮罩上按下会发送该 `action`；在卡片内按下时，浮层中位于按下位置之外的节点也会触发各自的外部按下操作。`main` 和 dock 中的节点都收不到这次按下事件。也应允许用户通过 Escape 和浮层内的按钮关闭浮层。omp 的只读面板抽屉（`role` 为 `omp.overlay.report`、`.context`、`.usage`、`.sessionInfo`、`.jobs`、`.hotkeys`、`.btwHistory`、`.spotlight`）是例外：按下其背景遮罩会为程序输入 Escape，从而关闭面板，效果与点击 Tern 自有弹出菜单之外的区域相同。
 
 **构造方式：** `tern.ui.node("overlay", { head = …, anchor = …, size = …, modal = … }, children)`。
 
@@ -359,7 +363,7 @@ layer = ui.col({
 
 `side` 会将 overlay 停靠到 layer 边缘，而不是让它悬浮。停靠在 `right` 或 `left` 的**侧边面板**是全高面板：顶部是带标题和 `end` 控件的标题行，主体在其下方滚动，底部是 `foot` 栏。适合用于与内容相邻的检查器、大纲或设置面板，这样视图内容仍然可见。停靠在 `bottom` 的**抽屉**附着于底边，顶部有圆角和拖柄：可用于日志、终端、预览，或从下方滑入的简短确认面板。Overlay 的其他行为保持不变：`head`、`icon`、`meta`、`end`、`foot`、`modal` 和 `aria` 的用法与居中抽屉相同，标题行和主体也采用抽屉尺寸。
 
-卡片会从所在边缘滑入（320 ms，使用 `--out`）；设置 `modal` 时，背景遮罩会在其下方淡入、使视图变暗并拦截指针。未设置 `modal` 时，layer 的其他部分仍允许指针事件通过，因此侧边视图仍可操作。启用减少动态效果时，卡片和背景遮罩都保持静止（`.sf-still`）。
+卡片会从所在边缘滑入（320 ms，使用 `--out`）；设置 `modal` 时，背景遮罩会在其下方淡入、使视图变暗并拦截指针。未设置 `modal` 时，layer 的其他部分仍允许指针事件通过，因此侧边视图仍可操作。
 
 `variant` 决定外观：
 
@@ -464,8 +468,8 @@ function Layer({ s }: { s: State }) {
 </figure>
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-overlay-sheet-left.light.png" srcset="../assets/figures/elements-chrome-overlay-sheet-left.light.png 2x" alt="左侧边缘停靠着一块窄幅玻璃质感面板，标题为 Services，带列表图标和关闭按钮，列出四个带等宽计数的服务；旁边的部署列表保持未变暗">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-overlay-sheet-left.dark.png" srcset="../assets/figures/elements-chrome-overlay-sheet-left.dark.png 2x" alt="左侧边缘停靠着一块窄幅玻璃质感面板，标题为 Services，带列表图标和关闭按钮，列出四个带等宽计数的服务；旁边的部署列表保持未变暗">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-overlay-sheet-left.light.png" srcset="../assets/figures/elements-chrome-overlay-sheet-left.light.png 2x" alt="左侧边缘停靠着一块窄幅玻璃质感面板，标题为 Services，带列表图标和关闭按钮，列出四个服务及其计数；旁边的部署列表未变暗">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-overlay-sheet-left.dark.png" srcset="../assets/figures/elements-chrome-overlay-sheet-left.dark.png 2x" alt="左侧边缘停靠着一块窄幅玻璃质感面板，标题为 Services，带列表图标和关闭按钮，列出四个服务及其计数；旁边的部署列表未变暗">
 <figcaption>设置了 <code>side: "left"</code>、<code>size: "sm"</code>，且不是模态：旁边的视图仍可接收指针操作。</figcaption>
 </figure>
 

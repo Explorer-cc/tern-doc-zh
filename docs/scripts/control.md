@@ -55,16 +55,49 @@
 | `tabs`, `focused`, `panes`, `sessions`, `decks`, `tabs_out` | 标签页、聚焦的终端、窗格网格尺寸以及会话/导航布局。 |
 | `palette`, `palette_scope`, `find`, `menu`, `picker`, `pane_drag`, `focused_element` | 已打开的导航 UI、搜索和元素焦点。 |
 | `theme_dark`, `theme_light`, `theme_preview`, `theme` | 所选主题和预览。 |
-| `layout`, `tab_orientation`, `tab_badges`, `status_bar`, `pane_headers` | 窗格和标签页的呈现方式。 |
+| `layout`, `tab_orientation`, `tab_badges`, `pane_headers` | 窗格和标签页的呈现方式。 |
+| `widgets` | 小部件栏的 `ids`、是否显示（`shown`）以及编辑器是否处于编辑状态（`editing`）。 |
 | `material`, `opacity`, `blur`, `glass_hud`, `density`, `viewport`, `csd` | 窗口外观、视口和装饰。 |
 | `font`, `ui_font`, `font_family`, `face`, `faces` | 终端和界面字体大小、请求的字体系列，以及按样式解析出的字体。 |
 | `inbox`, `hosts`, `prefs`, `peek`, `pips`, `pip_commits`, `files` | 特定功能的状态。 |
 | `file_blocks`, `task_manager_blocks`, `screen_blocks`, `sqlite_blocks`, `board_blocks`, `profile_blocks` | 特定块的状态。 |
-| `quicklook`, `lightbox`, `term_link`, `gate`, `melt` | 预览、链接、账户门禁和屏幕效果状态。 |
+| `quicklook`, `lightbox`, `term_link`, `account`, `screen_effect` | 预览、链接、Stencil 账户和屏幕效果状态。 |
 | `git_blocks`, `notebook_blocks`, `carly` | 仅桌面版的块和助手状态；Web 和 iOS 上不存在。 |
 | `update` | 更新状态；iOS 上不存在。 |
 
 `focused` 包含窗格 id、标签、工作目录、git 状态、运行中的命令、忙碌状态、上一个命令/状态、退出/错误状态、提示符就绪状态和选中的终端文本。`viewport` 反映调整大小；CSS 补丁、性能分析和 web 调用没有专用的 Tern 状态字段。
+
+## 桌面宠物（Clawdi）
+
+你可以在 Tern 窗格中使用以下命令，也可以通过 `tern ctl --control <endpoint>` 控制正在运行的 Tern 桌面窗口。这些命令适用于 macOS、Windows 和 Linux，不能在 `tern serve` 中使用（`clawdi help` 除外）。无需先执行 `target clawdi`。
+
+| 命令 | 作用 |
+| --- | --- |
+| `clawdi help` | 列出可用命令。 |
+| `clawdi show` / `clawdi hide` | 显示或隐藏 Clawdi，并保存该偏好设置。 |
+| `clawdi state` | 报告 `visible`；显示时还会报告窗口的 `frame`、窗口内的局部坐标矩形 `catRect`、`skin`、`petSize` 和当前行为。矩形格式为 `[x, y, width, height]`。 |
+| `clawdi move <x> <y>` | 移动宠物静止时所在正方形的左上角，坐标以桌面点为单位，y 值向下递增。宠物会留在最近显示器的可用区域内。在 Wayland 上，合成器可能只允许将宠物放在当前输出设备上。 |
+| `clawdi reset-position` | 将宠物移回主显示器上的默认位置。 |
+| `clawdi shape cat` / `clawdi shape flower-claude` | 选择 Cat 或 Flowery Claude。 |
+| `clawdi size <points>` | 更改宠物大小（20–400 点）。 |
+| `clawdi preset <id>` | 为 Cat 应用毛色预设，例如 `brown-tabby` 或 `calico-cat`。 |
+| `clawdi yawn [<seconds>]` | 在空闲时播放打哈欠动画（默认 1.5 秒）。 |
+| `clawdi react jump\|tilt\|pop\|shake\|none` | 播放肢体反应动画；`none` 会让宠物竖起耳朵。 |
+| `clawdi stretch` / `clawdi sleep` / `clawdi wake` / `clawdi shake` | 分别让宠物伸懒腰、模拟一段空闲时间、唤醒宠物或让它伏身准备捕猎。 |
+| `clawdi speak <text...>` | 显示对话气泡，持续 4 秒。 |
+| `clawdi demo complete\|ask\|plan\|knead\|edit\|all` | 预览一种反应，或依次播放全部五种反应，无需启动智能体。 |
+| `clawdi demo edit [flight <seconds>] [rise <fraction>]` | 预览胶囊形编辑提示的飞行动画，可指定飞行时间（0.1–10 秒）和高度（宠物身高的 0–2 倍）。 |
+
+先显示 Clawdi，再发送动作命令。命令回复后，动画仍会继续。如果 Clawdi 正在伸懒腰，移动命令会设置它伸完懒腰后返回的位置。如果按保存的位置重新打开会让 Clawdi 落在屏幕外，它会改为回到主显示器。
+
+```sh
+tern ctl clawdi show
+tern ctl clawdi move 120 180
+tern ctl clawdi shape cat
+tern ctl clawdi size 40
+tern ctl clawdi yawn
+tern ctl clawdi demo all
+```
 
 ## CSS 补丁
 
@@ -84,6 +117,8 @@
 | 命令 | 作用 |
 | --- | --- |
 | `perf` | 返回自上次重置以来的帧计时数据。 |
+| `estimate-frame-costs` | 为无头模式下的 DevTools 截图使用可复现的帧耗时估算值。`perf on` 仍会测量实际耗时。 |
+| `devtools open quiet` | 打开 DevTools，不在 Console 中显示信息和调试级别的进程日志。警告、错误和 REPL 输出仍会显示。 |
 | `perf on` | 开始新一轮采集；如果可用，会采集 GPU 时间戳。 |
 | `perf off` | 停止无头计时；桌面窗口仍会保留 CPU 计时。 |
 | `perf reset` | 重新开始现有采集。 |
@@ -104,7 +139,9 @@
 | --- | --- |
 | `resize <width> <height>` | 设置无头视口或实时窗口内容尺寸，不等待稳定。 |
 | `thaw` | 恢复被 `freeze-anims` 或 `motion-at` 停止的文档时间线。 |
-| `quit` | 停止无头服务器或关闭实时应用。 |
+| `quit` | 停止无头服务器，或结束实时应用：关闭所有窗口、移除端点并退出进程。 |
+
+无论在哪个窗口运行 `quit`（包括在窗格中运行 `tern ctl quit`），命令都会先回复 `{"ok":true}`，然后进程才结束。套接字端点的文件会立即移除，因此脚本可以等待该路径消失或进程退出。这条命令不会只关闭一个窗口而让应用继续运行。按 ⌘Q 时，应用可能会询问你如何处理忙碌的程序或未保存的文本，而这条命令不会询问。如果应用在退出清理时卡住，10 秒后进程会被强制终止，日志中也会记录此事。在手机上，`quit` 会失败，应用不会退出。
 
 `resize` 必须且只能接收两个数字，且两者都至少为 1 个 CSS 像素。无头模式下调整大小会保留设备缩放并绘制一帧。在控制端点上，它表示调整窗口大小，而不是 Tern 的窗格调整大小命令。`thaw` 是测试框架命令，不是仅限控制的检查命令；它不接收参数。使用 `stats` 查看时间线/帧活动，使用 `state.viewport` 查看视口尺寸。
 

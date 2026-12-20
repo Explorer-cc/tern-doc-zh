@@ -2,7 +2,7 @@
 
 本页将带你从空文件夹开始，构建一个可用的插件，其中包含两端：一个 Host 端 Lens，它将 `seq` 的输出转换为摘要和迷你折线图；以及一个 Window 端命令面板命令，用于显示 toast。过程中还会配置类型检查、重新加载，以及查看错误的位置。
 
-你需要在窗格中启用 Shell 集成（默认已启用）的 Tern；要进行类型检查，还需要 [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp)。
+你需要在 Tern 窗格中启用 [Shell 集成](shell.md)（默认已启用）；要进行类型检查，还需要 [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp)。
 
 ## 创建软件包
 

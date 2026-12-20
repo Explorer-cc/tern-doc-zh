@@ -26,7 +26,7 @@
 `tern plugin list` 会逐行打印为当前窗格提供服务的会话守护进程中的插件，然后逐行打印问题：
 
 ```text
-hello 0.1.0 Hello — 1 blocks, 1 lenses, window  ready
+hello 0.1.0 Hello — 2 blocks, 1 lenses, window  ready
 problem /Users/me/Library/Application Support/Tern/plugins/broken: invalid id "Broken" (lowercase letters, digits and -, 1-32 long)
 ```
 
@@ -144,7 +144,7 @@ Tern 的开发工具（`tern help dev`）可以运行带控制端点的窗口并
 | 命令 | 作用 |
 | --- | --- |
 | `plugins run <action>` | 按名称运行操作，就像绑定到该操作的按键会运行它一样：`plugins run plugin.scratch.scratch`、`plugins run new_tab`。 |
-| `plugins expect "<text>"` | 等待聚焦窗格的 surface（插件块的视图、Lens 块的原生视图）显示该文本。 |
+| `plugins expect "<text>"` | 等待聚焦窗格的 surface（插件块的视图、Lens 块的原生视图）显示该文本。在无头模式下，如果插件只在等待计时器，它会让虚拟时间向前推进，直到计时器触发。 |
 | `plugins fixtures` | 用 Tern 的测试插件替换插件文件夹并加载它们，包括 Host 端，同时遵循 `settings.json` 保存的 `plugins` 和 `plugins_disabled` 设置。 |
 
 使用 `--control` 启动的窗口会照常运行插件，因此 `plugins run` 和 `plugins expect` 可用于测试真实的包：
@@ -157,7 +157,7 @@ tern ctl --control /tmp/tern-ctl.sock css
 tern ctl --control /tmp/tern-ctl.sock tree "[data-surface='plugin.counter.counter']"
 ```
 
-在 Tern 窗格中，不带 `--control` 的 `tern ctl` 会驱动你正在输入命令的窗口，无需设置端点：此处运行 `tern ctl css` 会列出该窗口的样式表。
+在 Tern 窗格中，不带 `--control` 的 `tern ctl` 会驱动你正在输入命令的窗口，无需设置端点：此处运行 `tern ctl css` 会列出该窗口的样式表。这种用法不接受 `quit`，以免停止从窗格启动的 `tern serve` 时关闭所在窗口。要停止该服务，请传入启动服务时使用的 `--control` 参数。
 
 [脚本](../scripts/index.md)记录了脚本或 `ctl` 可发送的所有命令。
 
@@ -174,6 +174,16 @@ plugins expect "Count: 0"
 type "+"
 plugins expect "Count: 1"
 shot plugin-block
+```
+
+无头模式使用虚拟时钟为插件计时。在此模式下启动的 Host 端会为 `tern.timer`、`tern.sleep`、`tern.now` 和 Lens 视图更新读取本次运行的虚拟时间，因此 `wait` 会在虚拟时间到达设定时刻时触发插件的计时器。每一帧都会等到届时到期的计时器执行完毕，且渲染结果到达窗格。先执行 `wait 2000`，再执行 `shot`，每次都能看到 1.8 秒计时器的结果，不受各帧实际耗时的影响。处理器预算仍按实际时间计算。Window 端的计时器也仍按实际时间运行。在窗口和守护进程中，Host 端也使用实际时间。在测试插件的计数器中，按 `t` 会启动一个 1 秒计时器，到时会添加一个“Rang”徽标：
+
+```text
+type "t"
+wait 900
+shot plugin-timer-waiting
+wait 200
+shot plugin-timer
 ```
 
 ## 常见错误

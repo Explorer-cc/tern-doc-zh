@@ -14,7 +14,7 @@
 | `tern.on("tab_closed")` | 工作区最后一个标签页关闭时清除该工作区 |
 | `tern.override("new_tab", fn)` | 在工作区根目录创建新标签页 |
 | `cx.layout:new_tab`, `cx:open` | 覆盖处理器创建的标签页；打开文件 |
-| `tern.chrome.status`, `tern.chrome.refresh` | 在状态栏显示工作区名称，并在工作区打开或关闭时重绘 |
+| `tern.chrome.status`, `tern.chrome.refresh` | 在小部件栏的 Plugin segments 小部件中显示工作区名称，并在工作区打开或关闭时重绘 |
 | manifest 中的 `styles` | 为插件自己的状态栏片段设置样式 |
 
 ## 安装
@@ -70,7 +70,7 @@ TERN_WORKSPACE=~/src/webapp tern
 
 | 字段 | 位置 | 含义 |
 | --- | --- | --- |
-| `name` | 顶层 | 显示在提示消息和状态栏中；默认值：根目录名称 |
+| `name` | 顶层 | 显示在提示消息和插件的状态栏片段中；默认值为根文件夹的名称 |
 | `tabs` | 顶层 | 按顺序打开的非空标签页数组 |
 | `name` | 标签页 | 标签页名称 |
 | `cwd` | 标签页、组、窗格 | 相对于外层目录（顶层时为根目录）的目录；支持绝对路径和 `~/` 路径 |
@@ -128,9 +128,9 @@ panes: [a, b, c], split: right
 
 对于位于已打开根目录内的窗格，状态格式化器会返回工作区名称。它只读取内存中的 `opened` 表，不会访问磁盘：Tern 绘制期间会运行格式化器，时间预算为 4 ms；Tern 会按输入（`{pane, cwd, program, title, busy}`）缓存每个结果，直到插件重新加载、注册某项内容或调用 `tern.chrome.refresh()`。
 
-`opened` 不属于这些输入，因此工作区打开前已存在于根目录内的窗格会继续使用缓存结果，状态栏中不会出现区段。因此每次 `opened` 发生更改（构建工作区、启动时接管恢复的标签页、工作区最后一个标签页关闭）时，都会调用 `tern.chrome.refresh()`，清除缓存结果并根据当前的 `opened` 重绘状态栏。
+`opened` 不属于这些输入，因此工作区打开后，根目录内原有的窗格仍会使用缓存结果，不会显示片段。所以每次 `opened` 发生变化时（构建工作区、启动时接管恢复的标签页、工作区的最后一个标签页关闭），插件都会调用 `tern.chrome.refresh()`，清除缓存结果并根据当前的 `opened` 重绘小部件栏。
 
-点击该区段会运行“Edit workspace file”。manifest 中的 `workspaces.css` 会将该区段设为粗体；Tern 会将其作为样式表 `plugin:local:workspaces:styles` 安装，而选择器 `#statusline .sl-plugin[data-plugin="workspaces"]` 只会影响此插件的区段。参见[界面与样式](../guides/chrome.md)。
+点击该片段会运行“Edit workspace file”。清单中的 `workspaces.css` 会将该片段设为粗体。Tern 会将它安装为样式表 `plugin:local:workspaces:styles`，而选择器 `#widgetbar .wg-seg[data-plugin="workspaces"]` 只会影响此插件的片段。参见 [Chrome 与样式](../guides/chrome.md)。
 
 ## 限制
 
@@ -360,7 +360,8 @@ return workspace
 -- workspaces, window half: opens the tabs a project's
 -- `.tern/workspace.json` describes, from the palette or at launch
 -- (`TERN_WORKSPACE`), starts new tabs at the root of the workspace the
--- focused pane is in, and names that workspace in the status line.
+-- focused pane is in, and names that workspace in a status segment (the
+-- widget bar's Plugin segments widget).
 
 local workspace = require("./workspace")
 
@@ -576,7 +577,7 @@ end)
 
 ```css
 /* The workspace's status segment reads as a label, not a hint. */
-#statusline .sl-plugin[data-plugin="workspaces"] {
+#widgetbar .wg-seg[data-plugin="workspaces"] {
 	font-weight: 600;
 }
 ```

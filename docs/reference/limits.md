@@ -26,7 +26,8 @@
 | Host 调用预算 | 每次调用 2 s Lua 时间，包括运行 `host.luau` | 抛出 `tern: <hook> exceeded 2000 ms`；该 VM 中的 hook 暂停 |
 | Window 调用预算 | 每次调用 50 ms Lua 时间，包括运行 `window.luau` | 抛出 `tern: <hook> exceeded 50 ms`；hook 暂停 |
 | Chrome 格式化器和 `available` | 每次调用 4 ms Lua 时间 | 抛出 `tern: <hook> exceeded 4 ms`；hook 暂停 |
-| 每次调用的墙钟时间（包括原生调用） | 预算的 10 倍（20 s、500 ms、40 ms） | 抛出 `tern: <hook> exceeded <n> ms, native calls included`；hook 暂停 |
+| 每次调用的线程 CPU 时间（包括原生调用） | 预算的 10 倍（20 s、500 ms、40 ms） | 抛出 `tern: <hook> exceeded <n> ms of CPU time, native calls included`；钩子暂停 |
+| 每次调用的墙钟时间（包括原生调用阻塞的时间） | 预算的 100 倍（200 s、5 s、400 ms） | 抛出 `tern: <hook> exceeded <n> ms of wall time, blocked native calls included`；钩子暂停 |
 | 嵌套调用 | 外层调用的截止时间（如果更早） | |
 | 暂停的 hook | 首次触发后 5 s；若在上次暂停结束后的 10 min 内再次触发，则时长翻倍，最多 5 min；连续 10 min 未触发后恢复为 5 s。重新加载会结束暂停 | 跳过调用：`tern: <hook> is paused for <n> s after exceeding its budget`，并以 debug 级别记录；暂停结束后会运行到期的 timer、process、fetch 和 await 回调 |
 
@@ -79,7 +80,16 @@ Tern 内置的 Lens 也会在 5000 行处停止，并添加 `tern.ui.overflow(n)
 | --- | --- | --- |
 | `tern.process.run` 输出 | 每个流 16 MiB | 读取并丢弃其余内容 |
 | `tern.process.run` 超时 | 除非提供 `timeout_ms`，否则无 | 进程被终止，`timed_out = true`，`status = -1` |
-| `tern.fetch` 响应正文 | 16 MiB | 请求以 `error` 失败（不会截断内容） |
+| `tern.process.spawn` 等待回调处理的输出 | 每个子进程 16 MiB，每行或每个数据块额外计入 64 字节 | Tern 停止读取；子进程下次写入时会阻塞，直到回调处理完积压的输出 |
+| `tern.process.spawn` 的单行输出（`split = "lines"`） | 16 MiB | 该行按 16 MiB 分段交付 |
+| `tern.process.spawn` 的 `exit` 结果中的 `stderr` | 仅在未提供 `stderr` 回调时保留最后 64 KiB | 丢弃更早的字节 |
+| `process_exit` 的 `stdout` 和 `stderr`（由 `run` 或 `spawn` 启动、在所属 VM 结束后仍运行的子进程） | 各保留最后 64 KiB | 丢弃更早的字节 |
+| 没有 VM 接收时保留的 `process_exit` 退出记录 | 每个插件 64 条 | 丢弃最早的记录，并在日志中写入警告 |
+| Carly 的 VM 中的 `tern.process.spawn` | 不可用 | 抛出 `tern.process.spawn is not available to Carly` |
+| `tern.fetch` 响应正文 | 16 MiB；使用 `stream` 时不限大小 | 请求以 `error` 失败（不会截断内容） |
+| `tern.fetch` 等待 `stream` 处理的正文 | 每个请求 16 MiB，每个数据块额外计入 64 字节 | 请求暂停读取，直到 `stream` 调用处理完积压的数据 |
+| `tern.fetch` 的 `stream` 数据块 | 64 KiB（一次读取） | 下次读取的内容作为下一个数据块 |
+| Carly 的 VM 中 `tern.fetch` 的 `stream` | 不可用 | 抛出 `tern.fetch: stream is not available to Carly` |
 | `tern.fetch` 超时 | 除非提供 `timeout_ms`，否则为 30 s | 请求以 `timed_out = true` 失败 |
 | `tern.fetch` 重定向 | 10 | 请求以 `error` 失败 |
 | `tern.json.encode` 嵌套 | 128 层 | 抛出 `cannot encode tables nested this deep (or cyclic) as JSON` |

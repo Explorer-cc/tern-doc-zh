@@ -7,14 +7,18 @@
 
 | 命令 | 作用 |
 | --- | --- |
-| `ready` | 等待活动标签页中每个可见程序窗格到达 Shell 提示符或退出。 |
-| `git-read` | 等待焦点窗格的目录完成 Git 信息读取。 |
+| `ready` | 等待活动标签页中每个可见程序窗格显示 Shell 提示符或退出，再让焦点处的光标重新开始闪烁。启用 Shell 集成时，只有按窗格最新尺寸完整重绘提示符后，才算就绪。 |
+| `git-read` | 等待读取焦点窗格所在目录的 Git 信息。如果刚结束的命令要求重新读取，还要等待读取完成。 |
 | `link-read` | 等待指针下方路径完成存在性检查。 |
-| `run "<command>"` | 将命令和 Enter 写入焦点 Shell。将所有 `{fixtures}` 替换为文件测试夹具目录。 |
+| `run "<command>" [done]` | 将命令和 Enter 写入焦点 Shell 并等待命令结束。每个 `{fixtures}` 都会替换为会话临时目录中的文件测试夹具副本路径，写作 `$HOME/tmp/fixtures/files`（请用 `"` 括起来）；`{fixtures}/../NAME` 可访问复制到同级目录的测试夹具文件夹 NAME。 |
 | `expect "<text>"` | 等待焦点窗格中某个可见终端行包含指定子串。 |
+| `expect-gone "<text>"` | 等到焦点窗格中的所有可见终端行都不再包含指定子串。 |
+| `expect-cursor "<text>"` | 等到焦点窗格中光标所在行从光标处开始的内容以指定文本开头。 |
+| `finished` | 等到所有标签页中的 Shell 都没有命令在运行，且各自显示了提示符，再让焦点处的光标重新开始闪烁。 |
+| `exited` | 等待焦点窗格中的程序结束。 |
 | `completing` | 等待补全弹出框打开。 |
 
-`run` 会让输出运行 1.2 秒的实际时间，然后静置 100 ms；它不会等待命令结束。需要确认命令完成时，请接着使用 `expect` 或 `ready`。`expect` 不会跨行搜索，也不会搜索屏幕外的回滚内容。没有正在运行的 Shell 时，`run` 会失败；没有焦点终端时，`expect` 会失败。空的活动标签页满足 `ready` 条件，没有焦点窗格时 `git-read` 也满足条件。实际工作等待超过 20 秒会失败。
+`run` 会等到 Shell 报告命令结束并绘制下一个提示符。如果窗格在本机可见，还会等到重新读取目录的 Git 信息，然后再等 100 ms。如果经过 1.2 秒实际时间后命令仍在运行（例如程序持续运行、输入由正在运行的程序读取，或 Shell 未启用集成），只要 Shell 已启动命令，`run` 就不再等它结束，而是让它继续运行。加上 `done` 则会一直等到命令结束。用按键结束命令（`key Control+c`）后，应接 `finished`，不要接 `wait`。用 `key Enter` 提交的命令行可能尚未开始执行，所以请用 `run` 输入命令。`expect` 不会跨行搜索，也不会搜索屏幕外的回滚区。没有正在运行的 Shell 时，`run` 会失败；没有焦点终端时，各种形式的 `expect` 都会失败。空的活动标签页满足 `ready` 条件，没有焦点窗格时也满足 `git-read` 条件。等待实际工作完成时，超过 20 秒就会失败。
 
 状态：`focused.prompt`、`focused.running`、`focused.last`、`focused.exited` 和 `focused.git` 描述 Shell；`term_link` 描述悬停的链接。没有单独的补全状态或待处理等待字段。
 
@@ -30,7 +34,7 @@
 | `resize-pane left\|right\|up\|down` | 移动拆分边界以调整焦点窗格大小。 |
 | `tab new\|next\|prev\|close\|<n>` | 创建、循环切换、关闭或选择标签页；`<n>` 是从 1 开始的正整数。 |
 | `rename "<name>"` | 重命名活动标签页。 |
-| `palette [<query>...]` | 打开命令面板；若提供查询，则按该行其余内容筛选（`palette reload settings`）。 |
+| `palette [<query>...]` | 打开命令面板；若提供查询，则按该行其余内容筛选（`palette reload settings`）。`{fixtures}` 会输入已准备好的文件测试夹具路径 `~/tmp/fixtures/files`。 |
 | `find "<query>"` | 在焦点窗格的回滚内容中打开搜索。 |
 | `context pane\|tab` | 打开焦点窗格的菜单或活动标签页的菜单。 |
 | `layout rail\|float\|tiles\|studio` | 切换窗口布局。 |
@@ -110,20 +114,37 @@ shot split-status
 | `inbox close` | 关闭收件箱。 |
 | `peek [strip\|mission\|close]` | 打开标签页条或 Mission Control，或返回终端。默认值为 `strip`。 |
 | `park` | 将焦点窗格停放到当前会话的已停放窗格中。 |
-| `park hand` | 打开静置状态的已停放窗格，并选中第一张卡片。 |
-| `park pick <n>` | 选择已打开的已停放窗格中的第 `n` 张卡片，编号从 1 开始。 |
+| `park hand` | 打开已停放窗格，直接显示分列排好的卡片，并选中最左侧非空列的第一张卡片。 |
+| `park pick <n>` | 在展开的已停放窗格中选中第 `n` 张卡片，从 1 开始，逐列从上到下编号。 |
 | `park deal` | 将所选卡片放回焦点窗格旁边（若已停放窗格已关闭，则使用第一张卡片）。 |
 | `park close` | 关闭静置状态的已停放窗格。 |
 | `park at <percent>` | 将叠放区静置，使其中心位于底边从左到右的 `percent`% 处（50 为中间），效果等同于将其滑到那里。 |
 | `park size <percent>` | 将叠放区大小设为自身大小的 `percent`%（50 到 200），效果等同于用次要按钮上下拖动卡片。 |
-| `melt [<progress>]` | 关闭当前会话，并播放进度为 0–1 的关闭效果。默认值为 1。 |
+| `power-off [<progress>]` | 关闭当前会话，并将关闭效果播放到指定进度（0–1）。默认值为 1。 |
 
 `alert` 需要焦点窗格，但不会运行所命名的命令，也不会退出其程序。收件箱关闭或没有选中项时，`inbox go` 会失败。
-`peek` 会静止打开，不播放过渡动画，并等待概览截图准备就绪。没有焦点窗格时 `park` 会失败；没有已停放窗格时 `park hand` 和 `park deal` 会失败；`park pick` 超过最后一张卡片、`park at` 超过 100、`park size` 超出 50 到 200 范围时也会失败；这些命令都会等待卡片图像完成捕获。`melt 0` 仍会关闭会话；参数只控制效果时间轴。进度会四舍五入到千分位，启用减少动态效果时会使用淡出而非融化效果。
+`peek` 会静止打开，不播放过渡动画，并等待概览截图准备就绪。没有焦点窗格时 `park` 会失败；没有已停放窗格时 `park hand` 和 `park deal` 会失败；`park pick` 超过最后一张卡片、`park at` 超过 100、`park size` 超出 50 到 200 范围时也会失败；这些命令都会等待卡片图像完成捕获。`power-off 0` 仍会关闭会话；参数只控制效果时间轴。进度会四舍五入到千分位。
 
 当窗口失去焦点（`window-focus off`）时，`alert waiting` 条目也会发布 id 为 `pane:<id>` 的系统通知；启用 `agents.notify_turn_finished` 后（Settings › Agents › Notifications），`alert finished` 和 `alert failed` 也会发布通知。`system` 会在 `notifications` 中列出它。`notification-click pane:<id>` 会将 Tern 切换到前台并聚焦该窗格：`system` 日志会显示 `activate-app`，而 `focused` 是该窗格。
 
-状态：`inbox` 提供条目和选择状态，`tabs[].alert` 提供标签页注意提示，`peek` 描述概览层级和卡片，`park` 列出已停放卡片及其叠放关系和状态、叠放区位置、大小（`size`，相对于自身大小的倍数，0.5–2）、显示的卡片数量（`cards`，最多六张）、未显示数量（`more`）以及展开的卡片组。`melt` 提供活动效果及进度。`sessions` 反映已关闭的会话。
+状态：`inbox` 提供条目和选择状态，`tabs[].alert` 提供标签页注意提示，`peek` 描述概览层级和卡片，`park` 列出已停放卡片及其叠放关系和状态、叠放区位置、大小（`size`，相对于自身大小的倍数，0.5–2）、显示的卡片数量（`cards`，最多六张）、未显示数量（`more`）以及展开的卡片组。`screen_effect` 提供当前效果及进度。`sessions` 反映已关闭的会话。
+
+### 程序状态报告
+
+要测试接收端，而不是用 `alert` 模拟提示，可以用 `feed` 输入 OSC 7501 输出，或运行会发出这种输出的程序。Tern 支持[程序状态协议 0.4 版](https://www.superlogical.com/rex/docs/build/program-status)中的 `idle`、`working`、`blocked`、`done` 和 `error`，支持分层 ID。收到功能查询（`OSC 7501 ; ? ST`）时，Tern 会回复 `OSC 7501 ; ? ST`，表示支持全部五种状态以及 permission、question 和 auth 三种类型。
+
+工作中和受阻时的进度百分比会显示在窗格进度条和 Last command 小部件中。活动的 surface 也可以自行绘制进度。报告的 `app` 决定程序图标，其值继承自最近的祖先。出现新的 Shell 提示符时，工作中和受阻的记录会被清除，已完成和出错的记录则会保留。
+
+当窗格不在视野内时，受阻、已完成和出错的报告会进入收件箱，沿用其他注意事件的通知设置。消息以任务标题标识（没有标题时用子项 ID）。消息内容改变时，Tern 会刷新已有的收件箱条目，不会另计一次提醒，也不会再结束一轮交互。如果选中另一个状态相同的子项，则算作新的注意事件。清除某个 ID 时，Tern 会移除以它为根的整棵子树，并显示剩余记录中最紧急的一条。
+
+例如，传给 `feed` 的文件可以包含：
+
+```text
+\e]7501;state=working:app=terraform:progress=40\a
+\e]7501;state=blocked:id=deploy:kind=permission:title=RGVwbG95:msg=QXBwcm92ZT8=:progress=40\a
+```
+
+第二条报告显示为“Deploy: Approve?”，并继承 Terraform 的图标。在输入这条报告前先执行 `window-focus off`，就能测试收件箱和系统通知。
 
 ## 输出与 surface 重放
 
@@ -131,8 +152,9 @@ shot split-status
 | --- | --- |
 | `feed "<path>"` | 将文本测试夹具作为终端输出打印到焦点窗格。 |
 | `surface-play "<path>" [from <frame>] [until <frame>] [paced [<times>]]` | 重放 JSON-lines surface 录制，可按帧限定范围，或按录制时的节奏播放。 |
+| `surface-highlighted` | 等到焦点窗格中已挂载的差异视图完成语法高亮后，再捕获窗格。 |
 
-这些命令会直接读取现有路径，否则在测试夹具根目录下解析路径。`feed` 读取 UTF-8，将换行符转换为 CR LF，移除最后一个换行符，并将字面量 `\e` 和 `\a` 展开为 Escape 和 Bell。必要时，这两个命令都会用静默重放程序重启焦点窗格，然后等待程序开始监听；没有焦点或文件无法读取时会失败。WebAssembly 构建版本不提供重放功能。
+重放命令会直接读取现有路径，否则在测试夹具根目录下解析路径。`feed` 读取 UTF-8，将换行符转换为 CR LF，移除最后一个换行符，并将字面量 `\e` 和 `\a` 展开为 Escape 和 Bell。必要时，这两个命令都会用静默重放程序重启焦点窗格，然后等待程序开始监听；没有焦点或文件无法读取时会失败。WebAssembly 构建版本不提供重放功能。
 
 帧可以是无符号序列号（`3`），也可以是 surface ID 加序列号（`chat#3`）。`from` 不包含指定帧，并要求焦点窗格中已有重放；`until` 包含指定帧。选项可以按任意顺序出现，重复选项会替换之前的值。录制 JSON 无效时会报告行号并失败。
 
@@ -151,7 +173,7 @@ shot chat
 
 | 命令 | 作用 |
 | --- | --- |
-| `plugins fixtures` | 加载源代码树的测试插件，并重新加载其 host 和 window 入口。 |
+| `plugins fixtures` | 加载源代码树的测试插件，重新加载其 Host 端和 Window 端入口，并等待加载完成。 |
 | `plugins run <action>` | 运行指定名称的键映射操作，包括插件操作，例如 `plugin.hello.ask`。 |
 | `plugins expect "<text>"` | 等待属于焦点终端的 surface 中出现指定文本。 |
 

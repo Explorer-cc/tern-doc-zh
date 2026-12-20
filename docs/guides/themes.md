@@ -45,6 +45,7 @@ CSS 主题以另一个主题为基础，并在其上叠加自己的规则。
 - **实时编辑。** Tern 会监视这两个文件夹。新增、修改或删除的文件会在约一秒内显示，因此你可以在主题正在显示时编辑它。
 - **无效文件。** 如果 CSS 主题的 `@import` 不是由引号括起的名称并以 `;` 结尾，或引用了不存在的主题、形成了循环引用，Tern 就会忽略该主题。omp 主题若不是有效 JSON、包含非对象的区段，或 `ansi` 列表的长度不恰好为 16，也会被忽略。Tern 无法解析的 CSS 声明会被丢弃，其余声明仍会生效。[日志](debugging.md#日志文件) 会说明原因，并提供行号和列号。
 - **选择主题。** 在 Tern 中选择主题后，Tern 会将其保存到 `settings.json`（`theme_dark` 或 `theme_light`）。在你选择主题之前，Tern 会遵循 omp 的 `config.yml` 中的 `theme.dark` 和 `theme.light` 设置，这些设置可以指定任一文件夹中的主题。在 Settings › Appearance 中选择 **Follow omp**，即可清除你的选择，让 Tern 再次遵循 omp。
+- **omp 配置档案。** 如果窗格使用其他配置档案运行 omp（`omp --profile work` 或 `OMP_PROFILE=work omp`），Tern 会从 `~/.omp/profiles/work/agent/config.yml` 和该档案的 `themes/` 文件夹读取 `theme.dark` 或 `theme.light` 指定的主题，应用到该窗格的 omp 聊天中。窗口的其他部分和未指定配置档案的窗格仍使用原来的主题。
 
 ## omp 的主题
 
@@ -87,7 +88,7 @@ Tern 无法解析的值（例如拼写错误的名称）会视为未设置。
 | `colors.borderAccent`、`colors.border` | 强调色渐变中的第二种颜色。 | 使用强调色。 |
 | `colors.success`、`colors.error`、`colors.warning` | 完成、失败和警告标记；没有 `ansi` 列表时，也分别用作 ANSI 绿色、红色和黄色。 | 使用文本颜色。 |
 | `colors.muted`、`colors.dim` | 次要和弱化的界面文本；`dim` 也用作 ANSI 亮黑色。 | 使用文本与背景的混合色。 |
-| `colors` 中的所有其他文本 token（`mdHeading`、`mdLink`、`mdCode`、`mdQuote`、`syntaxKeyword`、`toolDiffAdded`、`toolTitle`、`thinkingText`、`statusLineModel`，…） | omp 在窗格中的聊天和其他原生视图里为其着色的内容：标题、链接、引用、高亮代码、差异、工具标题。 | 使用 Tern 为相应类型文本指定的颜色。 |
+| `colors` 中的所有其他文本 token（`mdHeading`、`mdLink`、`mdCode`、`mdQuote`、`syntaxKeyword`、`toolDiffAdded`、`toolTitle`、`thinkingText`、`statusLineModel`，…） | omp 在窗格中的聊天和其他原生视图里为其着色的内容：标题、链接、引用、高亮代码、差异、工具标题。使用 Reader 和 Spine 聊天样式时，标题、行内代码和列表项目符号沿用正文颜色，除非将 Settings › Appearance › Markdown colors 设为 Theme。 | 使用 Tern 为相应类型文本指定的颜色。 |
 
 其他以 `Bg` 结尾的 token（`userMessageBg`、`toolErrorBg`，…）会被忽略：卡片和选中项仍使用 Tern 的填充色。
 
@@ -147,7 +148,7 @@ Tern 会调整 omp 主题中在背景上难以阅读的颜色：
 	--tk-string: #4d7a35;
 }
 
-#statusline {
+#widgetbar {
 	letter-spacing: 0.01em;
 }
 ```

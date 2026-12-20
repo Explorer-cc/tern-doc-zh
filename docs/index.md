@@ -3,10 +3,13 @@ layout: home
 hero:
   name: Tern
   text: Tern 中文文档
-  tagline: 插件 SDK 与 Surface Protocol 的简体中文指南
+  tagline: Tern 用户指南、插件 SDK 与 Surface Protocol
   actions:
     - theme: brand
-      text: 开始阅读
+      text: 使用 Tern
+      link: ./guide/index.md
+    - theme: alt
+      text: 开发插件
       link: ./guides/getting-started.md
     - theme: alt
       text: 官方文档
@@ -20,9 +23,16 @@ features:
     details: 浏览插件 API、界面元素、样式和协议参考。
 ---
 
-# Tern 插件 SDK
+# Tern 文档
 
-Tern 插件是用于扩展和修改 Tern 的 Luau 软件包。插件可以添加块类型（由 Lua 绘制的原生窗格）、将 shell 命令的输出读取为命令 Lens、响应窗格生命周期、添加命令面板命令和快捷键、覆盖内置命令、路由文件打开和链接、格式化标签栏、窗口标题和状态行、使用 CSS 重新设置应用样式，以及编写窗口布局脚本。
+Tern 是一款适用于 macOS、Windows 和 Linux 的终端，也提供 iPhone、iPad 和 Android 应用。本文档分为两部分：
+
+- **使用 Tern：** [用户指南](guide/index.md)介绍 Tern 的功能和用法，涵盖标签页与会话、终端、文件、Git、智能体、块、远程主机、设置、快捷键和故障排查。请从[快速入门](guide/getting-started.md)读起。
+- **扩展 Tern：** 下方的插件 SDK 介绍如何用 Luau 编写插件，以及如何在任意程序中绘制原生视图。
+
+## Tern 插件 SDK {#tern-plugin-sdk}
+
+Tern 插件是用于扩展和修改 Tern 的 Luau 软件包。插件可以添加块类型（由 Lua 绘制的原生窗格）、用命令 Lens 读取 Shell 命令的输出、响应窗格生命周期事件、添加命令面板命令和快捷键、覆盖内置命令、为文件打开操作和链接设置路由、设置标签栏和窗口标题的格式、为小部件栏提供小部件、用 CSS 更改应用样式，还可以用脚本控制窗口布局。
 
 插件是一个包含 `plugin.toml` manifest（清单）和最多两个 Luau 入口文件的文件夹。将它放在 `<config>/plugins/` 下（或使用 `tern plugin link` 链接到该目录），即可在这台机器上更改 Tern 的行为。
 
@@ -35,7 +45,7 @@ host = "host.luau"
 window = "window.luau"
 ```
 
-## 两个端
+### 两个端
 
 每个插件最多有两个端，各自在独立的 Luau VM 中运行：
 
@@ -46,7 +56,7 @@ window = "window.luau"
 
 Host 端在窗格运行的位置运行，因此它定义的块就是普通窗格：所有连接到会话的窗口都会显示它，而且即使某个窗口退出，它也会继续运行。Window 端可以查看并更改一个窗口。请参阅[架构](concepts/architecture.md)。
 
-## 选择入门路径
+### 选择入门路径
 
 - **以原生方式读取命令输出：**[命令 Lens](guides/lenses.md)通过 manifest 中的 glob 模式匹配命令行，并将其输出转换为表格、树和徽标。
 - **添加窗格类型：**[块](guides/blocks.md)在 Lua 中保存状态，使用 [`tern.ui`](guides/views.md) 渲染视图，并处理按键和点击。
@@ -60,7 +70,7 @@ Host 端在窗格运行的位置运行，因此它定义的块就是普通窗格
 
 从[快速开始](guides/getting-started.md)开始，然后阅读[示例插件](examples/index.md)：每个示例都是完整、贴近实际的插件。
 
-## SDK {#the-sdk}
+### SDK {#the-sdk}
 
 SDK 位于 [stencil-hq/tern-sdk](https://github.com/stencil-hq/tern-sdk) 仓库。仓库中的 `plugins/examples/` 包含[示例插件](examples/index.md)，每个插件都是一个可安装文件夹；`plugins/tern.d.luau` 则包含用于类型检查的定义；[Surface Protocol SDK](protocol/sdks.md)也位于该仓库中。
 
@@ -70,7 +80,7 @@ git clone https://github.com/stencil-hq/tern-sdk
 
 仓库的 `tern.d.luau` 与本文档相符；`tern plugin types DIR` 会写出当前 Tern 自带的定义文件。
 
-## 文档约定
+### 文档约定
 
 代码使用 Tern 实际运行的 Luau：支持 `--!strict`，而 `tern plugin types DIR` 会生成 luau-lsp 所需的 `tern.d.luau` 声明。写作 `<config>` 和 `<state>` 的路径分别是 Tern 的配置目录和状态目录（[包与清单](concepts/packages.md#目录)）。[API 参考](reference/api.md)遵循运行时自带的 `tern.d.luau` 声明；如果指南与参考资料不一致，以参考资料为准。
 

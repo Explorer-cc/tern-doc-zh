@@ -288,7 +288,7 @@ return {
 
 **折叠状态是本地状态。** 用户切换后立即生效，无需往返通信；状态按同级节点的 `key`（未设置时使用 id）记忆，而不是按整个 surface 记忆。在同一父级下，删除某张卡片后再添加具有新 id、相同 key 的卡片，会保留折叠状态；在另一父级下使用相同 key 时，状态彼此独立。`collapsed` prop 设置初始状态；用户切换后，本地状态优先，直到视图发送不同的 `collapsed` 值才会重置（再次发送同一值不会产生变化）。程序会收到 `toggle` 事件。
 
-**内部预览。** 自带 `preview` 的 kind（`ansi`、`code`）仅在折叠时应用该 prop：位于展开的可折叠 card、section 或 [`tool`](work.md#tool) 内（取树中最近的一个）时，内部预览会让位并完整显示；外层因点击或程序的 `collapsed` 而折叠后，则重新截断。折叠组收起期间，点击内部的“还有 N 行”/“前面还有 N 行”按钮会展开外层（像点击标题一样发送 `toggle` 事件），而不是只展开它们自己的块。
+**内部预览。** 自带 `preview` 的 kind（`ansi`、`code`）仅在折叠时应用该 prop：位于展开的可折叠 card、section 或 [`tool`](work.md#tool) 内（取树中最近的一个）时，内部预览会让位并完整显示；外层因点击或程序的 `collapsed` 而折叠后，则重新截断。折叠组收起期间，内部按钮的文字会从“N more lines”或“N earlier lines”变为“Expand”，点击后会展开外层（像点击标题一样发送 `toggle` 事件），而不是只展开它们自己的块。
 
 **构建方式：** `tern.ui.card(head, children)`（参见 [UI 构建器](../reference/ui.md#布局)），然后在 `p` 上设置 props；或者使用 `tern.ui.node("card", { head = …, status = "running", collapsible = true }, children)`。
 
@@ -540,7 +540,7 @@ return {
 
 `value` 按绘制后的尺寸测量，每个窗格有一个比例（精确到小数点后四位），因此其中已包含最小值的影响。双击任意把手会将所有窗格恢复为 `sizes`，如果这改变了尺寸，就会发送 `change`。
 
-窗格会立即跟随指针，split 会按 `key` 记住用户的比例，直到程序发送的 `sizes` 与上次绘制的值不同；随后以 `sizes` 为准。若要持久化布局，请保存 `value`，并在下次将其作为 `sizes` 传入；如果双击后要恢复默认值，请另行保存默认布局。关闭 surface 上的 split，或以 `listen = false` 打开的 surface（参见 [Surface](../protocol/surfaces.md#打开与关闭)）会绘制把手，但不会移动，也不会发送任何内容。
+窗格会立即跟随指针，split 会按 `key` 记住用户的比例，直到程序发送的 `sizes` 与上次绘制的值不同；随后以 `sizes` 为准。若要持久化布局，请保存 `value`，并在下次将其作为 `sizes` 传入；如果双击后要恢复默认值，请另行保存默认布局。关闭 surface 上的 split，或以 `listen = false` 打开的 surface（参见 [Surface](../protocol/surfaces.md#打开与关闭)）会绘制把手，但不会移动，也不会发送任何内容。在 [canvas](../reference/api-window.md#画布上下文-cx) 中，Tern 会自行将 `value` 保存为 split 的 `sizes`，并通过 [`canvas_resized`](../reference/events.md#canvas_resized) 通知所属的窗口插件。
 
 ```lua
 -- event(state, ev, cx)
@@ -553,7 +553,7 @@ end
 
 **无障碍：** 每个把手都有 `role="separator"`、`aria-orientation`（并排窗格之间为 `vertical`）、`aria-valuenow`（前一个窗格所占比例，单位为百分比）、`aria-valuemin="0"`、`aria-valuemax="100"` 和 `aria-label="Resize panes"`；握把和提示设为 `aria-hidden`。
 
-**动画：** 悬停时握把淡入并缩放（0.22s `--out`），分隔线和点状标记染色（0.15s `--ease`），比例提示淡入淡出（0.14s）。在减少动态效果、`.sf-still` 和 `.sf-paused` 状态下禁用。
+**动画：** 悬停时握把淡入并缩放（0.22s `--out`），分隔线和点状标记染色（0.15s `--ease`），比例提示淡入淡出（0.14s）。窗格隐藏时（`.sf-paused`），这些动画都会停止。
 
 **样式：**
 
@@ -637,8 +637,8 @@ return {
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-layout-scroll.light.png" srcset="../assets/figures/elements-layout-scroll.light.png 2x" alt="三张卡片：文件列表右侧有细滚动条滑块；更改列表的底部行渐隐在写着 5 more changes 的小徽标下；服务器日志停留在开头，底部蓝色胶囊显示 3 new lines">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-layout-scroll.dark.png" srcset="../assets/figures/elements-layout-scroll.dark.png 2x" alt="三张卡片：文件列表右侧有细滚动条滑块；更改列表的底部行渐隐在写着 5 more changes 的小徽标下；服务器日志停留在开头，底部蓝色胶囊显示 3 new lines">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-layout-scroll.light.png" srcset="../assets/figures/elements-layout-scroll.light.png 2x" alt="三张卡片：文件列表右侧有细滚动条滑块；更改列表的底部行渐隐在写着 4 more changes 的小徽标下；服务器日志停留在开头，底部蓝色胶囊显示 3 new lines">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-layout-scroll.dark.png" srcset="../assets/figures/elements-layout-scroll.dark.png 2x" alt="三张卡片：文件列表右侧有细滚动条滑块；更改列表的底部行渐隐在写着 4 more changes 的小徽标下；服务器日志停留在开头，底部蓝色胶囊显示 3 new lines">
 <figcaption>三种外观：覆盖式滚动条（此处设置了 <code>bar = "always"</code>；默认情况下滚动时显示）、带徽标的 <code>variant = "fade"</code>，以及滚离末尾的 <code>stick = "end"</code>。</figcaption>
 </figure>
 
@@ -703,7 +703,7 @@ return {
 - `inline`：一行内容：图标、标题和弱化文本，操作位于末尾。适用于与表格同尺寸的区域或小面板；`frame = true` 会为其添加细线卡片边框。按钮应使用 `variant = "quiet"` 和 `size = "sm"`。
 - `drop`：虚线框区域，图标置于凸起的方块中，另有标题、文本和操作；按钮的 `keys` 会显示对应的键帽提示。程序检测到拖动经过时，设置 `over = true` 可使用强调色点亮该区域。
 
-所有外观都会短暂淡入（减少动态效果时除外）。
+所有外观都会短暂淡入。
 
 **构建方式：** `tern.ui.node("empty", { icon = …, title = …, text = … }, { button })`（没有专用构建器）。
 
@@ -798,8 +798,8 @@ return {
 rule 也可用于在对话记录中标记某个时刻：日期分隔、检查点、有人加入、上下文压缩。由 `variant` 选择三种外观：
 
 - `line`（默认）：细线分隔符；可在标签前添加 `icon`，在标签后添加 `time`（例如 `Checkpoint 3 · 14:02`），并将标签置于两条细线之间居中显示。
-- `note`：左对齐的弱化文本行，依次显示图标、标签，以及位于最右侧、使用等宽字体的 `time`。添加 `end` 子项（例如 Restore 按钮）时，它会成为带框架的检查点行：圆角行使用卡片色调背景和细线边框，标签使用 `--t1`，图标使用强调色（或 tone 颜色），控件位于右侧。
-- `pin`：位于对话记录轨道上的胶囊；左侧 1.5px 竖线贯穿整行（连续的 pin 和行会连接为一条轨道），胶囊位于轨道上，包含图标、中等字重的标签和等宽字体的 `time`，并采用强调色或 `tone` 色调。`end` 子项位于胶囊旁边。
+- `note`：左对齐的弱化文本行，依次显示图标、标签，以及位于最右侧、使用等宽数字的 `time`。添加 `end` 子项（例如 Restore 按钮）时，它会成为带框架的检查点行：圆角行使用卡片色调背景和细线边框，标签使用 `--t1`，图标使用强调色（或 tone 颜色），控件位于右侧。
+- `pin`：位于对话记录轨道上的胶囊；左侧 1.5px 竖线贯穿整行（连续的 pin 和行会连接为一条轨道），胶囊位于轨道上，包含图标、中等字重的标签和使用等宽数字的 `time`，并采用强调色或 `tone` 色调。`end` 子项位于胶囊旁边。
 
 用 `line` 分隔不同组（天、章节），用 `note` 表示对话记录中的事件，用 `pin` 标记用户可跳回的位置。应将操作放进 `end`，而不是放在 rule 旁边：rule 会负责定位它，点击事件则由按钮自身发出。
 
@@ -810,7 +810,7 @@ rule 也可用于在对话记录中标记某个时刻：日期分隔、检查点
 | `variant` | `"line"` \| `"note"` \| `"pin"` | `"line"` | 外观（见下文）。未知值会绘制为 `line`。添加 class `v-note` / `v-pin` |
 | `label` | spans 或 string | 无 | 标签；span 样式 token 适用（例如用 `muted` 显示 `12 files` 之类的说明） |
 | `icon` | 图标名称 | 无 | 标签前的图标（[图标名称](data.md#图标名称)：`history`、`user`、`warn`）。未知名称不会绘制图标 |
-| `time` | string | 无 | 时间或简短标记：`line` 中显示在标签后，如 ` · 14:02`；`note` 中以等宽字体显示在最右侧；`pin` 中以等宽字体显示在胶囊中 |
+| `time` | string | 无 | 时间或简短标记：`line` 中显示在标签后，如 ` · 14:02`；`note` 中显示在最右侧；`pin` 中显示在胶囊中 |
 | `tone` | tone 名称 | 无 | 为图标（`line`、`note`）着色，或为整个胶囊（`pin`）着色；即常用的 `data-tone` |
 | `end` | 子项 id | 无 | 将该子项绘制在末尾：`line` 中位于标签之后，`note` 中位于带框架行的右侧，`pin` 中位于胶囊旁边 |
 

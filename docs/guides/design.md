@@ -4,19 +4,19 @@ title: 设计视图
 
 # 设计视图
 
-Tern 自带的视图（omp 会话、git 块、设置、选择器）都采用统一的风格：以 Geist 的精确感绘制出宁静的桌面应用。面向用户的文字使用无衬线字体，机器字符串使用等宽字体；灰色低调、用细线代替边框、只在颜色有含义时使用颜色；屏幕上只有一个主要操作，并且每种状态都经过设计。[元素](../elements/index.md) 中的类型会为你绘制这种风格。按照本页规则使用这些类型构建视图，无需编写任何 CSS，就能让视图看起来像 Tern 的一部分。
+Tern 自带的视图（omp 会话、git 块、设置、选择器）都采用统一的风格：以 Geist 的精确感绘制出宁静的桌面应用。界面文字使用 Geist，标识符使用等宽数字，只有代码使用等宽字体；灰色低调、用细线代替边框、只在颜色有含义时使用颜色；屏幕上只有一个主要操作，并且每种状态都经过设计。[元素](../elements/index.md) 中的类型会为你绘制这种风格。按照本页规则使用这些类型构建视图，无需编写任何 CSS，就能让视图看起来像 Tern 的一部分。
 
 本页适用于所有构建视图的人：无论是用 Luau 编写的插件块，还是通过 [Surface Protocol](../protocol/index.md) 与 Tern 通信的程序。示例使用 TSX（TypeScript [SDK](../protocol/sdks.md)），并提供对应的 Luau 版本；Rust、Python 和 Go SDK 使用相同的属性名，每个 SDK 都附带一个 `dashboard` 示例，将下文所有方案组合在一起。
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-dashboard.light.png" srcset="../assets/figures/guides-design-dashboard.light.png 2x" alt="一个使用无衬线文字的 Deploys 页面：标题为 Deploys 的页首行，旁边是低调的元信息 prod · eu-west-1 · updated 2 min ago、Canary running 和 Connected 徽标，以及带 R 键帽的 Refresh 按钮；一条由细线分隔的扁平统计栏，包含四项统计（Services 6、琥珀色的 Error rate 0.42%、p95 latency 182 ms、紫罗兰色的 Awaiting promotion 2）；下方是带下划线的 Services 6、Deploys 41、Alerts 2 和 Config 标签页；标签页下方是低调的说明和 All / Needs attention 分段筛选器，筛选器下方为全宽表格，列出六个服务，带状态点、彩色状态词、等宽版本号、延迟、错误率和迷你趋势图，选中了处于 canary 状态的 search；表格旁边是 search 的卡片，卡片标题栏有渐变 Promote 按钮和 P 键帽，下面是键值事实，以及小型 Logs、Restart 和带红色调的 Roll back 按钮；底部是按键图例">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-dashboard.dark.png" srcset="../assets/figures/guides-design-dashboard.dark.png 2x" alt="一个使用无衬线文字的 Deploys 页面：标题为 Deploys 的页首行，旁边是低调的元信息 prod · eu-west-1 · updated 2 min ago、Canary running 和 Connected 徽标，以及带 R 键帽的 Refresh 按钮；一条由细线分隔的扁平统计栏，包含四项统计（Services 6、琥珀色的 Error rate 0.42%、p95 latency 182 ms、紫罗兰色的 Awaiting promotion 2）；下方是带下划线的 Services 6、Deploys 41、Alerts 2 和 Config 标签页；标签页下方是低调的说明和 All / Needs attention 分段筛选器，筛选器下方为全宽表格，列出六个服务，带状态点、彩色状态词、等宽版本号、延迟、错误率和迷你趋势图，选中了处于 canary 状态的 search；表格旁边是 search 的卡片，卡片标题栏有渐变 Promote 按钮和 P 键帽，下面是键值事实，以及小型 Logs、Restart 和带红色调的 Roll back 按钮；底部是按键图例">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-dashboard.light.png" srcset="../assets/figures/guides-design-dashboard.light.png 2x" alt="一个使用无衬线文字的 Deploys 页面：标题为 Deploys 的页首行，旁边是低调的元信息 prod · eu-west-1 · updated 2 min ago、Canary running 和 Connected 徽标，以及带 R 键帽的 Refresh 按钮；一条由细线分隔的扁平统计栏，包含四项统计（Services 6、琥珀色的 Error rate 0.42%、p95 latency 182 ms、紫罗兰色的 Awaiting promotion 2）；下方是带下划线的 Services 6、Deploys 41、Alerts 2 和 Config 标签页；标签页下方是低调的说明和 All / Needs attention 分段筛选器，筛选器下方为全宽表格，列出六个服务，带状态点、彩色状态词、用等宽数字显示的版本号、延迟、错误率和迷你趋势图，选中了处于 canary 状态的 search；表格旁边是 search 的卡片，卡片标题栏有渐变 Promote 按钮和 P 键帽，下面是键值事实，以及小型 Logs、Restart 和带红色调的 Roll back 按钮；底部是按键图例">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-dashboard.dark.png" srcset="../assets/figures/guides-design-dashboard.dark.png 2x" alt="一个使用无衬线文字的 Deploys 页面：标题为 Deploys 的页首行，旁边是低调的元信息 prod · eu-west-1 · updated 2 min ago、Canary running 和 Connected 徽标，以及带 R 键帽的 Refresh 按钮；一条由细线分隔的扁平统计栏，包含四项统计（Services 6、琥珀色的 Error rate 0.42%、p95 latency 182 ms、紫罗兰色的 Awaiting promotion 2）；下方是带下划线的 Services 6、Deploys 41、Alerts 2 和 Config 标签页；标签页下方是低调的说明和 All / Needs attention 分段筛选器，筛选器下方为全宽表格，列出六个服务，带状态点、彩色状态词、用等宽数字显示的版本号、延迟、错误率和迷你趋势图，选中了处于 canary 状态的 search；表格旁边是 search 的卡片，卡片标题栏有渐变 Promote 按钮和 P 键帽，下面是键值事实，以及小型 Logs、Restart 和带红色调的 Roll back 按钮；底部是按键图例">
 <figcaption>这是一个页面，而不是一堆卡片：页首行、统计栏、标签页，以及与所选服务卡片并排的表格。无需样式表。</figcaption>
 </figure>
 
 ## 规则
 
-1. **在应用中使用无衬线字体。** 在 surface（或 block）上设置 `font: "sans"`，即可用 UI 字体绘制文字；机器字符串仍通过 span tokens 和列标志使用等宽字体。（[字体与排版](#字体与排版)）
+1. **在应用中使用无衬线字体。** 在 surface（或块）上设置 `font: "sans"`，即可用 UI 字体绘制文字；通过文本片段的 token 和列标志让标识符保留等宽数字，只有代码使用等宽字体。（[字体与排版](#字体与排版)）
 2. **构建一个页面，而不是一堆卡片。** 使用页首行、统计栏、视图间的标签页，并在每个视图中将全宽表格与所选项目的卡片并排放置。每张卡片只承载一个对象；绝不要把表格、`stats` 统计栏或另一张卡片放进卡片。（[页面结构](#页面结构)）
 3. **优先选择 kind，而不是 `el`。** `button`、`table`、`stats` 统计栏、`tabs` 标签栏、`card` 都由 Tern 负责绘制、调整大小、复制、朗读和应用主题。（[应该选择什么](#应该选择什么)）
 4. **颜色只用于表达含义。** 使用色调和 span tokens；不要用十六进制色值，也不要自定义颜色类。（[颜色只用于表达含义](#颜色只用于表达含义)）
@@ -97,6 +97,7 @@ dock         key legend (and a confirm strip while one is open)
 | 按步骤记录 agent 的操作，或附带来源的推理过程 | 使用 [`trace`](../elements/work.md#trace)：实时日志用 `rail`，结束后用 `summary`，推理过程用 `card` | 用于计划而非日志的 `checklist`；带 emoji 的 `text` 行列 |
 | 在危险操作执行前征求同意（删除、push、消费资源） | 使用设置 `status: "ask"` 和 `confirm` 的 [`tool`](../elements/work.md#tool) | 用 Allow 和 Deny `button` 组成的 `card` |
 | 异常或崩溃及其堆栈 | 使用 [`stacktrace`](../elements/work.md#stacktrace)：记录内容中使用 `frames`，有源代码时使用 `split`，紧凑且可复制的日志使用 `mono` | 原始堆栈的 `code` 块；带彩色行的 `ansi` |
+| 正在运行的 Shell 命令 | 使用 [`shell`](../elements/text.md#shell) 的统一展示方式：紧凑的 Raw/Pseudo 切换控件、折叠菜单中的语义层、源码交叉链接和检查器回放；只有正在执行的部分保持高亮 | 使用 `lang: bash` 的 `code`，却不标明执行了哪一部分；只用 `ansi` 显示输出 |
 | 在记录或日志中标记某个时刻（可恢复的检查点、有人加入、上下文已压缩） | 使用带 `variant: "note"` 或 `"pin"` 的 [`rule`](../elements/layout.md#rule)，并将 Restore 按钮作为其 `end` 子节点 | 为每个事件放一张 `card`；粗体 `text` 行 |
 | 文本字段 | 使用 [`input`](../elements/input.md#input)、[`editor`](../elements/input.md#editor) | — |
 | 带快捷键的搜索或筛选框 | 使用带 `icon: "search"`、`keys`、`clear` 的 [`input`](../elements/input.md#附加控件) | 将图标、`input` 和 `button` 排成一行 |
@@ -111,7 +112,7 @@ dock         key legend (and a confirm strip while one is open)
 
 ## 字体与排版
 
-**面向用户使用无衬线字体，机器字符串使用等宽字体。** 程序的 surface 默认使用终端等宽字体，适合与 Shell 输出放在一起的内容。应用（`screen` surface、会话、仪表板、表单）则使用 UI 字体：
+**界面用无衬线字体，代码用等宽字体。** 程序的 surface 默认使用终端等宽字体，适合与 Shell 输出放在一起的内容。应用（`screen` surface、会话、仪表板、表单）则使用 UI 字体：
 
 ```tsx
 const surface = session.open({ mode: 'screen', title: 'Deploys', font: 'sans' });
@@ -125,11 +126,11 @@ tern.block.define("deploys", {
 })
 ```
 
-在无衬线 surface（[`font`](../protocol/surfaces.md#打开与关闭)）中，文字使用 13px Geist 字体；供人复制的内容则保持等宽：
+在无衬线 surface（[`font`](../protocol/surfaces.md#打开与关闭)）中，包括标识符在内的文字都使用 13px Geist 字体；只有代码和终端输出使用等宽字体：
 
-- span tokens `mono`、`num`、`path`、`code` 和 `key` 使用 12.5px 等宽字体绘制：id、hash、版本、尺寸、时间、`+12 −3`；
-- 设置 `mono: true` 的表格列，其单元格使用等宽字体；
-- `code`、`diff`、`ansi`、`json`、`kbd`、`editor` 和 `input` 保持等宽字体。
+- 文本片段的 `mono`、`num`、`path` 和 `key` token 仍使用 Geist，其中 `mono` 和 `num` 使用等宽数字，例如 id、哈希值、版本、尺寸、时间、`+12 −3`；
+- 设置 `mono: true` 的表格列，其单元格使用等宽数字；
+- `code` token 以及 `code`、`diff`、`ansi`、`json`、`editor` 和 `input` 使用等宽字体。
 
 **页面名称**使用 `title` token：Geist 15px，字重提高一级，仅用于页首行。页面内的标题使用卡片的 `head` 或标签的标签文字，不要使用更多 title。
 
@@ -166,7 +167,7 @@ tern.block.define("deploys", {
 | 层级 | 位置 | 控件 | 文字 |
 | --- | --- | --- | --- |
 | 界面框架 | 页首行、工具栏、dock、表单、对话框、确认栏 | `md` 按钮（28px）、分段标签（28px） | 13px |
-| 内容 | 表格、列表、树、行、详情卡片 | `sm` 按钮（22px）、徽标（18px）、圆点、迷你趋势图 | 12.5–13px，等宽字体 12.5px |
+| 内容 | 表格、列表、树、行、详情卡片 | `sm` 按钮（22px）、徽标（18px）、圆点、迷你趋势图 | 12.5–13px，代码使用 12.5px 等宽字体 |
 
 - 使用 `gap` 控制间距（`xs` 2px、`sm` 6px、`md` 10px、`lg` 16px），不要使用外边距。`main` 已经让顶层节点间隔 16px：页首行、统计栏、标签页和视图无需额外间距。
 - 阅读文本的宽度限制在约 66 个字符：在其 `md` 上设置 `max: { w: '66ch' }`。
@@ -988,7 +989,7 @@ button.btn.go { background: var(--accent-fill); color: #fff; box-shadow: none; }
 
 **将事实堆成一串文字。** 页首一行使用低调标签和值（`tokens 1.2M in / 340k out · cost ≈ $4.10`），把数字堆在难以查找的位置。改为：页首行中在标题后以低调样式显示身份信息（arena URL、运行时间），并在右侧用徽标显示状态信息（实时或模拟评判、连接状态）；随后放置最多四个统计项的 `stats` 统计栏，单位和其他信息放进 `sub`。
 
-**所有内容都用等宽字体。** surface 打开时没有设置 `font`，因此标签、页首和正文看起来都像终端输出。改为：设置 `font: "sans"`，并在机器字符串上使用 `mono: true` 或 `mono` token。
+**所有内容都用等宽字体。** surface 打开时没有设置 `font`，因此标签、页首和正文看起来都像终端输出。改为：设置 `font: "sans"`，并用 `mono: true` 或 `mono` token 让标识符使用等宽数字。
 
 **手工设置颜色。** 使用 `.ok`、`.warn`、`.bad` 和 `.acc` class 覆盖 `--sf-c-*` 变量。改为：使用 `success`、`warning`、`error` 和 `accent` span tokens，或为节点设置 `tone`。
 
@@ -998,7 +999,7 @@ button.btn.go { background: var(--accent-fill); color: #fff; box-shadow: none; }
 
 发布视图之前，请检查：
 
-- [ ] 应用使用 `font: "sans"` 打开；id、版本、路径、尺寸和时间使用等宽字体（`mono` 列、`mono`/`path` tokens）；`kv` 和正文中的数字使用 `mono`，而不是 `num`。
+- [ ] 应用使用 `font: "sans"` 打开；id、版本、路径、尺寸和时间使用等宽数字（`mono` 列、`mono`/`path` tokens）；`kv` 和正文中的数字使用 `mono`，而不是 `num`。
 - [ ] 页面从顶部开始阅读：页首行（名称使用 `title` token，之后是低调元信息，右侧是徽标和全局控件），接着最多四个 `stats` 统计项，再接超过两个面板时使用的标签页。
 - [ ] 没有卡片包裹表格、`stats` 统计栏或其他卡片；卡片用于承载对象（所选项目、确认栏、错误）。
 - [ ] 一次只显示一个全宽视图；只有主列表和详情并排放置，卡片宽度为 44–56ch。

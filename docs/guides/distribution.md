@@ -38,17 +38,30 @@ tern plugin install SRC [--force]
 
 | SRC | 解释为 |
 | --- | --- |
-| 以 `https://`、`http://`、`git@` 或 `ssh://` 开头 | git URL，按原样克隆。 |
+| 以 `https://`、`git@` 或 `ssh://` 开头 | git URL，按原样克隆。 |
+| 以 `http://` 开头 | git URL，按原样克隆，但会发出警告：插件以你的权限运行，而网络上的任何人都可以篡改通过明文 HTTP 获取的内容。请优先使用 `https://`。 |
 | 以 `github.com/` 开头 | `github.com/OWNER/REPO`，从 `https://github.com/OWNER/REPO` 克隆；`REPO` 之后的部分是其中的软件包目录（`github.com/stencil-hq/tern-sdk/plugins/examples/jsonx`）。 |
 | 其他任何形式 | 相对于当前目录的目录。 |
 
 git 源会从默认分支浅克隆（`--depth 1`）到临时目录，之后临时目录会被删除。安装需要在 `PATH` 上有 `git`（否则会提示 `installing from git needs git`）。git 运行时会关闭终端提示，因此需要密码的仓库会直接失败，而不会询问密码；私有仓库请使用已加载密钥的 SSH URL 或凭据助手。克隆失败时会报告 `git clone URL failed:` 和 git 的错误消息。要安装默认分支以外的标签或分支，请自行克隆，然后安装该目录。
 
+从 git 安装时，`install` 会在版本号旁打印所安装的提交 ID 的缩写（使用 `--json` 时，`commit` 字段给出完整 ID），并在安装副本的 `.tern-origin.json` 中记录仓库、软件包在仓库中的目录和完整提交 ID：
+
+```json
+{
+  "url": "https://github.com/stencil-hq/tern-sdk",
+  "path": "plugins/examples/jsonx",
+  "commit": "<full commit id>"
+}
+```
+
+从本地目录安装或通过链接使用的软件包没有这个文件。
+
 复制之前，`install` 会在不运行任何 Lua 代码的情况下检查软件包：`plugin.toml` 必须能按 schema 1 成功解析，且 `host`、`window` 入口文件以及所有 `styles` 文件都必须存在。检查失败时会报告 `DIR is not a plugin: WHY`。Lua 错误只有在插件加载后才会显示，因此请查看命令在复制后打印的内容。
 
 软件包会安装为 `<plugins>/<id>`，目录名取自其 manifest `id`，与源目录名称无关：
 
-1. 源目录会被复制到目标旁边一个以点开头的暂存目录中；复制时会跟随符号链接并排除 `.git`（加载器会跳过以点开头的名称，因此未完成的复制绝不会被加载）。
+1. 源目录会被复制到目标旁边一个以点开头的暂存目录中；复制时会跟随符号链接并排除 `.git` 和 `.tern-origin.json`（加载器会跳过以点开头的名称，因此未完成的复制绝不会被加载）。从 git 安装时，安装程序会在暂存目录中写入自己的 `.tern-origin.json`。
 2. 已有副本会移到另一个以点开头的目录，新副本会重命名到目标位置，然后旧副本会被删除。如果重命名失败，旧副本会移回原处。
 
 若安装的 id 已经安装，命令会失败并显示 `ID is already installed (DIR); --force replaces it`。使用 `--force` 时，新副本会替换旧副本；如果旧副本位于名称不同的目录中，该目录也会被删除。已链接的软件包绝不会被替换：无论是否使用 `--force`，`install` 都会失败并显示 `ID is linked (DIR); use unlink first`。

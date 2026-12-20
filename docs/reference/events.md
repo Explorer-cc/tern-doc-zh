@@ -28,9 +28,14 @@
 | `cwd` | `(ev, cx)` | `{pane: number, path: string}` |
 | `title` | `(ev, cx)` | `{pane: number, title: string}` |
 | `pane_exited` | `(ev, cx)` | `{pane: number, status: number}` |
+| `process_exit` | `(ev, cx)` | 见 [`unload` 和 `process_exit`](#unload-and-process_exit) |
+| `widget_action` | `(ev, cx)` | `{widget: string, row: string, act: string, window: string?}`；见 [`widget_action`](#widget_action) |
+| `unload` | `(cx)` | 无 |
 | `spawn` | `(spec) -> spec?` | 见[启动过滤器](#启动过滤器) |
+| `reopen` | `(ev) -> string?` | 见 [`reopen` 过滤器](#reopen-过滤器) |
+| `locale` | `(ev)` | `{locale: string, prev: string, dir: "ltr" \| "rtl"}` |
 
-任何其他名称都会引发 `tern.on: unknown host event "<name>" (spawn, command_started, command_finished, cwd, title, pane_exited)`。
+任何其他名称都会引发 `tern.on: unknown host event "<name>" (spawn, reopen, command_started, command_finished, cwd, title, pane_exited, process_exit, widget_action, unload, locale)`。
 
 ### `command_started`
 
@@ -80,6 +85,10 @@
 | `pane` | 窗格 |
 | `status` | 退出状态（插件块的 `cx:exit` 退出码；失败时为 `1`） |
 
+### `locale`
+
+主机切换当前语言标签时触发，启动时不触发。`ev.locale` 是新标签，`ev.prev` 是原标签，`ev.dir` 是新的阅读方向（`"ltr"` 或 `"rtl"`）。在处理器内调用 [`tern.i18n`](api-shared.md#本地化) 时，使用的已经是新的区域设置。主机在传递事件后会重新渲染该插件的小部件和已打开的块。
+
 ### 传递与顺序
 
 - Host 将每个事件发送给每个插件的工作线程；没有注册该事件处理器的插件会忽略它。每个工作线程按顺序处理队列，因此插件看到同一窗格的事件时，顺序与事件发生顺序一致。
@@ -126,6 +135,72 @@ end)
 
 参见 [Host 钩子与 Spawn 过滤器](../guides/hooks.md)。
 
+## `reopen` 过滤器
+
+```lua
+tern.on("reopen", function(ev)
+	local sandbox = ev.line and string.match(ev.line, "^sandbox %-[kp] ")
+	if sandbox and ev.command == "omp" then
+		return sandbox .. ev.command
+	end
+	return nil
+end)
+```
+
+`reopen` 是同步过滤器，用于过滤 Tern 重新打开智能体聊天会话时使用的命令。以下两种情况会运行该过滤器：会话守护进程因崩溃、更新或系统重启而重新启动，恢复了先前运行 omp 或 `tern acp` 聊天的窗格；聊天中的 `/fork` 打开了自己的窗格。Tern 会运行命令（或在 Shell 的第一个提示符处输入命令），命令后依次跟着选项和会话，例如 `omp --restore '/…/session.jsonl'`。如果你通过包装程序运行聊天（`sandbox -k omp`），Tern 无法区分包装程序和聊天本身的命令，因此要用过滤器把包装程序加回去。
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `pane` | `number` | 原先运行聊天的窗格，即重启后重新启动的窗格，或创建分支时复制的源窗格 |
+| `cwd` | `string` | 打开聊天时所在的目录 |
+| `shell` | `string` | 窗格的 Shell（`/bin/zsh`），命令按该 Shell 的语法编写 |
+| `agent` | `"omp" \| "acp"` | omp 或 `tern acp` 聊天 |
+| `session` | `string` | omp 的会话文件，或 `tern acp` 聊天的 `<agent>:<session>` |
+| `how` | `"resume" \| "restore" \| "fork"` | 命令后的选项：omp 支持 `--restore` 时使用该选项，否则使用 `--resume`；创建分支时使用 `--fork` |
+| `command` | `string` | Tern 在选项之前运行的命令：在 Shell 中输入的 `omp`、智能体窗格自身的命令或 `tern acp` |
+| `line` | `string?` | 窗格的 Shell 当时正在运行的命令行（`sandbox -k omp --model x`）；未知时为 `nil`，例如在智能体窗格中 |
+
+返回要替代 `command` 运行的命令，或返回 `nil` 保留原命令。Tern 会在后面追加选项和会话，并按 Shell 语法加上引号。因此，返回值只应包含选项和会话之前的部分。请按 `shell` 的语法编写，该加引号的词都要加上引号。
+
+- 智能体窗格会保留运行过的命令：如果某次重启时运行了你返回的命令，下次重启时就会将该命令作为 `command` 传给你。添加包装程序前，请先检查是否已经添加。对于 `tern acp` 聊天，传入的始终是 `tern acp`。
+- 只有注册了 `reopen` 处理器的插件才会收到请求。插件按 ID 顺序运行，每个插件都会看到前一个插件返回的命令；同一插件的处理器按注册顺序运行。
+- 与 `spawn` 一样，每个插件有 50 ms 的答复时间。主机会丢弃迟到的答复，并记录 `plugin reopen filter took over 50 ms; skipped`。
+- 返回值不是字符串或 `nil` 时，会报告 `reopen must return a command line or nil, got <type>`；字符串为空白或包含换行符等控制字符时，会报告 `reopen must return a non-blank command line without control characters`。两种情况下 Tern 都会保留原命令。
+- 只有会话守护进程会重新打开聊天，因此该过滤器不会在自行运行窗格的窗口中运行，也不会在 iOS 上运行。
+
+## `unload` 和 `process_exit` {#unload-and-process_exit}
+
+两种上下文都有这两个事件。插件通过 `tern.process.run` 或 `tern.process.spawn` 管理长时间运行的程序时，可以借助这两个事件在重新加载后继续管理该程序。
+
+```lua
+-- The server writes its pid to server.pid (in the plugin folder).
+tern.process.run({"sh", "-c", "echo $$ > server.pid; exec ./server"}, function(r)
+	tern.log.warn("server ended with " .. r.status)
+end)
+
+tern.on("unload", function(cx)
+	-- Stop it before the reloaded plugin starts a new one.
+	tern.process.run({"sh", "-c", "kill $(cat server.pid)"}, function() end)
+end)
+
+tern.on("process_exit", function(ev, cx)
+	-- The server the previous VM started ended after that VM was gone.
+	tern.log.warn("server " .. ev.pid .. " ended with " .. ev.status)
+end)
+```
+
+在重新加载即将替换插件的 VM 或即将停用插件时，`unload` 会按所在上下文的常规预算运行（Host 端 2 s，Window 端 50 ms）。每次重新加载都会运行，包括执行 `tern plugin reload`、链接的插件文件夹内发生变化、通过 Preferences 重新加载，或通过开关停用插件时。守护进程退出或原地升级时不会运行，窗口关闭时也不会运行。
+
+`tern.process.run` 或 `tern.process.spawn` 启动的子进程不会随启动它的 VM 一起结束。子进程会继续运行，`timeout_ms` 也会继续计时；对于 `spawn` 启动的子进程，Tern 会关闭其标准输入，读取并丢弃其输出。子进程结束时，如果原 VM 仍在，回调会照常运行。如果原 VM 已不存在（重新加载时被替换，或守护进程已原地升级），回调也随之消失，插件的新 VM 会在同一上下文和窗口中收到 `process_exit` 事件。插件停用后再启用时，会收到停用期间发生的退出事件（每个插件最多 64 个）。载荷如下：
+
+| 字段 | 含义 |
+| --- | --- |
+| `pid` | 子进程的进程 ID |
+| `status` | 退出码；因超时被强制终止或因信号结束时为 `-1` |
+| `stdout` | 写入标准输出的最后 64 KiB |
+| `stderr` | 写入标准错误的最后 64 KiB |
+| `timed_out` | 因 `timeout_ms` 超时而被强制终止时为 `true` |
+
 ## Window 事件
 
 | 事件 | 处理器 | 载荷 |
@@ -146,6 +221,10 @@ end)
 | `session_ended` | `(ev, cx)` | `{session: number, name: string, shown: boolean}` |
 | `budget` | `(ev, cx)` | `{hook: string, state: "paused" \| "resumed", ms: number?, paused_ms: number?}` |
 | `canvas_action` | `(ev, cx) -> boolean?` | `CanvasAction`: `{pane, owner, act, node, value?, mods?, text?, title?, about?}` |
+| `canvas_resized` | `(ev, cx)` | `CanvasResized`：`{pane, owner, node, sizes}` |
+| `widget_action` | `(ev, cx) -> boolean?` | `{widget: string, row: string, act: string}`；见 [`widget_action`](#widget_action) |
+| `process_exit` | `(ev, cx)` | 见 [`unload` 和 `process_exit`](#unload-and-process_exit) |
+| `unload` | `(cx)` | 无 |
 
 任何其他名称都会引发 ``tern.on: unknown window event `<name>` ``。
 
@@ -258,6 +337,30 @@ agent 块中的一轮结束，或 agent 本身结束。若一轮结束时仍有�
 | `mods` | 按下的修饰键（若有） |
 | `text` | 点击节点的文本 |
 | `title`, `about` | 画布的标题和用途 |
+
+### `canvas_resized` {#canvas_resized}
+
+用户在此插件拥有的画布中（[画布上下文（cx）](api-window.md#画布上下文-cx)）拖动 `split` 控制柄后松开，或双击控制柄恢复分割区的 `sizes`，且窗格发生了移动时触发。事件只在用户操作的窗口中触发，每次松开触发一次。所有者的每个处理器都会运行。此时画布已将新的占比保存为分割区的 `sizes`：调用 `cx.canvas:get(ev.pane)` 就能读到这些值，重建画布后分割区仍会保留这些值。
+
+| 字段 | 含义 |
+| --- | --- |
+| `pane` | 画布窗格 |
+| `owner` | 打开它的插件 ID |
+| `node` | 分割区的 ID，与点击时报告的一致 |
+| `sizes` | 每个窗格实际绘制时的占比（已应用最小尺寸限制），总和为 1 |
+
+### `widget_action` {#widget_action}
+
+用户点击此插件的小部件卡片中某一行的按钮时触发（[`tern.chrome.widget`](api-window.md#widget-cards)），两端都支持。事件会发给提供该小部件的一端：如果发生点击的窗口的 Window 端提供了该小部件，就发给它；否则发给卡片所显示视图对应的 Host 端（优先选择聚焦窗格所在的主机，若该主机未提供此小部件，则选择第一个提供它的主机）。只有该插件的处理器会运行，按注册顺序执行。在 Window 端，第一个返回真值的处理器会消费此次点击；如果没有处理器消费，窗口会提示 `Nothing handles “<act>” here`。在 Host 端，每个处理器都会运行，其 `cx` 副作用会发往发生点击的窗口；如果主机知道该窗口的窗口键，`ev.window` 就是这个键。
+
+| 字段 | 含义 |
+| --- | --- |
+| `widget` | 小部件在插件内的 ID |
+| `row` | 行的 `id` |
+| `act` | 按钮的 `id` |
+| `window` | Host 端：发生点击的窗口的窗口键（如果已知） |
+
+如果窗口连接的主机上运行的 Tern 版本较早，尚不支持小部件操作，窗口就会将该主机的小部件按钮显示为禁用状态。
 
 ### 传递与顺序
 

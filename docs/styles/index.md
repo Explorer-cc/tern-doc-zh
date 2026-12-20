@@ -135,15 +135,16 @@ Lens 视图是绘制在终端命令块 `.sf-block[data-role='lens.plugin.<plugin
 | 类或属性 | 含义 |
 | --- | --- |
 | `.sf-region` | 三个区域中的任意一个。设置终端字体、字号、行高以及中性的 `--tc`。 |
-| `.sf-sans` | surface 使用 `font: "sans"` 打开：UI 字体（`13px/18px` Geist），机器字符串使用等宽字体（[surface](../protocol/surfaces.md#打开与关闭)）。 |
+| `.sf-sans` | surface 使用 `font: "sans"` 打开：采用 UI 字体（`13px/18px` Geist），标识符中的数字等宽，代码使用等宽字体（[surface](../protocol/surfaces.md#打开与关闭)）。 |
 | `.sf-main` / `.sf-dock` / `.sf-layer` | 区域类型。 |
 | `.sf-chat-reader` / `.sf-chat-spine` / `.sf-chat-console` | Tern 的聊天样式设置。行内和屏幕 surface（omp 会话、插件块）会使用；流式输出和 Lens 块不会使用。见[聊天样式](#chat-skins)。 |
-| `.sf-still` | “减少动态效果”已开启：循环动画停止，流光效果变为静态，不确定进度条保持不动。 |
 | `.sf-paused` | 窗格隐藏：循环动画暂停，并从原位置恢复。 |
 | `.sf-unfocused` | 当前输入焦点不在该窗格：插入光标保持不动。 |
 | `.sf-folded` | 当前输入焦点不在该窗格，且 Tern 的“保持输入框展开”设置（`settings.json` 中的 `keep_composer_open`）已关闭（默认值）：omp 的输入框折叠为一行。 |
 | `.sf-h-annotated` | Markdown 标题保持正文大小，并带有暗淡的 `#` 标记（Tern 的 Markdown 标题设置为关闭，这是默认值）。 |
-| `.sf-thoughts-open` | Tern 的“展开思考过程”设置已开启：omp 的思考过程不会折叠；已完成的思考过程会去掉标题，并与回答齐平显示。 |
+| `.sf-md-theme` | Tern 的 Markdown colors 设为 Theme（在 Console 中，Automatic 会选用 Theme）：聊天中的标题、行内代码和列表项目符号分别使用主题的 `--omp-mdHeading`、`--omp-mdCode` 和 `--omp-mdListBullet`。没有这个类时，Reader、Spine 和 Console 都用正文颜色绘制这些内容。 |
+| `.sf-thoughts-open` | Tern 的 Fold thinking 开关关闭（默认）：omp 的思考过程不会折叠；已完成的思考过程会去掉标题，并与回答齐平显示。 |
+| `.sf-wrap-code` | Tern 的 Wrap code 设置已开启（默认）：未单独设置 `wrap` 的代码块和 Markdown 围栏代码块遇到长行时会自动换行，而不横向滚动。 |
 | `.sf-covered` | 当选择器、模态框或完整覆盖层位于 `layer` 中时，`main` 和 `dock` 上的动画会在变暗效果下暂停。 |
 | `data-scope="sf<N>"` | 视图供程序样式表使用的作用域令牌。 |
 | `data-surface` | surface 的角色。 |
@@ -210,7 +211,7 @@ Tern 会添加一些并非节点的元素。它们都带有 `.sf-deco`，因此 
 | `error` | `.sf-t-error` | `color: var(--sf-c-error)` |
 | `info` | `.sf-t-info` | `color: var(--sf-c-info)` |
 | `code` | `.sf-t-code` | `color: var(--sf-c-code)`（文本颜色），并带有标签块背景和细环线 |
-| `mono` | `.sf-t-mono` | 等宽数字（视图已经使用终端等宽字体） |
+| `mono` | `.sf-t-mono` | 使用正文的字体，数字等宽 |
 | `path` | `.sf-t-path` | `color: var(--sf-c-path)`；内部的 `.dir` 部分为暗色 |
 | `key` | `.sf-t-key` | `color: var(--sf-c-key)`，按键帽外观 |
 | `link` | `.sf-t-link` | `color: var(--sf-c-link)` |
@@ -230,8 +231,8 @@ Tern 的聊天样式设置（阅读器 Reader，默认值；脊线 Spine；控�
 
 | 样式 | 对行内 surface 的 `main`（omp 对话记录）所做的处理 |
 | --- | --- |
-| 阅读器 | 将 `main` 的子项居中显示，最大宽度为 720px，间隔 20px，内边距为 `24px 16px 0`。 |
-| 脊线 | 单列布局，最大宽度 920px，居中，并由 `main::before` 绘制竖线。 |
+| Reader（阅读器） | 将 `main` 的子项居中显示，最大宽度为 880px，间隔 20px，内边距为 `24px 16px 20px`；输入框相对内容区向内缩进 144px（Chat width 选 Wide 时内容区宽 1000px，选 Full width 时与窗格等宽，区域上分别有 `.sf-width-wide` / `.sf-width-full`）。 |
+| Spine（脊线） | 单列布局，最大宽度 920px（Chat width 选 Wide 时为 1240px，选 Full width 时与窗格等宽，区域上分别有 `.sf-width-wide` / `.sf-width-full`），居中，并由 `main::before` 绘制竖线。 |
 | 控制台 | 单列布局，最大宽度 1040px，居中，左侧留出 3 个单元格的边距，子项间隔 0.75 行。 |
 
 插件块是一个**屏幕** surface：其区域挂载在窗格的覆盖容器（`.tv-cover`）中，所有样式都会在此关闭宽度限制，因此 `main` 会从窗格一侧延伸到另一侧，不带竖线或边距。以下样式仍会作用于它：
@@ -259,23 +260,17 @@ Tern 会在文档根元素上为当前显示的主题设置 `data-theme='light'`
 
 `@media (prefers-color-scheme: …)` 也会匹配当前显示的主题。更好的做法是使用 Tern 变量设置颜色（`--t1`…`--t4`、`--accent`、`--ok`、`--sf-c-*`、`--tc`），它们会自动切换。见 [CSS 变量](variables.md)。
 
-## 减少动态效果和隐藏窗格
+## 动态效果和隐藏窗格
 
-Tern 负责运行所有动态效果，并通过两种方式遵循“减少动态效果”设置：
+Tern 负责运行所有动态效果，不遵循系统的“减少动态效果”设置：`@media (prefers-reduced-motion: reduce)` 能解析，但永远不会匹配。
 
-- 设置开启时，区域上会有 `.sf-still`。Tern 的样式表会停止旋转指示器、流光、脉冲和工作量弧线动画。
-- Tern 支持 `@media (prefers-reduced-motion: reduce)`。
-
-`.sf-paused`（窗格隐藏）和 `.sf-covered`（窗格上方有覆盖层）会暂停动画，但不会重置动画。如果你添加自己的动画，请在 `.sf-still` 状态下停止它，并在 `.sf-paused` 状态下暂停它。
+`.sf-paused`（窗格隐藏）和 `.sf-covered`（窗格上方有覆盖层）会暂停动画，但不会重置动画。如果你添加自己的无限循环动画，请在 `.sf-paused` 状态下暂停它。过渡和一次性动画无需额外处理。
 
 请使用普通缓动编写无限动画；Tern 会控制其节奏。动态效果（变换、位置、尺寸、背景位置）按显示器刷新率运行。只在原位重新绘制的无限动画（不透明度、颜色、阴影、滤镜）在外接电源时也会按此方式运行；而机器使用电池或处于低功耗模式时，Tern 会与自己的指示器一起按 50 ms 的节拍采样，并在间隔期间休眠。只有需要跳变的效果（例如闪烁）才使用 `steps()`：
 
 ```css
 .sf-main[data-surface='plugin.build.status'] [data-role='build.live'] {
 	animation: build-pulse 1.2s ease-in-out infinite;
-}
-.sf-still [data-role='build.live'] {
-	animation: none;
 }
 .sf-paused [data-role='build.live'] {
 	animation-play-state: paused;

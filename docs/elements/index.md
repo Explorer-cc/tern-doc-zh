@@ -56,7 +56,9 @@ ui.col({
 | `empty` | [布局](layout.md#empty) | `node` | 操作按顺序排列 | 空状态：图标、标题、一行弱化文字，以及用于填充内容的操作 |
 | `text` | [文本与代码](text.md#text) | `text`、`overflow` | 无 | 带样式的 span，可换行或截断，也可选择标注来源 |
 | `md` | [文本与代码](text.md#md) | `md` | 无 | Markdown |
+| `doc` | [文本与代码](text.md#doc) | `node` | 无 | Markdown 文档，用户可阅读、就地编辑并在页边添加批注 |
 | `code` | [文本与代码](text.md#code) | `code` | 无 | 高亮代码，可选择显示行号 |
+| `shell` | [文本与代码](text.md#shell) | `node` | 无 | Shell 命令及其实时执行轨迹：重新排版各条语句，并逐条显示状态、退出情况和耗时 |
 | `diff` | [文本与代码](text.md#diff) | `diff` | 无 | 统一或并排显示的差异 |
 | `ansi` | [文本与代码](text.md#ansi) | `ansi` | 无 | 接收转义序列的小型终端 |
 | `rows` | [文本与代码](text.md#rows) | `node` | 无 | 预先渲染的 ANSI 行（迁移回退方案） |
@@ -73,6 +75,7 @@ ui.col({
 | `avatars` | [数据](data.md#avatars) | `node` | 无 | 重叠排列的头像，带 `+N` 溢出徽标和弱化标签 |
 | `image` | [数据](data.md#image) | `node` | 位于图片上方 | 来自 blob 的图片（动画会播放） |
 | `media` | [数据](data.md#media) | `node` | 无 | 在 Tern 媒体查看器中按路径（或 git 修订版本）显示文件 |
+| `web` | [数据](data.md#web) | `node` | 无 | 在会话记录中按地址显示实时网页 |
 | `carousel` | [数据](data.md#carousel) | `node` | 幻灯片按顺序排列，一次显示一张 | 在轨道上横向滑动的幻灯片：可显示预览和计数器、箭头和圆点，或胶片条 |
 | `attachment` | [数据](data.md#attachment) | `node` | 无 | 文件徽标、缩略图，或带上传进度、错误状态和操作的编辑器药丸 |
 | `list` | [列表、菜单与导航](lists.md#list) | `list` | 其 `item` | 可选择列表 |
@@ -82,7 +85,7 @@ ui.col({
 | `menu` | [列表、菜单与导航](lists.md#menu) | `node` | 无 | 打开命令下拉菜单的按钮：菜单项可含图标、按键、勾选标记、单选组、子菜单和丰富的双行内容 |
 | `menubar` | [列表、菜单与导航](lists.md#menubar) | `node` | 无 | 菜单标题组成的一行，每个标题下方都可打开菜单；可显示为低调的条带或浮动玻璃质感药丸 |
 | `nav` | [列表、菜单与导航](lists.md#nav) | `node` | 无 | 导航药丸或链接；含子项的项目会打开菜单或丰富面板 |
-| `breadcrumb` | [列表、菜单与导航](lists.md#breadcrumb) | `node` | 无 | 从根目录到当前位置的路径：带图标的尖括号分隔项，或等宽字体路径；较长的中间部分会折叠到“…”菜单中 |
+| `breadcrumb` | [列表、菜单与导航](lists.md#breadcrumb) | `node` | 无 | 从根到当前位置的轨迹：带图标的尖括号分隔项，或路径；较长的中间部分会折叠到“…”菜单中 |
 | `pager` | [列表、菜单与导航](lists.md#pager) | `node` | 无 | 分页：带箭头的范围、编号页面或“显示更多”行 |
 | `spinner` | [进度与动效](motion.md#spinner) | `node` | 无 | 活动指示器 |
 | `shimmer` | [进度与动效](motion.md#shimmer) | `node` | 无 | 带流光效果的标签 |
@@ -132,10 +135,14 @@ ui.col({
 | --- | --- | --- |
 | `key` | string | 块视图中同级节点的标识。重新排序后，它能让节点保留原来的 id。Tern 会在节点的同级节点之间按此 key 记住局部状态，而不是跨整个 surface 记忆：在同一父节点下删除一个节点，再添加一个具有新 id 和相同 key 的节点，会保留该状态。其他父节点下的相同 key 对应独立状态。不设置 key 时，局部状态使用节点的 id。同级节点的 key 重复会报错（`duplicate child key`） |
 | `role` | string | 由你指定的名称，通过 `data-role` 暴露给 CSS。名称应使用插件 id 作为前缀（`myplugin.row`） |
+| `composerPart` | string | 节点在停靠栏的消息输入框中充当的部件（`composer`、`bar`、`fold-row`、`attachments`、`exit`、`crumb`、`actions`、`model`、`rate`、`effort`、`usage`、`extras`）。它会像 Tern 自带消息输入框中的部件一样折叠、适应可用空间并响应操作。通过 `data-composer-part` 暴露。参见[消息输入框功能](../protocol/documents.md#composer-capabilities) |
+| `chatPart` | string | 节点在聊天记录中充当的部件（`prompt`、`reply`、`thought`、`note`、`working`、`hud`、`queue`、`welcome`、`notice`）。工作过程折叠、思维链、提示词标记等聊天功能据此识别节点。仍在流式输出的思考内容还会设置 `live = true`。通过 `data-chat-part`（以及 `data-live`）暴露。参见[聊天功能](../protocol/documents.md#chat-capabilities) |
 | `tone` | `neutral`、`accent`、`info`、`success`、`warning`、`error`、`pending`、`muted`、`user` | 节点界面装饰的语义颜色（例如 card 的环形边框、badge 的药丸、spinner、progress 填充、list 行图标）。该值通过 `data-tone` 暴露，并将色调设为元素上的 `--tc`；其他值会被忽略 |
 | `hidden` | boolean | 保留已挂载的节点，但不进行布局（类 `sf-hidden`、`display: none`）。比移除后再重新添加更省资源 |
 | `mark` | `pick`、`drop` | 在节点上绘制临时选择标记，不改变其样式；通过 `data-mark` 暴露：`pick` 在节点左侧绘制强调色竖条，`drop` 则将其淡化。其他字符串只会设置该属性 |
-| `actions` | `{click?, dblclick?, menu?}` | 指针操作的行为：`menu` 列出右键菜单提供的 actions；若未列出 `copy`，则会在其后添加 Copy。参见[操作与事件](../guides/views.md#操作与事件)。有 click 或 double-click action 的节点会获得 `sf-act` 类和指针手形光标 |
+| `actions` | `{click?, dblclick?, menu?, hold?, outside?, swipe?}` | 指针操作：在节点外按下时触发 `outside`（停靠栏的消息输入框内除外；有 `modal` 浮层时，仅对该浮层内的节点生效，背景遮罩算作浮层外部）；`menu` 列出右键菜单提供的操作，未列出 `copy` 时末尾会添加 Copy（用 `{ id = "copy", hidden = true }` 可将其隐藏）；`hold` 列出手机上长按时提供的操作（条目与 `menu` 相同，桌面端忽略）。参见[操作与事件](../guides/views.md#操作与事件)。有单击或双击操作的节点会获得 `sf-act` 类和手形光标。双击设有 `dblclick` 操作的节点会执行该操作，不会选中指针下的单词（内部文本框保留自己的双击行为）。`swipe`（`{left?, right?, up?, down?}`）允许用指针朝某一侧甩出节点，发送该方向的操作（类 `sf-swipe`；参见[滑出节点](../protocol/input.md#滑出节点)） |
+| `drag` | string | 允许拖动节点的子项。用鼠标拖动，或在触摸屏上长按（此时不打开菜单）后拖动，即可提起子项（类 `sf-lifted`，跟随指针移动）。在它将要落入的同级位置会留出与它等大的空位（`div.sf-drag-slot`）。节点带有 `sf-drag` 类（拖动时还有 `sf-dragging`），子项带有 `sf-drag-item` 类。移动过程中不发送事件；在不同索引处松开时，发送以此名称命名的 `action`，`id` 为该节点的 id，`item` 为子项的 id，`value` 为子项从 0 开始的新索引。参见[拖放](../protocol/input.md#拖放) |
+| `drop` | string | 接收从另一个 `drag` 容器拖放到该节点（类 `sf-drop`）上的子项。子项悬停其上时，`sf-drop-at` 在相应边缘绘制强调色条（位于后半部分时加上 `sf-drop-after`，同级节点横排时加上 `sf-drop-across`）。松开时发送以此名称命名的 `action`，`id` 为该节点的 id，`item` 为子项的 id，`value` 为 `"before"` 或 `"after"` |
 | `title` | string | 工具提示 |
 | `hovercard` | node tree `{k, p?, c?}` | 内容更丰富的工具提示：使用不带 id 的节点树（任意 kind，通常是 `col`）绘制浮动的玻璃质感卡片；其中的 `id`/`key` 会被忽略。指针停留在节点上时（约 350 ms；刚显示过工具提示或卡片时为 200 ms），卡片会在节点下方打开（下方空间不足时则显示在上方），并保持在窗格内。指针停留在节点或卡片上时卡片会保持打开；离开、按下、按键或滚动时关闭（离开后有 150 ms 宽限时间）。卡片打开时会取代 `title` 工具提示。内容只有一个 `md` 的卡片是只读文本预览：宽 640 px，且指针事件会穿透，因此只有指针停留在节点上时才会保持打开；移到另一个下方有卡片的节点时，会切换卡片。设置新树即可更新卡片（Tern 会计算差异并保留未更改的部分）；设为 `null` 则移除卡片。卡片中的节点不能通过 ops 寻址。较旧版本的 Tern 会忽略此 prop，并显示 `title`。卡片也可以覆盖在节点的某一部分上：[`code`](text.md#code) 元素的 `folds[].hovercard` 会在被折叠的行上方打开卡片 |
 | `aria` | string | 不显示文本的节点的可访问名称（`aria-label`）。此名称会取代该 kind 自带的名称（例如 `kbd` 的口述按键） |
@@ -143,6 +150,9 @@ ui.col({
 | `grow`、`shrink` | number | 在 `row` 或 `col` 中的 flex-grow 和 flex-shrink |
 | `basis` | number 或 `"content"` | Flex 基准尺寸：相对于父节点的比例（`0.5` 表示一半），或使用 `"content"` 取节点自身尺寸且不缩小 |
 | `min`、`max` | `{w?, h?}` | 尺寸边界。每项可以是 `"<n>ch"`（字符单元格）、`"<n>lines"`（文本行），或相对于父节点的比例数值（`0.5` 表示一半）；负值和其他值会被忽略。单位不是像素，因此视图会随字体缩放。`max.h` 还会裁剪节点（类 `sf-clip`、`overflow: hidden`）；裁掉内容时还会添加 `sf-clipped` 类。在 omp 自有视图之外，末尾两行会淡出。`seg` 的 `min.w` 不会设置 CSS 边界，而是决定状态栏条带允许该片段截断到何种程度（[`seg`](chrome.md#seg)） |
+| `transition` | `"layout"` | 将节点设为布局过渡容器。更新使带 `motionKey` 的后代节点移动、改变大小、加入或移除时，节点会从原先显示的位置平滑过渡到新的位置和尺寸，不会突然跳变。过渡只用 `transform`，文字大小不变。新键对应的节点在目标位置淡入；离开的节点叠在容器上，在原位淡出且不接收点击。过渡途中若又有更新，就从各框当前显示的位置开始。视图立即更新（id、事件、计数和焦点均以新树为准），只有画面稍后跟上。参见[布局过渡](../reference/api-window.md#布局过渡) |
+| `transitionMs` | number | `transition` 容器的过渡时长，单位为毫秒，默认 200，最大 1000；0 表示立即切换 |
+| `motionKey` | string | 节点在最近的 `transition` 容器中的视觉标识（嵌套容器有自己的标识体系）。`key` 只在同级节点间标识节点，`motionKey` 则在节点换到另一个父节点后仍然有效，因此节点会平滑移过去，而非在原处消失、在别处出现。为所有应移动的节点设置此属性，包括卡片及其挤开的分区标题和同级节点。容器内两个节点共用同一 `motionKey` 时，两者都不播放动画（只记一次日志） |
 
 各 kind 如何绘制 tone，可从 badge、spinner、progress 和 card 中看出：
 
@@ -186,7 +196,7 @@ return ui.col(rows)
 
 - 元素是 `div`。行内 kind（`badge`、`kbd`、`icon`、`spinner`、`shimmer`、`elapsed`、`rate`、`effort`）是 `span`。`el` 使用其 `tag`；但 `form` 或未知 tag 会变成 `div`，复选框或单选框 `input` 则会变成 `span`。
 - 始终存在 `sf` 和 `sf-<kind>` 类。`data-id` 是节点的 id。某些 kind 会为元素添加自己的类和属性（例如 `kbd` 上的 `kbds` 和 `role="img"`，以及 `progress` 上的 `role="progressbar"`）。
-- 通用 props 会添加 `data-role`、`data-tone`、`data-mark`、`data-href`、`title` 和 `aria-label`，以及 `sf-hidden`、`sf-act` 和 `sf-clip` 类。Flex 和尺寸 props 会成为元素的内联样式。
+- 通用 props 会添加 `data-role`、`data-composer-part`、`data-chat-part`（仍在流式输出的思考内容还会添加 `data-live`）、`data-tone`、`data-mark`、`data-href`、`title` 和 `aria-label`，以及 `sf-hidden`、`sf-act` 和 `sf-clip` 类。Flex 和尺寸 props 会成为元素的内联样式。
 - 每种 kind 都会在内部构建自己的部分，并使用 `.sf-card-head` 等类。对应 kind 的页面会列出这些类。它们属于 Tern 的结构，可能随版本变化。尽可能按 kind、role、tone 和你自己的 `el` 类设置样式。
 
 区域根节点（`main`、`dock`、`layer`）本身不会生成元素。它们的子节点会放入三个区域元素，每个区域对应一个元素：
@@ -197,7 +207,7 @@ return ui.col(rows)
 </div>
 ```
 
-- 包含 `sf-region` 类，以及 `sf-main`、`sf-dock` 或 `sf-layer` 之一，还会包含 Tern 自己添加的状态类（窗格不是当前输入目标时为 `sf-unfocused`；同时折叠 omp 编辑框时为 `sf-folded`；Markdown 标题保持正文大小时为 `sf-h-annotated`）。
+- 包含 `sf-region` 类，以及 `sf-main`、`sf-dock` 或 `sf-layer` 之一，还会包含 Tern 自己添加的状态类（窗格不是当前输入目标时为 `sf-unfocused`；同时折叠 dock 编辑框时为 `sf-folded`；Markdown 标题保持正文大小时为 `sf-h-annotated`）。
 - `data-scope` 是视图的作用域 token（`sf<N>`）。Tern 会将程序的样式表限制在带有此 token 的区域中。
 - `data-surface` 是 surface 的 role：块对应 `plugin.<plugin>.<block>`。没有 role 的 surface 不会设置此属性。
 - `data-role` 是区域根节点的 `role` prop。

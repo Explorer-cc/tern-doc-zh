@@ -1,6 +1,6 @@
 # 数据
 
-数据类 kind 用于展示结构化值：键值对、核心指标数字、表格、可展开树，以及其中的小型内联标记（徽章、键帽、图标、头像、图片）、可翻阅的幻灯片和文件：在 Tern 的媒体查看器中或作为附件。少量带标签的值用 `kv`，视图关注的少数数字用 `stats`，共享列的行用 `table`（可用 `selectable` 选择、排序，或用 `multi` 一次选择多行），用 `tree` 展示用户可展开和收起的嵌套项，用 `json` 将原始 JSON 值显示为可折叠树，在行、卡片和标题中使用 `badge`、`kbd`、`icon`，用 `avatar` 和 `avatars` 表示操作者，用 `carousel` 展示可翻阅的少量图片，用 `media` 按路径显示磁盘文件（或其 git 修订版），用 `attachment` 显示消息携带或撰写区即将发送的文件。
+数据类 kind 用于展示结构化值：键值对、核心指标数字、表格、可展开树，以及其中的小型内联标记（徽章、键帽、图标、头像、图片）、可翻阅的幻灯片和文件：在 Tern 的媒体查看器中或作为附件。少量带标签的值用 `kv`，视图关注的少数数字用 `stats`，共享列的行用 `table`（可用 `selectable` 选择、排序，或用 `multi` 一次选择多行），用 `tree` 展示用户可展开和收起的嵌套项，用 `json` 将原始 JSON 值显示为可折叠树，在行、卡片和标题中使用 `badge`、`kbd`、`icon`，用 `avatar` 和 `avatars` 表示操作者，用 `carousel` 展示可翻阅的少量图片，用 `media` 按路径显示磁盘文件（或其 git 修订版），用 `web` 按地址显示实时网页，用 `attachment` 显示消息携带或消息输入框即将发送的文件。
 
 | 种类 | 构建器 | 绘制内容 |
 | --- | --- | --- |
@@ -17,11 +17,12 @@
 | [`image`](#image) | `tern.ui.node("image", { blob = … })` | PNG、JPEG、GIF、WebP 或 SVG 图片（动画会播放），可在其上绘制子项；点击可缩放 |
 | [`carousel`](#carousel) | `tern.ui.node("carousel", props, slides)` | 在轨道上横向滑动的幻灯片：窥视和计数器、箭头和圆点，或胶片条 |
 | [`media`](#media) | `tern.ui.node("media", { path = … })` | 通过 Tern 媒体查看器按路径显示文件（或其 git 修订版）：图片和 SVG、3D 模型、PDF、视频、音频 |
+| [`web`](#web) | `tern.ui.node("web", { url = … })` | 按地址在对话记录中显示实时网页：点击前不接收交互，半分钟后进入空闲状态 |
 | [`attachment`](#attachment) | `tern.ui.node("attachment", { name = … })` | 文件标记、缩略图块或带上传进度、错误和操作的编辑器胶囊 |
 
 每种 kind 也接受通用 props（`id`、`role`、`tone`、`actions`、`min`/`max`、…）：参见[元素](index.md)。每个节点都是 `<tag class="sf sf-<kind>" data-id="<id>">`。稳定的样式钩子为 `.sf-<kind>`、`[data-id]`、`[data-role]`、`[data-tone]` 和区域的 `[data-surface]`。下文列出的内部类（`.sf-kv-k`、`.sf-tbl-c`、…）属于 Tern 的结构：文档列出它们供你设置样式，但它们是内部实现，可能随版本变化。样式表和层叠规则参见[设置视图样式](../styles/index.md)。
 
-除 `image`（在图片上绘制子项）和 `carousel`（子项即其幻灯片）之外，这些 kind 都不绘制子项：`kv`、`stats`、`table`、`tree`、`json`、`badge`、`kbd`、`icon`、`avatar`、`avatars`、`media` 或 `attachment` 的子项都会被忽略。
+除 `image`（在图片上绘制子项）和 `carousel`（子项即其幻灯片）之外，这些 kind 都不绘制子项：`kv`、`stats`、`table`、`tree`、`json`、`badge`、`kbd`、`icon`、`avatar`、`avatars`、`media`、`web` 或 `attachment` 的子项都会被忽略。
 
 ## `kv`
 
@@ -158,7 +159,7 @@ return ui.stats({
 
 ## `table`
 
-命名列下方的行网格，带小号 sans 表头和行间细线。行由 `id` 标识，因此单元格变化的行会原位更新，其他行保持挂载。使用 `selectable` 时，行可像原生应用表格一样选择；表头可排序，使用 `multi` 时用户可以一次选择多行进行操作；单元格可包含带状态点或图标的文本、徽章、小按钮、迷你图或仪表。单元格使用区域字体：在 [`font: "sans"`](../protocol/surfaces.md#打开与关闭) 区域中为 sans 字体，标记为 `mono` 的列除外。
+命名列下方的行网格，带小号 sans 表头和行间细线。行由 `id` 标识，因此单元格变化的行会原位更新，其他行保持挂载。使用 `selectable` 时，行可像原生应用表格一样选择；表头可排序，使用 `multi` 时用户可以一次选择多行进行操作；单元格可包含带状态点或图标的文本、徽章、小按钮、迷你图或仪表。单元格使用区域字体：在 [`font: "sans"`](../protocol/surfaces.md#打开与关闭) 区域中为 sans 字体（标记为 `mono` 的列还会使用等宽数字）。
 
 **列宽。** Tern 会测量每列的自然宽度：最宽单元格的宽度（以该单元格字体的字符单元格计，中文、日文或韩文等宽字符计两个；仪表或 spark 单元格按 8 计，按钮单元格按标签加内边距计）加上 14px 单元格内边距，或按实际绘制的表头宽度，两者取较宽者。列宽超出表格宽度时，按 `priority` 从低到高隐藏列（未设置 priority 时为 `0`；相同则先隐藏最右列），直到剩余列适配，或只剩一列。此项测量中，`grow` 列最多按 24 个字符宽计：过长的 `grow` 列会截断其单元格，而不会挤掉其他列。剩余宽度按各 `grow` 列的份额比例分配；没有 `grow` 列时，表格保持自然宽度。显示列仍然溢出时，`grow` 列先让出宽度（每列最低到 24 个字符），之后所有列按比例缩小。表格调整大小时会重新计算。
 
@@ -224,7 +225,7 @@ return ui.stats({
 | `truncate` | `"end"` \| `"start"` \| `"middle"` | `"end"` | 单元格无法容纳时，从何处截断 |
 | `priority` | number | `0` | 表格过窄时，数值较低的列先隐藏。`grow` 列应设最高优先级，其次是数字列，迷你图和次要列最低 |
 | `grow` | number | `0` | 剩余宽度的份额；`0` 或更低时不会扩展。通常只给一列（主要文本列）；给数字、迷你图、徽章或按钮列只会留下空隙。在网格（行 × 同类列）中，每个值列设为 `1`，行标签列不设 |
-| `mono` | boolean | `false` | 用于 id、哈希、版本、大小、时间：sans 区域中的单元格使用 12.5px mono 字体（mono 区域本身已是该字体）。所有 `"end"` 列无论如何都会使用等宽数字 |
+| `mono` | boolean | `false` | 用于 id、哈希、版本、大小、时间：单元格按标识符显示，沿用区域字体，数字等宽。所有 `"end"` 列无论如何都会使用等宽数字 |
 | `sortable` | boolean | `false` | 该列表头响应点击并发送 `action` `sort` |
 
 `Row` 字段：
@@ -399,13 +400,13 @@ return ui.stats({
 | 已勾选行 | `.sf-tbl-row.picked`（`[aria-selected='true']`）（内部） |
 | 复选框列 | `.sf-tbl-h.c-check`、`.sf-tbl-c.c-check`；复选框为 kit 的 `.cbx`（`.on`、`.mixed`）（内部） |
 | 选择栏 | `.sf-tbl-bar`（无已选项时为 `.sf-hidden`）：`.sf-tbl-count`、`.sf-tbl-sep`、`.sf-tbl-hint`、`.sf-tbl-acts .sf-button`、`.sf-tbl-clear`（内部，可能变化） |
-| Mono 列单元格 | `.sf-tbl-c.mono`（内部） |
+| `mono` 列单元格 | `.sf-tbl-c.mono`（内部） |
 | 文本单元格 | `.sf-tbl-c.c-text`：其点为 `.sf-tbl-dot[data-tone]`，或图标 `.sf-tbl-ic[data-tone]`，后接文本 `.sf-tbl-t`（内部，可能变化） |
 | 徽章、按钮、迷你图单元格 | `.sf-tbl-c.c-badge .sf-badge`、`.sf-tbl-c.c-btn .sf-button`、`.sf-tbl-c.c-spark .sf-chart`（内部，可能变化） |
 | 空行 | `.sf-tbl-empty`（内部，可能变化；有行时为 `.sf-hidden`） |
 | 宽度探测器 | `.sf-tbl-probe`（内部；永远不可见，不要为其设置样式） |
 
-单元格为 `padding: 3px 7px`，带 `var(--l1)` 细线（`box-shadow: inset 0 -1px 0`）；表头单元格高 24px，使用 `--t3` 的 `500 11.5px` sans 字体，并带 `var(--l2)` 细线。网格两侧各比节点宽 7px，使单元格文本与周边文本对齐。列宽由 Tern 以内联 `grid-template-columns` 设置；谨慎修改单元格内边距，因为宽度计算假定每格内边距为 14px。`:nth-child` 等行选择器只会统计视口附近挂载的行；应改用 `[data-key]` 或 `.last`。选中行使用 10% 强调色底色（深色模式为 16%），左侧有 `inset 2px 0 0 var(--accent)` 强调色条（位于行上，因此隐藏列后仍存在）；可选择行悬停时为 `--l1`。已勾选行使用 8% 强调色底色（深色模式为 14%）；`--sf-sel` 可覆盖两种底色。`bar` 会在已选行左侧增加 `inset 2px 0 0 var(--accent)`。复选框列是在数据列前固定宽 30px 的轨道，因此优先级只会隐藏数据列。选择栏位于 `var(--l2)` 细线下方，使用 `500 12px` sans 字体，并以短暂淡入效果出现（减少动态效果时除外）。
+单元格为 `padding: 3px 7px`，带 `var(--l1)` 细线（`box-shadow: inset 0 -1px 0`）；表头单元格高 24px，使用 `--t3` 的 `500 11.5px` sans 字体，并带 `var(--l2)` 细线。网格两侧各比节点宽 7px，使单元格文本与周边文本对齐。列宽由 Tern 以内联 `grid-template-columns` 设置；谨慎修改单元格内边距，因为宽度计算假定每格内边距为 14px。`:nth-child` 等行选择器只会统计视口附近挂载的行；应改用 `[data-key]` 或 `.last`。选中行使用 10% 强调色底色（深色模式为 16%），左侧有 `inset 2px 0 0 var(--accent)` 强调色条（位于行上，因此隐藏列后仍存在）；可选择行悬停时为 `--l1`。已勾选行使用 8% 强调色底色（深色模式为 14%）；`--sf-sel` 可覆盖两种底色。`bar` 会在已选行左侧增加 `inset 2px 0 0 var(--accent)`。复选框列是在数据列前固定宽 30px 的轨道，因此优先级只会隐藏数据列。选择栏位于 `var(--l2)` 细线下方，使用 `500 12px` sans 字体，并以短暂淡入效果出现。
 
 ```lua
 local ui = tern.ui
@@ -503,9 +504,9 @@ end
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-rows.light.png" srcset="../assets/figures/elements-data-table-rows.light.png 2x" alt="sans 表格显示五项服务：名称前有绿色、琥珀色、两个紫色和一个红色圆点，状态徽章、mono 版本、右对齐延迟、迷你图；两个 waiting 行有小型 Promote 按钮。选中行有强调色底色、左侧色条和渐变 Promote 按钮及 P 键帽，另一个按钮为普通样式；down 行变暗">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-rows.dark.png" srcset="../assets/figures/elements-data-table-rows.dark.png 2x" alt="sans 表格显示五项服务：名称前有绿色、琥珀色、两个紫色和一个红色圆点，状态徽章、mono 版本、右对齐延迟、迷你图；两个 waiting 行有小型 Promote 按钮。选中行有强调色底色、左侧色条和渐变 Promote 按钮及 P 键帽，另一个按钮为普通样式；down 行变暗">
-<figcaption>圆点、徽章、mono、迷你图和按钮单元格；waiting 行设置了 <code>selected</code>（其按钮是视图中唯一的 primary），另有一行设置了 <code>disabled</code>。</figcaption>
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-rows.light.png" srcset="../assets/figures/elements-data-table-rows.light.png 2x" alt="sans 表格显示五项服务：名称前有绿色、琥珀色、两个紫色和一个红色圆点，状态徽章、版本号、右对齐延迟、迷你图；两个 waiting 行有小型 Promote 按钮。选中行有强调色底色、左侧色条和渐变 Promote 按钮及 P 键帽，另一个按钮为普通样式；down 行变暗">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-rows.dark.png" srcset="../assets/figures/elements-data-table-rows.dark.png 2x" alt="sans 表格显示五项服务：名称前有绿色、琥珀色、两个紫色和一个红色圆点，状态徽章、版本号、右对齐延迟、迷你图；两个 waiting 行有小型 Promote 按钮。选中行有强调色底色、左侧色条和渐变 Promote 按钮及 P 键帽，另一个按钮为普通样式；down 行变暗">
+<figcaption>圆点、徽章、标识符、迷你图和按钮单元格；waiting 行设置了 <code>selected</code>（其按钮是视图中唯一的 primary），另有一行设置了 <code>disabled</code>。</figcaption>
 </figure>
 
 下面的服务表格供用户排序，并一次重启或删除多项。程序会在状态中保存排序和已选项，自行对行排序，并在需要更改时将 `picked` 发回：
@@ -582,8 +583,8 @@ TSX 中的相同示例（TypeScript SDK）：
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-sort.light.png" srcset="../assets/figures/elements-data-table-sort.light.png 2x" alt="sans 表格中的四项服务按 Service 降序排列，表头旁有向下的强调色箭头；复选框列的表头复选框显示短横，billing 和 web 已勾选并着以强调色；还有状态点和文字、右对齐 mono 时间。行下方工具栏显示 2 selected、带图标的 Restart 按钮、红色 Delete 按钮，以及右侧带 esc 键帽的 Clear">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-sort.dark.png" srcset="../assets/figures/elements-data-table-sort.dark.png 2x" alt="sans 表格中的四项服务按 Service 降序排列，表头旁有向下的强调色箭头；复选框列的表头复选框显示短横，billing 和 web 已勾选并着以强调色；还有状态点和文字、右对齐 mono 时间。行下方工具栏显示 2 selected、带图标的 Restart 按钮、红色 Delete 按钮，以及右侧带 esc 键帽的 Clear">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-sort.light.png" srcset="../assets/figures/elements-data-table-sort.light.png 2x" alt="sans 表格中的四项服务按 Service 降序排列，表头旁有向下的强调色箭头；复选框列的表头复选框显示短横，billing 和 web 已勾选并着以强调色；还有状态点和文字、右对齐的时间。行下方工具栏显示 2 selected、带图标的 Restart 按钮、红色 Delete 按钮，以及右侧带 esc 键帽的 Clear">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-sort.dark.png" srcset="../assets/figures/elements-data-table-sort.dark.png 2x" alt="sans 表格中的四项服务按 Service 降序排列，表头旁有向下的强调色箭头；复选框列的表头复选框显示短横，billing 和 web 已勾选并着以强调色；还有状态点和文字、右对齐的时间。行下方工具栏显示 2 selected、带图标的 Restart 按钮、红色 Delete 按钮，以及右侧带 esc 键帽的 Clear">
 <figcaption><code>variant = "check"</code>：四行中选中两行，因此表头复选框显示混合状态；选择栏包含 <code>bar</code> 操作。</figcaption>
 </figure>
 
@@ -667,7 +668,7 @@ TSX 中的相同示例（TypeScript SDK）：
 | 标签 | `.sf-tree-lbl`（内部） |
 | 子项组 | `.sf-tree-kids > div`（内部；其 `::before` 绘制引导线） |
 
-行高为 `var(--sf-lh) + 6px`，圆角半径 5px，悬停时显示 `var(--l1)`；箭头为 `--t4`，图标为 `--t3`，引导线为 `--l2`。windowed 模式下，引导线是 `.sf-tree-row::before` 上的重复渐变。折叠、箭头旋转和行悬停过渡效果在 Tern 的减少动态效果设置（`.sf-still`）和 `prefers-reduced-motion` 下都会停止。
+行高为 `var(--sf-lh) + 6px`，圆角半径 5px，悬停时显示 `var(--l1)`；箭头为 `--t4`，图标为 `--t3`，引导线为 `--l2`。windowed 模式下，引导线是 `.sf-tree-row::before` 上的重复渐变。
 
 ```lua
 local ui = tern.ui
@@ -709,6 +710,7 @@ end,
 - **短容器保持完整。** 单行形式约 60 个字符以内的容器会显示在一行中：`0: [[3, "vt"], 98]`、`args: {stream: 0, lines: 70}`。
 - **较大的容器可折叠**为单行预览，例如 `{name: "highlight_batch", ts: 62213.5, args: {…}}`，数组会显示长度，例如 `(30) [{…}, {…}, …]`，点击即可展开。
 - **多行字符串**会展开为多行。
+- **长数组只占少量行。** 超过十项时，数字、短字符串和 null 每行排十项（宽度超过六个字符时每行五项），行首显示该行第一项的索引：`10  70  77  84`。布尔值每行排五十项，十项一组，用 `■` 表示 true，`□` 表示 false。折叠的布尔数组会预览两种值的数量和较少出现的值所在的位置：`(69) 34 true, 35 false · true at 0‥12 14‥27 29 …`。某一层超过五十行时，会改为显示最多十个索引区间，区间大小取 10 的幂（`0‥99`、`100‥199`、…），每个区间都有预览。点击可展开区间，区间内也按相同方式划分。无论 `open` 如何设置，区间最初都处于折叠状态。
 - **折叠状态为本地状态。** `open` 设置初始展开的容器层数：`0` 表示列出顶层条目并折叠其中所有容器；`1` 还会展开这些容器，以此类推。用户可以从该状态继续折叠和展开；不会发送事件。
 
 **支持检查。** `json` 比 `tree` 新：请在 hello 回复的 `kinds`（SDK 中为 `supports("json")`）里检查是否支持；不支持时，从该值构建 `tree`。
@@ -832,7 +834,7 @@ return ui.node("row", { gap = "sm", wrap = true }, badges)
 | 节点 | `.sf-kbd` |
 | 单个键帽 | `.sf-kbd .kbd`（Tern 的共享键帽 class；列表提示也使用它） |
 
-键帽高 18px、最小宽 18px，使用 `--t2` 的 `500 10.5px` mono 字体，背景为 `--l1`，环线为 `--l2`。
+键帽高 18px、最小宽 18px，使用 `--t2` 的 `500 10.5px` sans 字体，背景为 `--l1`，环线为 `--l2`。
 
 ```lua
 local ui = tern.ui
@@ -941,7 +943,7 @@ SDK 为除 `app-*` 以外的每个图标都提供名称；`app-*` 图标对应 T
 | `variant` | 外观 | 用途 |
 | --- | --- | --- |
 | `circle` | 135° 双色渐变上的白色首字母；徽标或图标显示在低强调的 `--chip-bg` 底色上 | 人员和服务提供方 |
-| `square` | 圆角为边长 30% 的圆角方块，按种子色调以 18% 着色，首字母使用 mono 字体及该色调的文字颜色 | 机器人、组织、代码库、服务 |
+| `square` | 圆角为边长 30% 的圆角方块，按种子色调以 18% 着色，首字母使用该色调的文字颜色 | 机器人、组织、代码库、服务 |
 
 **子项：** 无（忽略）。
 
@@ -1067,7 +1069,7 @@ TSX 中的相同示例（TypeScript SDK）：
 
 ## `image`
 
-来自你发送的 blob 或 Tern 内置资源的图片。栅格 blob（PNG、JPEG、GIF、WebP，单边最多 4096 px）会在主线程之外解码，并以 6px 圆角和淡色 `--l1` 环线绘制。SVG blob（`image/svg+xml`，最大 256 KiB）会作为真正的 SVG 元素挂载，因此你的样式表可以为它设置样式和动画。
+来自你发送的 blob 或 Tern 内置资源的图片。栅格 blob（PNG、JPEG、GIF、WebP，单边最多 4096 px）会在主线程之外解码，并以 6px 圆角和淡色 `--l1` 环线绘制。SVG blob（`image/svg+xml`，最大 256 KiB）可以直接挂载为 SVG 元素，你可以用样式表为其设置样式和动画。其他 SVG 则作为独立图片绘制（见下文 **SVG**）。
 
 **尺寸。** `w`/`h` 以 px 给出自然尺寸（也决定宽高比）；只给其中一个时会根据解码后的比例补全；两者都未设置时使用解码尺寸。栅格图和 SVG 预览会等比例缩小，以适应可用宽高边界。`max.h` 限制高度（`"10lines"` 或 `"40ch"`；比例值会被忽略）；`max.w` 通过通用 props 限制宽度。
 
@@ -1090,9 +1092,13 @@ ui.node("image", { blob = state.meadow, alt = "Meadow", role = "meadow" }, {
 
 **缺失时。** 在 blob 到达前、解码期间，或 Tern 无法解码时，节点会显示虚线占位卡片，包含图片图标和 `alt`（或 “Image loading” / “Image unavailable”），并显示说明原因的工具提示：“The image data has not arrived”、“The image is loading” 或 “Not an image format Tern can show”（也包括超过 256 KiB 或没有尺寸的 SVG）。图片绘制后才到达的 blob 会在抵达后立即显示。窗格从未收到但该机器上 Tern 的 blob 缓存仍保存着的 id（发送给另一个窗格或 block，或重启前发送）会从缓存显示在所有展示该窗格的窗口中。
 
-**缩放查看。** 点击已绘制的 blob 图片会在 Tern 图片查看器中打开，悬停时光标显示放大镜。若图片的父项包含其他 blob 图片（例如消息附件），查看器会从当前图片开始逐一浏览。查看器标题使用 `alt`（否则用 `title`）。节点若有自己的 `click` action，则改为执行该 action。`builtin` 图片永不缩放。
+**缩放查看。** 点击已绘制的 blob 图片会在 Tern 图片查看器中打开，悬停时光标显示放大镜。若图片的父项包含其他 blob 图片（例如消息附件），查看器会从当前图片开始逐一浏览。查看器标题使用 `alt`（否则用 `title`）。节点若有自己的 `click` 操作，则改为执行该操作，悬停时显示手形指针。`builtin` 图片永不缩放。
 
-**SVG。** Tern 会绘制 `svg`、`g`、`defs`、`linearGradient`、`stop`、`path`、`circle`、`line`、`rect`、`mask` 和 `text` 元素；任何其他元素（`script`、`foreignObject`、`image`、`use`、`title`、…）都会连同其子树一起丢弃。属性按原样传递，因为 SVG 中没有内容会运行或加载：表现属性（`fill`、`font-family`、`letter-spacing`、…）可设置图形样式，而内联 `style`、事件处理器和外部 `url(…)` 引用不起作用。每个 `id` 和本地 `url(#id)` 都会按节点添加前缀，因此多个副本不会冲突；`class` 值会保留，因此 `.sf-image .my-class` 选择器可用；`tabindex` 会被丢弃，因此图形永远不会获取键盘焦点。根元素的 `width` 和 `height` 只提供自然尺寸，并且必须有 `viewBox`（或同时有两者）。
+**标注。** 设置 `annotate` 操作（`actions = { click = "annotate" }`，也可设在 `dblclick` 或 `menu` 中）后，图片会改在 Tern 的标注工具中打开：窗口变暗，上方单独显示图片和工具栏。你可以用画笔和荧光笔绘图、输入文字、添加箭头、矩形框和椭圆、为步骤编号、遮盖敏感内容（将框内的原图像素打上马赛克，遮盖的内容绝不会传给你），还可以裁剪图片。将其设为 `click` 操作后，悬停时图片会变暗并显示画笔。点击 Done（⌘⏎）会为该节点发送 `change`，其 `value` 为处理结果，即叠加了标注的裁剪后图片（超出边缘的部分不会绘制）：`{ mime, data, w, h }`。`data` 是 PNG 的 base64 编码（大幅照片则为 JPEG），`w` 和 `h` 是像素宽高。请用它替换原图（作为 blob 发送并设置 `blob`），之后使用新图的尺寸。点击 Cancel 不会发送任何内容。设置操作前请检查终端是否支持 `annotate` 功能：不支持的 Tern 会把 `annotate` 当作你自定义的操作发给你，点击也不再缩放。如果 surface 已关闭，点击只会缩放图片；如果 Tern 没有保存该图片的 blob，则会把操作发给你。
+
+**SVG。** 若想用 Tern 样式表为 blob 设置样式或动画，请使用 `fill`、`stroke` 等呈现属性，并用选择器匹配 `.sf-img-svg` 内的类。直接挂载时，Tern 保留类名，为 ID 和本地绘制引用添加前缀以区分各个副本，并移除 `tabindex`。含有 `<style>` 元素或 `style` 属性的 SVG blob 则作为独立图片绘制：SVG 自身的 CSS 可以为其内容设置样式，但 Tern 样式表无法选中其中的单个形状。与直接在原生 UI 中编写的 SVG 里的 `<style>` 不同，blob 的 `<style>` 不参与外层文档的样式层叠。在属性或 SVG 自身的 CSS 中写成 `var(--fg)`、`var(--muted)`、`var(--surface)`、`var(--border)`、`var(--accent)`、`var(--success)`、`var(--warning)`、`var(--error)` 或 `var(--c1)` … `var(--c6)` 的颜色与 `md` 中的 SVG 图形一样，采用窗格的主题色，并随主题变化。直接挂载时，这些变量是 `.sf-img-svg` 上的自定义属性，你也可以用样式表设置它们。SVG 脚本和事件处理器不会运行，图形也不能获取文件或网络资源。请为根元素设置 `viewBox`，或同时设置 `width` 和 `height`，以便 Tern 确定尺寸。
+
+**无障碍名称。** 对于传达信息的 `image` 节点，无论 blob 是栅格图片还是 SVG，都请设置 `alt`，它还会用作占位文本和查看器标题。直接在原生 UI 中编写 SVG 时，根元素的 `<title>` 子元素提供无障碍名称，`<desc>` 子元素提供描述。`aria-labelledby` 或 `aria-label` 可覆盖名称，`aria-describedby` 可覆盖描述。对于 blob，请用 `alt` 为图片命名，不要依赖 SVG 元数据。
 
 **Canvas。** `tern.canvas` 不接受 `image` 节点（`canvas kind "image" is not supported`）：图片只能用于 block 和 lens 视图。
 
@@ -1110,7 +1116,7 @@ ui.node("image", { blob = state.meadow, alt = "Meadow", role = "meadow" }, {
 
 **子项：** 任意节点，绘制在图片上方（见上文**子项**）。
 
-**事件：** 本身没有事件。点击可缩放图片会执行 `zoom` action（显示查看器；block 不会收到事件）。你自己的 `actions` 与任意节点相同，并会在 `click` 操作上优先执行。
+**事件：** 执行上文的 `annotate` 操作后，`change` 会携带标注后的图片。点击可缩放图片会执行 `zoom` action（显示查看器；block 不会收到事件）。你自己的 `actions` 与任意节点相同，并会在 `click` 操作上优先执行。
 
 **样式：**
 
@@ -1139,9 +1145,10 @@ ui.node("image", { blob = state.meadow, alt = "Meadow", role = "meadow" }, {
 | --- | --- |
 | 节点 | `.sf-image` |
 | 可缩放 | `.sf-image.sf-zoom` |
+| 可标注（点击执行 `annotate`） | `.sf-image.sf-annotate`；悬停时的画笔为 `.sf-img-edit`（内部，可能变化） |
 | 未绘制（缺失、加载中、无法解码） | `.sf-image.missing` |
 | 栅格帧 | `.sf-img-frame`（内部，可能变化） |
-| 内联 SVG | `.sf-img-svg`（内部）及其中的自定义 class |
+| SVG 框架 | `.sf-img-svg`（内部）；仅在直接挂载时才能选中其中的自定义类 |
 | 子项图层 | `.sf-img-over`（内部，可能变化） |
 | 占位符 | `.sf-img-card`、`.sf-img-ic`、`.sf-img-alt`（内部，可能变化）；加载中为 `[aria-busy='true']` |
 
@@ -1179,7 +1186,7 @@ tern.block.define("graph", {
 
 三种外观。默认的 `peek` 显示当前幻灯片，右侧边缘露出下一张，幻灯片上方叠加玻璃质感的 `2 / 5` 计数器，下方有标题行：幻灯片的 `title`（否则用 `alt`）和两个小型上一张/下一张按钮。它适合聊天或日志，露出的预览可传达“还有更多”，又不增加额外装饰。`arrows` 在幻灯片边缘叠加圆形玻璃箭头按钮，下方显示页码圆点，是常见的图库样式。`strip` 在幻灯片下方放置胶片式缩略图条：`image` 幻灯片显示按比例缩小的图片；其他幻灯片显示带图标的通用方块。当前缩略图带强调色环线。
 
-导航在本地立即生效，类似 [`el`](el.md#el) 控件：点击箭头、标题行按钮、圆点、缩略图、露出的下一张，或在触控板上双指水平滑动，都会立即移动轨道（滑动 0.32 秒；Tern 或系统启用减少动态效果时直接切换），程序会收到带新索引的 `change`。用户选择的位置会保持不变，直到程序更改 `index`；程序的值优先。将 `change` 镜像到 `index` 的程序仍是状态所有者。没有 `loop` 时，到达两端会停止：端点处的箭头会淡出，标题行按钮会变暗。设置 `loop` 后，最后一张之后会回到第一张，第一张之前会跳到最后一张。
+导航在本地立即生效，类似 [`el`](el.md#el) 控件：点击箭头、标题行按钮、圆点、缩略图、露出的下一张，或在触控板上双指水平滑动，都会立即移动轨道（滑动 0.32 秒），程序会收到带新索引的 `change`。用户选择的位置会保持不变，直到程序更改 `index`；程序的值优先。将 `change` 镜像到 `index` 的程序仍是状态所有者。没有 `loop` 时，到达两端会停止：端点处的箭头会淡出，标题行按钮会变暗。设置 `loop` 后，最后一张之后会回到第一张，第一张之前会跳到最后一张。
 
 **构建方式：** `tern.ui.node("carousel", { variant = "arrows", index = 0 }, { …slides })`。
 
@@ -1198,7 +1205,7 @@ tern.block.define("graph", {
 
 | `variant` | 外观 | 用途 |
 | --- | --- | --- |
-| `peek` | 当前幻灯片占宽度的 84%，下一张以半亮度从右侧露出（悬停时变亮，点击后进入；最后一张时前一张从左侧露出）；幻灯片右上角叠加玻璃质感的 mono 胶囊，显示 `2 / 5`；下方标题行以 `--t2` 显示标题，接着是 22px 上一张/下一张按钮 | 默认样式：用于聊天、日志或报告中的图片，露出的预览表明还有更多内容 |
+| `peek` | 当前幻灯片占宽度的 84%，下一张以半亮度从右侧露出（悬停时变亮，点击后进入；最后一张时前一张从左侧露出）；幻灯片右上角叠加玻璃质感的胶囊，以等宽数字显示 `2 / 5`；下方标题行以 `--t2` 显示标题，接着是 22px 上一张/下一张按钮 | 默认样式：用于聊天、日志或报告中的图片，露出的预览表明还有更多内容 |
 | `arrows` | 幻灯片占满宽度；左右边缘叠加 30px 圆形玻璃箭头按钮（未启用 `loop` 时，端点箭头淡出）；非图片幻灯片的内容会避开按钮；下方居中显示页码圆点，当前项为较宽胶囊 | 逐张浏览的图库；幻灯片数量较少 |
 | `strip` | 幻灯片占满宽度；下方有一行 44px 缩略图（均分宽度，单张最多 104px），其他项变暗，当前项带 `--accent` 环线；非图片幻灯片的方块显示文档图标 | 图片较多、需要预览后续内容的场景：渲染过程、帧、页面 |
 
@@ -1214,7 +1221,7 @@ tern.block.define("graph", {
 
 **键盘：** carousel 永远不会获取焦点。若要用键盘切换，请在程序中处理按键（←/→、Home/End）并设置 `index`；请使用[按键说明](../guides/design.md#按键图例)展示可用按键。
 
-**手势：** 在幻灯片上双指水平滑动，会沿手指方向移动一张（手指向左：下一张），前提是该方向有幻灯片。手指移动时轨道会跟随（减少动态效果时除外）；取消滑动时会弹回原位。
+**手势：** 在幻灯片上双指水平滑动，会沿手指方向移动一张（手指向左：下一张），前提是该方向有幻灯片。手指移动时轨道会跟随；取消滑动时会弹回原位。
 
 **样式：**
 
@@ -1269,7 +1276,7 @@ tern.block.define("graph", {
 | 胶片条和缩略图（`strip`） | `.sf-carousel-strip`、`.sf-carousel-thumb`（`.on`；图片显示后为 `.sf-thumb-ready`） |
 | 幻灯片高度、宽度、间距 | `--sf-carousel-h`、`--sf-carousel-w`（`peek` 为 `84%`，否则 `100%`）、`--sf-carousel-gap` |
 
-标题使用区域字体（应用中为 sans，默认区域中为 mono）；计数器始终使用带等宽数字的 mono 字体。
+标题使用区域字体（应用中为 sans，默认区域中为 mono）；计数器始终使用带等宽数字的 sans 字体。
 
 ```lua
 local ui = tern.ui
@@ -1390,15 +1397,92 @@ ui.row({
 })
 ```
 
+## `web`
+
+按地址在对话记录中显示实时网页。系统的浏览器引擎绘制的是真实网页，而不是截图。下方的说明行显示网页标题（优先使用网页报告的标题，其次是 `title`，最后是主机名）、主机名和 **Visit**。点击 Visit 会像打开链接一样打开网页当前显示的地址。用户在网页中浏览时，说明行也会随之更新。
+
+**点击后才接收交互。** 对话记录中的网页不会截走对话的输入：在网页上滚动滚轮时，滚动的是对话记录，网页也不接收按键。点击网页后，网页会获得键盘焦点，周围出现一圈边框。此时网页就像在浏览器中一样，可以滚动、接收键盘输入和响应点击。按 Esc 可将键盘焦点交还聊天区（网页不会收到这次 Esc），点击聊天区内网页以外的位置也可以。在浏览器标签页中（网页版 Tern），网页会保留键盘焦点，需要点击网页外部才能返回聊天区。
+
+**空闲。** 网页加载完成或上次失去键盘焦点 30 秒后，如果仍未获得焦点，就会进入空闲状态：Tern 在原处保留网页截图并关闭该网页的浏览器引擎。点击后，网页会从上次显示的地址重新打开并获得键盘焦点。如果无法截图，原处会改为显示一张卡片，包含网页图标、标题、主机名和“Click to load”。有焦点的网页不会进入空闲状态。
+
+**延迟加载。** 网页要等到节点首次出现在窗格中才会加载。例如，恢复一段对话记录时，如果有十个网页远在回滚区上方，就一个也不会加载。已进入空闲状态或加载失败的网页滚出视野再滚回来时，仍会保持原状。
+
+**隐私。** 每个网页都有独立的存储区，保存自己的 Cookie 和存储数据。存储区不会写入磁盘，网页销毁时也会一并销毁。网页与 Tern 及其他网页隔离运行，因为地址由你的程序选择，而不是用户选择。
+
+**地址。** `url` 是以 `http://`、`https://` 或 `file://` 开头的绝对地址。其他值只会显示说明行，不显示网页。程序在远程主机上运行时，和浏览器块一样，`file://` 地址以及主机名为 `localhost`、`127.0.0.1` 或 `[::1]` 的 `http://` 地址会从远程主机加载（见[浏览器](../scripts/browser.md#打开和地址)）。网页加载失败时，卡片会显示浏览器引擎返回的消息，说明行也会显示同一条消息。点击可重试。
+
+**尺寸。** 网页与容器等宽，高度按 16:10 的宽高比计算，最高不超过窗口高度的 60%。`w` 和 `h` 是 CSS 长度，写法与 `<img>` 标签的 `width` 和 `height` 相同：可以是数字（px），也可以使用 `px`、`%`（`w` 相对于容器宽度，`h` 相对于窗口高度）、`vw`、`vh`、`ch` 或 `em`，其他值都会忽略。只设置一项时，另一项按 16:10 计算；两项都设置时，按指定宽高确定尺寸。网页宽度始终不超过容器宽度。
+
+**回退。** Tern 会在 `hello` 回复的 `kinds` 中列出 `web`。使用 [Surface Protocol](../protocol/index.md) 的程序在发送此类节点前应先检查是否支持，不支持时应采用替代方案，例如提供指向该地址的链接。
+
+**Canvas。** `tern.canvas` 不接受 `web` 节点（`canvas kind "web" is not supported`）。
+
+**构建方式：** `tern.ui.node("web", { url = "http://localhost:3000/", title = "Preview" })`。没有专用构建器。
+
+| 属性 | 类型 | 默认值 | 含义 |
+| --- | --- | --- | --- |
+| `url` | string | 必填 | 网页地址：绝对 `http(s)://` 或 `file://` 地址 |
+| `title` | string | 无（网页主机名） | 网页说明，在网页报告自己的标题之前用于说明行 |
+| `w` | string 或 number | 容器宽度 | 网页宽度，CSS 长度（见“尺寸”） |
+| `h` | string 或 number | 按宽度以 16:10 计算，最高为窗口高度的 60% | 网页高度，CSS 长度 |
+
+**子项：** 无（忽略）。
+
+**事件：** 此版本没有事件。用户在网页内的操作只在网页内处理。
+
+**样式：**
+
+```html
+<div class="sf sf-web live" data-id="…">
+	<div class="sf-web-box">
+		<img class="sf-web-sizer" />
+		<div class="sf-web-page">
+			<div class="sf-web-card">…icon, .sf-web-card-t, .sf-web-card-h, .sf-web-card-n…</div>
+			<div class="sf-web-still"></div>
+		</div>
+	</div>
+	<div class="sf-web-cap">
+		<span class="sf-web-title">Example Domain</span>
+		<span class="sf-web-host">example.com</span>
+		<span class="sf-web-err"></span>
+		<button class="sf-web-visit">Visit</button>
+	</div>
+</div>
+```
+
+| 目标 | 选择器 |
+| --- | --- |
+| 节点 | `.sf-web` |
+| 网页已在浏览器引擎中加载 | `.sf-web.live` |
+| 网页拥有键盘焦点 | `.sf-web.focused` |
+| 空闲，显示截图 | `.sf-web.still` |
+| 网页加载失败 | `.sf-web.failed` |
+| 没有可供加载的网页地址 | `.sf-web.none` |
+| 网页框架（圆角、环线） | `.sf-web-box` |
+| 未绘制网页时显示的卡片 | `.sf-web-card` |
+| 说明行 | `.sf-web-cap` |
+
+框架的圆角半径为 8px，带淡色 `--l1` 环线；网页拥有键盘焦点时，环线显示为强调色。网页本身由浏览器引擎绘制，不受你的样式表影响。
+
+```lua
+local ui = tern.ui
+
+-- a dev server's page beside the notes about it
+ui.col({
+	ui.text("The preview, live:"),
+	ui.node("web", { url = "http://localhost:5173/", title = "Preview", h = "320px" }),
+})
+```
+
 ## `attachment`
 
-一个文件：消息携带的文件，或撰写区即将发送的文件。提供 `name` 后，其他信息由 Tern 处理：扩展名（依次取自 `ext`、`name`、`mime`）决定文件类别和颜色（文档与 PDF 使用强调色、表格为绿色、代码为琥珀色、图片和媒体为橙色，其他为灰色）；`size` 以字节为单位，并显示为人类易读格式（`2.4 MB`）；图片的 `blob` 会成为缩略图。上传状态内置支持：`uploading` 或 `processing` 时，名称显示微光扫过的动画，进度线显示进度（`progress` 取值 0–1；未设置时进度线会持续扫过）；`error` 会为附件添加红色环线，显示你的 `error` 文本和重试按钮；`removable` 会添加 ×（忙碌时标题为 “Cancel upload”）。若要展示文件内容而非名称，请使用 [`media`](#media) 或 [`image`](#image)。
+一个文件：消息携带的文件，或消息输入框即将发送的文件。提供 `name` 后，其他信息由 Tern 处理：扩展名（依次取自 `ext`、`name`、`mime`）决定文件类别和颜色（文档与 PDF 使用强调色、表格为绿色、代码为琥珀色、图片和媒体为橙色，其他为灰色）；`size` 以字节为单位，并显示为人类易读格式（`2.4 MB`）；图片的 `blob` 会成为缩略图。上传状态内置支持：`uploading` 或 `processing` 时，名称显示微光扫过的动画，进度线显示进度（`progress` 取值 0–1；未设置时进度线会持续扫过）；`error` 会为附件添加红色环线，显示你的 `error` 文本和重试按钮；`removable` 会添加 ×（忙碌时标题为 “Cancel upload”）。若要展示文件内容而非名称，请使用 [`media`](#media) 或 [`image`](#image)。
 
 `variant` 有三种外观：
 
-- **`chip`**（默认）用于消息和列表中的文件：36px 类型方块（显示文件类别颜色底上的扩展名，或图片缩略图）、名称和 mono 元信息行（“PDF · 2.4 MB”或自定义 `meta`），末尾为无底色操作图标。
-- **`tile`** 用于以图片为主的托盘和图库：68px 缩略图（图片本身，否则为类别图标和扩展名），下方以 mono 字体显示名称，并从中间截断以保留扩展名（`homep…back.pdf`）。悬停时显示角上的 ×（出错时始终显示）；失败的 tile 悬停时可重试。tile 没有空间容纳其他 `actions`。
-- **`pill`** 用于编辑器托盘：28px 胶囊，含文件类别图标、mono 名称（从中间截断）和 ×。
+- **`chip`**（默认）用于消息和列表中的文件：36px 类型方块（显示文件类别颜色底上的扩展名，或图片缩略图）、名称和下方的元信息行（“PDF · 2.4 MB”或自定义 `meta`），末尾为无底色操作图标。
+- **`tile`** 用于以图片为主的托盘和图库：68px 缩略图（图片本身，否则为类别图标和扩展名），下方显示名称，并从中间截断以保留扩展名（`homep…back.pdf`）。悬停时显示角上的 ×（出错时始终显示）；失败的 tile 悬停时可重试。tile 没有空间容纳其他 `actions`。
+- **`pill`** 用于编辑器托盘：28px 胶囊，含文件类别图标、名称（从中间截断）和 ×。
 
 点击操作按钮会发送带有 `act` 的 `action`；`remove` 还会立即淡出附件，因此托盘会在程序响应前先更新（如果你更改 `state` 而不是移除节点，它会重新显示）。点击其他位置会像其他可打开节点一样打开 `href`（否则打开 `path`）：Tern 会打开相应 URL 或文件。两者均未设置时，主体不可点击。
 
@@ -1427,7 +1511,7 @@ ui.row({
 | --- | --- | --- |
 | `chip` | 类型方块、名称、元信息行、操作图标 | 消息、列表和卡片中的文件 |
 | `tile` | 68px 缩略图、下方名称、角上的 × | 图片托盘和图库 |
-| `pill` | 28px 胶囊：图标、mono 名称、× | 编辑器的附件托盘 |
+| `pill` | 28px 胶囊：图标、名称、× | 编辑器的附件托盘 |
 
 **子项：** 无（忽略）。
 

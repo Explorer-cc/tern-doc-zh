@@ -32,21 +32,23 @@
 
 这不会绕过锁定，也不会绕过关于未保存数据库或笔记本数据的问题。无头运行时，使用测试框架的 `dialog` 命令回答问题。退出时也应用此策略。它不会显示在 `tern ctl state` 中；回答后观察受影响的 `sessions` 和 `tabs`。设置此项使用与上述相同的提示符等待和 450 毫秒稳定处理。
 
-## Shell 块和 agent 块
+## Shell 块和智能体块 {#shell-块和-agent-块}
 
 | 命令 | 作用 |
 | --- | --- |
 | `block shell\|agent` | 打开明确指定类型的块并将其聚焦。 |
-| `agent-command <command>` | 设置之后创建的代理块通过登录 shell 运行的命令。 |
-| `new-blocks shell\|agent` | 选择新标签页和分屏打开的块类型。 |
+| `agent-command <command>` | 设置今后创建的智能体块通过登录 Shell 运行的命令。`{fixtures}` 表示文件测试夹具目录，写法与 `run` 相同。 |
+| `new-blocks shell\|agent\|ask` | 选择新标签页和分屏打开的内容；`ask` 会打开块选择器。 |
 
-Shell 块会在聚焦窗格旁边、同一目录中打开；如果没有打开的标签页，则为它单独创建标签页。代理块遵循代理放置偏好设置：默认在右侧分屏，也可以选择新标签页，或替换标签页中唯一的空闲 shell。显式的 `block` 命令不受 `new-blocks` 影响。
+Shell 块会在焦点窗格旁边、同一目录中打开；如果没有打开的标签页，则为它单独创建标签页。智能体块遵循智能体放置偏好设置：默认和其他块一样自动放置，在标签页有空间的位置新建窗格。你也可以选择新建标签页，或替换标签页中唯一的空闲 Shell。显式的 `block` 命令不受 `new-blocks` 影响。
 
-新标签页和分屏默认使用 `shell`。默认代理命令为 `omp`；制作截图时请设置确定性的命令，不要依赖已安装的代理。更改 `agent-command` 不会重启现有块。命令必须为非空文本。`block` 和 `new-blocks` 只接受 `shell` 或 `agent`；缺少、额外或无效的词都会报错。
+选择 `ask` 后，新标签页或分屏会在新块原本要启动的目录和主机上打开块选择器。你可以筛选块类型，包括终端、智能体、New tab 按钮提供的块、Carly 和当前主机上的插件块。`type` 用于筛选，`key Enter` 打开选中的块，`key 1`…`key 9` 打开相应编号的块，`key Escape` 先清空筛选条件，再关闭选择器。选中的块会取代选择器。选择器获得焦点时，状态中的 `label` 为 `New block`；读取该块时，返回的类型为 `chooser`，并附带 `choices`。
+
+新标签页和分屏默认使用 `shell`。默认智能体命令为 `omp`；制作截图时请设置结果确定的命令，不要依赖已安装的智能体。更改 `agent-command` 不会重启现有块。命令必须为非空文本。`block` 只接受 `shell` 或 `agent`，`new-blocks` 只接受 `shell`、`agent` 或 `ask`；参数缺失、多余或无效都会报错。
 
 这些命令会实时等待可见程序窗格到达提示符或结束，然后稳定处理 450 毫秒，并适用通常的 20 秒超时。持续令程序处于繁忙状态的命令可能因此超时。此命令族不局限于桌面版或无头运行。
 
-状态会在 `tabs[].panes`、`panes` 和 `focused` 中显示新块（包括其 `label`、`running`、`prompt` 和 `error`）。`tern ctl state` 不会直接公开已配置的代理命令或新块类型。
+状态会在 `tabs[].panes`、`panes` 和 `focused` 中显示新块（包括其 `label`、`running`、`prompt` 和 `error`）。`tern ctl state` 不会直接公开已配置的智能体命令或新块类型。
 
 ## 示例
 
@@ -67,7 +69,7 @@ sessions "web"
 shot sessions-filter
 ```
 
-使用 blocks golden 中的确定性命令打开 shell 块和代理块：
+使用 blocks golden 中结果确定的命令打开 Shell 块和智能体块：
 
 ```text
 ready

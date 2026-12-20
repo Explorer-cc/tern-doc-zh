@@ -57,6 +57,9 @@ manifest 分两步检查：
 | `host` | string | `host`、`window` 中至少一个 | 缺省 | 软件包内的相对路径，以 `.luau` 或 `.lua` 结尾 |
 | `window` | string | `host`、`window` 中至少一个 | 缺省 | 软件包内的相对路径，以 `.luau` 或 `.lua` 结尾 |
 | `styles` | 字符串数组 | 否 | `[]` | 每项均为软件包内的相对路径；总计 256 KiB |
+| `locales` | string | 否 | 若存在该目录，则为 `"locales"` | 翻译目录相对于软件包根目录的路径 |
+| `default_locale` | string | 否 | `"en"` | 有效的语言标签；插件消息的回退语言 |
+| `l10n` | table | 否 | `{}` | 按语言标签组织的插件和块的本地化元数据 |
 | `blocks` | 表数组（`[[blocks]]`） | 否 | `[]` | 需要 `host` |
 | `lenses` | 表数组（`[[lenses]]`） | 否 | `[]` | 需要 `host` |
 
@@ -124,6 +127,26 @@ CSS 文件，每项都是软件包内的相对路径（与入口规则相同，�
 
 CSS 解析错误不属于 manifest 错误：样式表仍会安装，窗口会记录 `plugin style sheet has errors`。
 
+### 本地化
+
+翻译文件以 `<locale>.toml` 或 `<locale>.json` 命名（例如 `ja.toml` 或 `fr-CA.json`）。VM 会将这些文件加载到 [`tern.i18n`](api-shared.md#本地化) 中。`locales` 指定相对于软件包根目录的路径；若存在 `locales/` 目录，则默认使用该目录。`default_locale` 是语言标签，指定 `tern.i18n` 消息的回退语言。
+
+可以将本地化元数据直接写入 `plugin.toml`：
+
+```toml
+locales = "translations"
+default_locale = "en"
+
+[l10n.ja]
+name = "クラスター"
+description = "クラスターの管理"
+
+[l10n.ja.blocks.pods]
+title = "ポッド"
+```
+
+也可以将这些元数据写入翻译文件中的 `manifest.name`、`manifest.description` 和 `manifest.blocks.<id>.title`。如果两处都为同一语言标签指定了同一字段，则以 `plugin.toml` 为准。每个元数据字段都独立查找：先查当前语言区域，再逐级查找其父级，然后查英语，最后回退到基础字段 `name`、`description` 或 `title`。插件目录数据包含这些译文，因此副本无需插件文件或 Lua VM 即可查找译文。
+
 ## `[[blocks]]`
 
 每个表声明一种块类型，种类为 `<plugin>.<id>`。Host 入口必须通过 [`tern.block.define`](api-host.md#tern-block-define) 定义它；每个副本上的命令面板、“Open with”菜单和路由决策所见的，正是这项声明。
@@ -135,8 +158,11 @@ CSS 解析错误不属于 manifest 错误：样式表仍会安装，窗口会记
 | `icon` | string | 否 | 插件图标 | 图标名，规则同顶层 `icon`；未知名称变为 `puzzle`（而非插件图标） |
 | `files` | 字符串数组 | 否 | `[]` | 文件名 glob；匹配文件会提供“Open with *title*” |
 | `palette` | boolean | 否 | `true` | 命令面板是否提供“New *title* block” |
+| `fullscreen` | boolean | 否 | `false` | 块是否独占一个标签页 |
 
 `files` glob 仅与文件名匹配（不包括目录），且忽略 ASCII 大小写：`*.yaml` 会匹配 `Deploy.YAML`。“Open with *title*”会在焦点窗格旁边、文件所在文件夹中启动该块，并将文件路径作为唯一参数。菜单只列出当前会话所运行的 Host 上 Ready 插件的块类型。
+
+`fullscreen` 块是所在标签页中唯一的块。无论请求在哪个位置打开，它都会独占一个标签页，不能分屏、浮动、暂存，也不能移入其他块所在的标签页。若尝试分屏、打开画中画，或在它旁边或上方打开另一个块，新块会改在单独的标签页中打开。它的标签页与其他标签页一样，可以命名、调整顺序、移到另一个会话或关闭。
 
 | 清单 | 消息 |
 | --- | --- |
@@ -144,7 +170,7 @@ CSS 解析错误不属于 manifest 错误：样式表仍会安装，窗口会记
 | `id = "Pods"` | `invalid block id "Pods"` |
 | 两个表具有相同的 `id` | `duplicate block id "pods"` |
 | 缺少 `title` | ``missing field `title` `` |
-| 未知键 | ``unknown field `shape`, expected one of `id`, `title`, `icon`, `files`, `palette` `` |
+| 未知键 | ``unknown field `shape`, expected one of `id`, `title`, `icon`, `files`, `palette`, `fullscreen` `` |
 
 插件入口必须与声明一致；以下情况会导致插件（状态为 Failed）失败，而非软件包失败：
 
@@ -213,7 +239,7 @@ Shell 报告的命令（OSC 133）首先会作为简单命令读取：
 | `id = 5` | ``invalid type: integer `5`, expected a string`` |
 | `palette = "no"` | `invalid type: string "no", expected a boolean` |
 | 缺少 `version` | ``missing field `version` `` |
-| `color = "red"` | ``unknown field `color`, expected one of `schema`, `id`, `name`, `version`, `description`, `icon`, `host`, `window`, `styles`, `blocks`, `lenses` `` |
+| `color = "red"` | ``unknown field `color`, expected one of `schema`, `id`, `name`, `version`, `description`, `icon`, `host`, `window`, `styles`, `blocks`, `lenses`, `locales`, `default_locale`, `l10n` `` |
 
 ## 文件与文件夹规则
 

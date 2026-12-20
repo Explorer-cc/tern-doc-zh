@@ -12,7 +12,7 @@
 | 预算（Budget） | 一次进入 Lua 的调用的时间上限：Host 端为 2 s，窗口中为 50 ms，chrome 格式化器和 `available` 为 4 ms。超出上限的调用会失败，其钩子会暂停 | [运行时、预算与 JIT](../concepts/runtime.md#预算) |
 | 目录（Catalog） | 主机上的插件所提供内容的数据形式：每个插件的 id、name、version、status、块类型、Lens 规则和拼接后的样式，外加该文件夹的问题。主机会把它发送给每个窗口、iOS 和 Web 标签页，这样它们无需运行 Lua 就能列出块类型并作出 Lens 认领 | [架构](../concepts/architecture.md#目录) |
 | 按键组合（Chord） | 按 `tern.bind` 和 `keys` 的写法表示的一个按键组合（`cmd+shift+h`），或由若干按键组合组成的序列（`ctrl+a>c`） | [内置操作](actions.md#按键组合) |
-| Chrome | 窗格周围的窗口部分：标签页标题、窗口标题和状态栏。插件通过格式化器和 CSS 塑造它 | [Chrome 与样式](../guides/chrome.md) |
+| Chrome | 窗格周围的窗口部分：标签页标题、窗口标题和小部件栏。插件通过格式化器、小部件和 CSS 塑造它 | [Chrome 与样式](../guides/chrome.md) |
 | 认领（Claim） | Lens 接管一条命令行的决定，仅由清单的 `match` glob 作出：按 id 顺序取第一个有 glob 匹配 `program args…` 的 Ready 插件，再取该插件中按清单顺序第一个 glob 匹配的 Lens。认领是声明式的，因此每个副本都会得出相同的决定 | [Manifest 参考](manifest.md#匹配模式) |
 | 命令（Command） | 命令面板中的一行。内置命令有 id（`split_right`）；插件使用 `tern.command` 注册自己的命令，名称为 `plugin.<plugin>.<id>` | [Window API](api-window.md#tern-command)、[内置操作](actions.md#命令) |
 | 上下文（Context） | VM 运行的是哪一个部分：`tern.context` 为 `"host"` 或 `"window"`。每个上下文都有各自的成员 | [API 参考](api.md#上下文) |
@@ -34,7 +34,7 @@
 | 钩子（Hook） | 一次进入 Lua 的调用所用的名称（`pods.view`、`command <id>`、`focus`、`timer`）。它会出现在失败提示中，也是预算超限后被暂停的单位 | [运行时、预算与 JIT](../concepts/runtime.md#预算超限) |
 | 主机（Host） | Tern 在其上运行窗格的机器：本机，或窗口连接到的远程主机。每个主机都为它自己的窗格运行它自己已安装插件的 Host 端 | [架构](../concepts/architecture.md#每个部分的运行位置) |
 | Host 端（Host half） | 插件中位于 `host.luau` 的部分：块类型、Lens、Host 事件、`spawn` 过滤器和 `tern.pane`。它在运行这些窗格的主机上的一个工作线程中运行 | [Host API](api-host.md) |
-| 放置方式（How） | 文件或块的打开位置：`default`、`beside`（或 `split`）、`below`、`tab`、`replace`、`over` 或 `preview` | [Window API](api-window.md#路由决策) |
+| 放置方式（How） | 文件或块的打开位置：`default`、`beside`（或 `split`）、`below`、`tab`、`replace`、`over`、`preview` 或 `glimpse` | [Window API](api-window.md#路由决策) |
 | 类型标识（Kind） | 块类型的完整名称，即 `<plugin>.<block>`（`k8s.pods`）。路由决策、`cx:new_block` 和 `launch.block` 都使用它 | [包与清单](../concepts/packages.md#id-与名称) |
 | Launch | 描述新窗格运行什么内容的表：`cwd`、`command`，或 `block` 加 `args` | [Window API](api-window.md#launch) |
 | Lens | 插件为命令输出提供的原生视图。清单的 glob 认领该命令；Host 端的 `open`、`line`、`finish` 和 `view` 把捕获的行转换为视图，显示在 Lens 块中 | [命令 Lens](../guides/lenses.md)、[Host API](api-host.md#tern-lens-define) |
@@ -54,10 +54,11 @@
 | 区域（Region） | 见 Dock, layer, main | |
 | 重新水合（Rehydration） | 在工作线程丢失 Lens 块的状态后（重新加载、守护进程重启、逐出）重建该状态：Host 端先让该块已保存的命令和原始输出重新经过 `open`、`line` 和 `finish`，然后才处理该块的事件 | [生命周期与重新加载](../concepts/lifecycle.md#lens-重新水合) |
 | 重新加载（Reload） | 在插件文件夹发生变化、执行 `tern plugin reload` 或在偏好设置中触发之后，丢弃某个上下文的 VM 并重新加载所有插件。运行中的块会从其上次 `save` 的结果重启 | [生命周期与重新加载](../concepts/lifecycle.md#重新加载) |
+| `reopen` 过滤器（Reopen filter） | Host 端的 `reopen` 事件：守护进程重启后或创建会话分支时，同步处理器可以指定用于重新打开智能体聊天会话的命令，例如沙箱包装命令。Tern 对每个插件最多等待 50 ms | [事件](events.md#reopen-过滤器) |
 | 副本（Replica） | 窗格屏幕的一份副本：守护进程的副本、每个已连接窗口的副本、iOS 的副本、Web 标签页的副本。只有 Host 端运行 Lua；副本从目录获知认领，从主机获知视图 | [架构](../concepts/architecture.md#lens-声明式认领-视图带外传递) |
 | 角色（Role） | 节点或块向 CSS 暴露的字符串：节点的 `role` 属性会成为 `data-role`；Lens 块的角色是 `lens.plugin.<plugin>.<lens>`；插件块的 surface 携带 `data-surface="plugin.<plugin>.<block>"` | [Chrome 与样式](../guides/chrome.md) |
 | 路由（Route） | Tern 在打开文件（`tern.route.open`）或跟随被点击的链接（`tern.route.link`）之前询问的窗口处理器；第一个决策胜出 | [路由打开与链接](../guides/routing.md) |
-| 片段（Segment） | `tern.chrome.status` 格式化器添加到状态栏的一个条目：文本，以及可选的图标、色调和点击操作 | [Window API](api-window.md#tern-chrome-status) |
+| 片段（Segment） | `tern.chrome.status` 格式化器向小部件栏中的 Plugin segments 小部件添加的一个条目：文本，以及可选的图标、色调和点击操作 | [Window API](api-window.md#tern-chrome-status) |
 | 会话（Session） | 窗口中一个有名称的标签页集合，即 `cx.session` 所读取的内容；一个窗口可以包含多个会话 | [布局与工作区](../guides/layout.md) |
 | 样式表（Sheet） | 窗口层叠中的一张全局样式表：插件的清单样式（`plugin:local:<id>:styles`）、`tern.css` 样式表（`plugin:local:<id>:<name>`），或远程主机上插件的样式（`plugin:<host>:<id>:styles`） | [Chrome 与样式](../guides/chrome.md) |
 | 文本片段（Span） | 节点中的一段带样式文本：`{t = text, s = style?}` | [UI 构建器](ui.md#文本片段) |
@@ -68,6 +69,7 @@
 | 色调（Tone） | 用于文本片段、徽章、行和片段的语义颜色名称：`accent`、`success`、`warning`、`error`、`info`、`muted` 等 | [UI 构建器](ui.md#节点与文本片段) |
 | 视图（View） | 块的 `view` 或 Lens 的 `view` 所返回的内容：块返回按区域组织的节点，Lens 返回一个节点 | [构建视图](../guides/views.md) |
 | VM | 一台 Luau 虚拟机：每台主机上每个插件一个（位于其工作线程中），每个窗口中每个插件一个。沙箱化、256 MiB、受预算约束。除数据文件夹外，VM 之间不共享任何内容 | [运行时、预算与 JIT](../concepts/runtime.md#vm) |
+| 小部件（Widget） | 窗口底部小部件栏中的一个条目，用户可设置其位置和样式。插件可在 Window 端或 Host 端通过 `tern.chrome.widget` 提供自己的小部件，名称为 `<plugin>/<id>`。Host 端的小部件在主机上渲染，显示在每个已连接的窗口中 | [Chrome 与样式](../guides/chrome.md#小部件) |
 | Window 上下文（Window cx） | 命令、绑定、覆盖、路由、窗口事件、窗口定时器、进程回调和 fetch 回调所获得的 `cx`：包含 `session`、`layout`、`run`、`open`、`new_block`、`command`、`toast`、`copy` | [Window API](api-window.md#window-上下文-cx) |
 | Window 端（Window half） | 插件中位于 `window.luau` 的部分，在每个 Tern 窗口的 UI 线程上运行：命令、绑定、覆盖、路由、格式化器、CSS、窗口事件和布局 | [Window API](api-window.md) |
 | 窗口键（Window key） | 在守护进程中标识一个窗口全部会话的键：第一个窗口为 `""`，其他窗口为 `"2"`、`"3"` 等。窗格以及 Window 端启动的进程通过 `$TERN_WINDOW_KEY` 看到它，窗口处理器用 `cx:window_key()` 读取它，`tern inspect` 在每个客户端的 `conn` 旁列出它，`tern` 命令用 `--window` 选择一个窗口（第一个窗口用 `--window ""`）。Host 端的副作用会发送到具有该窗格窗口键的所有窗口 | [命令行](cli.md#常见行为) |

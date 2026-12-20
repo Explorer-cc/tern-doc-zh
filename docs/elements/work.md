@@ -80,7 +80,7 @@ ui.node("col", { gap = "sm" }, {
 
 绘制出来的行才计入行数（折行会被计为多行），行数根据正文高度测量。仅当正文高于预览高度时才裁剪。`lines` 模式下 Show all 按钮位于裁剪正文下方；`tail` 模式下则位于标题与正文之间；点击会展开工具。`⌃O` 键帽仅为标签：按键会到达你的块的 `key` 处理器，而不是工具。
 
-可折叠工具用于控制其中的预览，类似卡片：工具展开时，其中 `ansi` 或 `code` 的 `preview` 会让位并显示完整内容；工具折叠时（由标题、程序设置的 `collapsed` 或 Show all 按钮折叠），它们会再次裁剪。工具折叠期间，子节点的“N more lines”/“N earlier lines”按钮会展开整个工具（作为标题点击发送 `toggle` 事件），而不是仅展开自身区块。
+可折叠工具用于控制其中的预览，类似卡片：工具展开时，其中 `ansi` 或 `code` 的 `preview` 会让位并显示完整内容；工具折叠时（由标题、程序设置的 `collapsed` 或 Show all 按钮折叠），它们会再次裁剪。工具折叠期间，子节点的按钮会将“N more lines”或“N earlier lines”改为“Expand”。点击按钮会展开整个工具（与点击标题一样发送 `toggle` 事件），而不只展开自身区块。
 
 **复制命令。** 有 `command` prop 时，或 `command` 缺省且 `targetKind = "command"` 的字符串 `target` 存在时，标题会提供 Copy command 按钮（悬停时出现，与操作按钮相同），复制整个原始命令行，不受标题显示形式影响。`command` 可使工具复制命令，同时让 `target` 显示其他内容（意图）。
 
@@ -101,7 +101,11 @@ ui.node("tool", {
 <figcaption>使用 <code>preview = { tail = 3 }</code> 折叠显示。悬停时会显示折叠箭头、Copy 和 Rerun 按钮。</figcaption>
 </figure>
 
-**折叠分组。** 启用 Tern 的 *Fold tool calls* 设置（默认关闭）后，`main` 子节点中两个或更多连续工作块（`tool` 节点，以及 omp 的工具卡片和仅包含思考内容的消息）会归入一个 `div.sf-work-head` 披露区，显示“Worked for 12.3s · Deploy ×2 · Test”：总计 `took`，随后是每个 `title`（若无则 `name`）及其数量。后面跟着其他块的工作序列初始折叠；`main` 末尾仍在增长的序列初始展开。序列中的块获得 `.sf-work`，已折叠的块获得 `.sf-folded`。嵌套工具不会折叠。
+**折叠分组。** 开启 Tern 的 *Fold work* 开关（Settings › Agents › Chat，默认开启）后，`main` 子节点中的连续步骤会归入同一个 `div.sf-work-head` 下。单次调用也会分组，只有事件则不会。标题显示“Worked for 12.3s”（`took` 的总和）；如果智能体仍在处理这组工作，则显示带扫光效果的“Working”。一个步骤可以是 `tool` 节点，也可以是只含思考内容的回复（带 `chatPart = "reply"` 的 `col` 或 `message`，其中的思考内容带 `chatPart = "thought"`，各有自己的 `took`）。紧随其后且不构成新步骤的内容也归入这一步：备注或通知（`chatPart = "note"`、`"notice"`）、隐藏节点、空回复，或紧跟在纯思考回复之后的另一条纯思考回复。穿插其中的 `toast` 浮在视图上方，不占用视图内的位置，既不会打断工作序列，也不会随之折叠。omp 的角色也能标明这些内容：工具卡片（`card` 上的 `omp.tool.<name>`）、回复、思考、Spotlight 备注、用量行和通知（`omp.notice.*`，例如已应用某条规则），以及只包含本轮读取所得图片集的回复（`omp.reads`）。图片以小方框网格的形式紧贴在序列标题上方（`div.sf-work-shots`），点击可放大单张图片。紧挨在 `tool` 之前的纯思考回复单独算一步。参见[聊天功能](../protocol/documents.md#chat-capabilities)。
+
+结束序列的回复如果在答案前有一段思考，这段思考就是序列的最后一步，折叠在回复内。序列紧贴上一个块的下方，间距留在序列之后、答案之前。标题从首块的 `at` 开始计时，计至末块结束（末块的 `at` 加上自身的 `took`，回复的 `took` 标在思考内容上）。如果答案的 `at` 更晚，就计至该时间（回复的 `at` 是按同一时钟记录的回复开始时间），再加上答案开头的思考耗时。这样，即使序列以提示消息、中断或提示词结束，也能显示耗时。没有时间戳时，Tern 会将各步的 `took` 相加。耗时旁汇总显示序列中各工具增删的行数（取自 `meta` 中的 `+N` 和 `−N`，包括嵌套工具），每个步骤的文字旁也会显示该步的增删行数。
+
+每步显示为一行 `div.sf-work-line`，列出工具图标和 `intent`（若无，则显示 `title`，旁边列出 `command` 或 `target`），悬停时显示命令和耗时。思考步骤在大脑图标旁显示“Thought for 3s”。`access` 为 `"write"` 或 `"execute"` 的工具会在图标一角显示圆点：写入文件用琥珀色，运行外部程序用强调色，工具提示中还有文字说明（`"read"` 不显示圆点）。步骤中的 Spotlight 备注（角色为 `omp.tool.spotlight`）始终折叠，行内显示星号和合计节省的 token 数（“★ 2.2k”）。点击此处会执行第一条备注的 `click` 操作（omp 会打开对比视图）。序列显示最后五步，标题用工具图标和“+12”这样的计数表示之前的步骤及所用工具。完整显示思考过程时（关闭 Tern 的 *Fold thinking*），思考轨迹上的每一步都单独计数，因此较长思考过程的前几步会归入标题。智能体仍在处理这组工作时（序列后面至多只有仍在流式输出的答案，序列中没有已结束轮次的用量页脚，且最后一次调用的状态不是 `cancelled`），最后一步完整显示（`.sf-work-now`）。一旦收到答案、取消信号、被中断的回复、请求失败消息或提示词，或本轮结束，这一步也会折叠为一行。点击标题可逐行列出所有步骤，再次点击可收起。点击某行可在下方展开该步骤（`.sf-work-open`），该行本身就是标题。步骤折叠时收起的内容（思考内容、工具隐藏的正文）会展开，但已收起为 `preview` 的工具或卡片仍只显示预览，点击其按钮可查看其余内容。再次点击该行会折叠步骤，收起刚才展开的内容。序列中的块获得 `.sf-work`，未显示的块获得 `.sf-folded`。嵌套工具不会折叠。
 
 **操作。** `tools` 列出标题中在悬停或键盘聚焦时显示的按钮：`{ id, label, keys? }`，其中 `keys` 是按键名称列表，会以键帽形式显示在按钮内。点击会在工具节点上将 `id` 作为 action 执行：内置项（`toggle`、`copy`、`open`、`select`、`activate`、`zoom`）与其他节点上的行为相同（见 [元素](index.md)）；其他 id 会发送 `action`。
 
@@ -158,7 +162,7 @@ ui.node("tool", {
 | --- | --- | --- | --- |
 | `name` | string | `""` | 工具名称；根据 `omp.tool.<name>` 角色表选择图标（`bash`/`shell` 终端、`read` 文档、`edit` 笔、`write` 文件加号、`grep`/`glob`/`search` 搜索、`find` 闪光、`ls` 文件夹、`web`/`fetch`/`browser` 地球、`todo` 勾选列表、`task` 用户、`eval` 代码、`python`、`lsp` 大括号、`proc` 活动等）。其他名称使用插头图标。 |
 | `title` | 文本 | `""` | 动词（“Deploy”“Query”）。也是标题的可访问名称，包含目标和状态。此处不是工具提示。 |
-| `target` | 文本 | 无 | 主要参数，使用等宽字体。 |
+| `target` | 文本 | 无 | 主要参数。 |
 | `targetKind` | `"command"` \| `"path"` \| `"pattern"` \| `"query"` \| `"text"` | `"text"` | 字符串 `target` 的绘制方式（见上表）。也会设置为节点的 `data-tk`，并成为 `.sf-tool-target` 的类。 |
 | `href` | string | 无 | 工具链接：⌘-点击可打开；链接显示在目标工具提示中。 |
 | `meta` | 文本数组 | `[]` | 目标之后的简短事实。 |
@@ -168,6 +172,7 @@ ui.node("tool", {
 | `status` | `"pending"` \| `"running"` \| `"done"` \| `"error"` \| `"cancelled"` \| `"ask"` | `"pending"` | 状态：类 `st-<status>`、字形、色调、计时器模式；`"ask"` 会等待批准并绘制面板。 |
 | `age` | number（毫秒） | 无 | 发送时经过的时间；运行/待处理时显示实时计时器，之后作为冻结回退值。 |
 | `took` | number（毫秒） | 无 | 完成后显示的最终时长。 |
+| `at` | number（毫秒） | 无 | 调用开始时间，按程序自己的时钟记录（Tern 只计算两个 `at` 的差值），用于计算折叠序列的耗时。 |
 | `intent` | string | 无 | 标题的工具提示。 |
 | `frame` | `"card"` \| `"inline"` | `"card"` | 显示或不显示环线。 |
 | `collapsible` | boolean | `false` | 标题可切换正文。 |
@@ -252,7 +257,7 @@ ui.node("tool", {
 | 范围单选项 | `.sf-tool-scopes` > `.sf-tool-scope`（`.on`、`aria-checked`）及 `.radio`、`.label`（内部实现，可能改变） |
 | 批准标签 | `.sf-tool-askchip`（`.dot`）、`.sf-tool-approved[data-tone='ok' \| 'bad']`（内部实现，可能改变） |
 
-变量：裁剪高度在 `.clamped` 时以内联方式设置为节点上的 `--sf-clamp`。色调优先读取已定义的 `--sf-tint-pending` 和 `--sf-tint-error`，否则使用 `--live` / `--sf-bad`；`--sf-run-a` 是运行中色调的 alpha（深色模式 0.04，浅色模式 0.05）。批准卡片的环线和色调、提示条以及标签圆点读取 `--warn`。颜色使用 Tern 的语义 token 颜色（见 [CSS 变量](../styles/variables.md)）。旋转图标、状态条和标题动画、批准面板进入动画以及标签脉动都会在减少动态效果或静态视图（`.sf-still`）下停止。
+变量：裁剪高度在 `.clamped` 时以内联方式设置为节点上的 `--sf-clamp`。色调优先读取已定义的 `--sf-tint-pending` 和 `--sf-tint-error`，否则使用 `--live` / `--sf-bad`；`--sf-run-a` 是运行中色调的 alpha（深色模式 0.04，浅色模式 0.05）。批准卡片的环线和色调、提示条以及标签圆点读取 `--warn`。颜色使用 Tern 的语义 token 颜色（见 [CSS 变量](../styles/variables.md)）。加载指示器、状态条、标题和标签的脉动都带有动画效果。
 
 ```lua
 local ui = tern.ui
@@ -285,7 +290,7 @@ end
 
 一个工作者行：状态字形、名称、徽标、单行任务，以及右对齐的统计信息（模型、工具调用、请求、进度、上下文计量条或 token、费用、计时器）。第二行显示当前运行的内容（工具图标、工具名称、带闪烁效果的意图和工具自己的计时器）或重试倒计时。子节点是展开后的内容。omp 为每个子代理发送一个；在插件中可用于任意任务或工作者池，例如 CI runner、爬虫、同步工作者。
 
-**状态。** `status` 可取 `pending`、`running`、`done`、`failed`、`aborted`、`idle`、`parked` 之一（其他值按 `pending` 处理）。字形分别为实时脉动（`running`）、勾号（`done`）、叉号（`failed`）、斜线（`aborted`）或空心环（其余状态）。
+**状态。** `status` 可取 `pending`、`running`、`done`、`failed`、`aborted`、`idle`、`parked` 之一（其他值按 `pending` 处理）。字形分别为实时脉动（`running`）、勾号（`done`）、三角形（`failed`）、正方形（`aborted`）或空心环（其余状态）。
 
 **统计信息。** 从 `stats` 读取；每一项仅在设置后显示：
 
@@ -305,6 +310,8 @@ end
 **第二行。** 设置 `retry` 时显示 `↻ retry A/M in <countdown>`（倒计时为 `delay - age` 毫秒），并将 `error` 作为工具提示。否则，当状态为 `running` 且设置了 `tool` 时，显示工具图标（与 [`tool`](#tool) 使用相同的表）、工具名称、意图（除非片段自带效果，否则应用 `shimmer` 效果）以及从 `tool.age` 开始的实时计时。该行为空时隐藏。
 
 **折叠。** 与 `tool` 相同：`collapsible` 会将该行变为按钮（点击、Enter、Space；⌘-点击不会切换）；状态在本地保存，并按同级节点中的 `key`（若无则用 id）区分；`collapsed` 设置其状态，`.collapsed` 会隐藏子节点。
+
+**展开。** 设置 `open: true` 后，智能体以会话线程的形式显示在一张按状态着色的卡片中。卡片行位于子节点上方，行首用文字显示状态（`running`、`failed` 等）。具有以下角色的子节点采用线程样式：`omp.agent.tail`（由 `omp.agent.ev` 行组成，每行的 `state` 为 `ok`、`err` 或 `run`，先显示工具名，再显示目标）、`omp.agent.out`（凹陷区域中的输出行）和 `omp.agent.acts`（按钮）。点击操作为 `agent.fold=…` 的按钮位于标题中，点击操作为 `tray.kill=…` 的按钮位于末尾，后者只有在 3 s 内再次按下才会发送操作（“Kill? press again”）。增大 `reveal`（数值）会请求主机滚动到该行，并将键盘焦点移到该行。此时按 Escape 会执行 Fold 按钮的操作并交还键盘焦点。首次绘制时即使设置了 `reveal`，也不会滚动或移动焦点。
 
 **深度。** `depth`（0–6）会在节点上设置 `--sf-depth`；样式表以 `depth × 22px` 缩进该行，适用于以同级节点绘制的工作者树。
 
@@ -397,7 +404,7 @@ ui.node("col", { gap = "xs" }, {
 | 第二行 | `.sf-agent-now` 及 `.ic`、`.tn`、`.intent`、`.time`、`.retry`（内部实现，可能改变） |
 | 内容 | `.sf-agent-kids`（内部实现，可能改变） |
 
-变量：`--sf-depth`（在每个节点上设置）。脉动和计量条填充会动画，并在减少动态效果或静态视图中停止。
+变量：`--sf-depth`（在每个节点上设置）。脉动和计量条填充都有动画效果。
 
 ```lua
 local ui = tern.ui
@@ -421,7 +428,7 @@ end
 
 ## `trace`
 
-将代理的步骤作为数据呈现：每行是一个步骤（带状态色调的图标、标题、命令或路径等等宽目标、可选详情行、耗时及读取的来源），任意一行都可以就地展开，显示其产出。适用于代理跟踪或思路链、带来源的推理块、任务队列；单次工具调用及其正文使用 [`tool`](#tool)，工作者行使用 [`agent`](#agent)，计划使用 [`checklist`](#checklist)。
+将智能体的步骤作为数据呈现：每行是一个步骤（带状态色调的图标、标题、命令或路径等目标、可选详情行、耗时及读取的来源），任意一行都可以就地展开，显示其产出。适用于智能体轨迹或思维链、带来源的推理块、任务队列；单次工具调用及其正文使用 [`tool`](#tool)，工作线程行使用 [`agent`](#agent)，计划使用 [`checklist`](#checklist)。
 
 **变体。** `variant` 选择外观：
 
@@ -524,7 +531,7 @@ ui.node("trace", {
 | `id` | string | 索引 | 标识：用于关联内容子节点、展开状态和 `toggle` 事件的 `item`。 |
 | `icon` | string（图标名称） | 无 | 行字形（`clock`、`terminal`、`globe`、`search` 等），按状态着色。 |
 | `title` | 文本（片段） | 无 | 文字描述的步骤；`running` 时带闪烁效果。 |
-| `target` | 文本 | 无 | 操作对象，使用等宽字体（命令、路径、查询）；超出部分省略，完整文本作为工具提示。 |
+| `target` | 文本 | 无 | 操作对象（命令、路径、查询）；超出部分省略，完整文本作为工具提示。 |
 | `detail` | 文本 | 无 | 行下方的弱化说明。 |
 | `status` | `"pending"` \| `"running"` \| `"done"` \| `"error"` | `"pending"` | 类 `st-<status>`、字形和计时器。 |
 | `age` | number（毫秒） | 无 | 发送时已经过的时间；`running` 时显示实时计时器。 |
@@ -586,7 +593,7 @@ ui.node("trace", {
 | 内容、正文 | `.sf-trace-body`、`.sf-trace-prose`（内部实现，可能改变） |
 | 来源 | `.sf-trace-srcs`、`.sf-trace-srcs-l`、`.sf-trace-src[data-hue]`（0–5）、`.sf-trace-src .dot`（内部实现，可能改变） |
 
-环形图标、闪烁效果和折叠会播放动画，并在减少动态效果或静态视图（`.sf-still`）下停止；计时器仍会走动。
+环形图标、闪烁效果和折叠都有动画效果。
 
 ## `stacktrace`
 
@@ -760,7 +767,7 @@ tern.ui.node("stacktrace", {
 | Split | `.sf-st-split`、`.sf-st-list`、`.sf-st-code`、`.sf-st-nocode`、`.sf-st-pane`、`.sf-st-path`、`.sf-st-lines`、`.sf-st-ln`（`.err`）、`.sf-st-gut`、`.sf-st-lt` 及高亮器的 `.tk-*`（内部实现，可能改变） |
 | 底栏 | `.sf-st-foot`（内部实现，可能改变） |
 
-变量：节点上的 `--st-row` 是 `mono` 行和库帧折叠行的高度（24px）。折叠和 `split` 代码面板会播放进入动画，并在减少动态效果或静态视图（`.sf-still`）下停止。
+变量：节点上的 `--st-row` 是 `mono` 行和库帧折叠行的高度（24px）。折叠和 `split` 代码面板会播放进入动画。
 
 ## `checklist`
 
@@ -838,7 +845,7 @@ tern.ui.node("stacktrace", {
 | HUD | `.sf-ck-pill` 及 `.t`、`.n`；`.sf-ck-pop`（内部实现，可能改变） |
 | 提醒 | `.sf-ck-rh` 及 `.ic`、`.t`、`.n`、`.sf-chev`（内部实现，可能改变） |
 
-进度环的填充通过内联设置的 `stroke-dasharray` 控制。脉动、删除线、弹出层和 active 圆点的动画会在减少动态效果或静态视图中停止。
+进度环的填充通过内联设置的 `stroke-dasharray` 控制。
 
 ```lua
 local ui = tern.ui
@@ -882,7 +889,7 @@ ui.node("col", { gap = "md" }, {
 
 | 变体 | 外观 | 适用场景 |
 | --- | --- | --- |
-| `auto` | 结束侧：右侧显示强调色调气泡（浅色 13%，深色 24%），最大宽度为区域宽度的 78% 或 560px，圆角半径 18，尾部角为 6px。起始侧：20px 头像、名称（字重 550）和使用等宽字体 `--t3` 的时间，下方是宽度铺满的普通正文 | 代理聊天：用户提问，代理以文字、代码和工具卡片作答 |
+| `auto` | 结束侧：右侧显示强调色调气泡（浅色 13%，深色 24%），最大宽度为区域宽度的 78% 或 560px，圆角半径 18，尾部角为 6px。起始侧：20px 头像、名称（字重 550）和时间（等宽数字，颜色为 `--t3`），下方是宽度铺满的普通正文 | 智能体聊天：用户提问，智能体以文字、代码和工具卡片作答 |
 | `bubble` | 两侧都是气泡：结束侧右边显示强调色调气泡；起始侧在 28px 头像旁显示柔和灰色气泡（`--t1` 的 6.5%/8.5%），名称位于上方；气泡下方显示回应；连续气泡会收紧同侧圆角 | 即时消息、支持聊天及类似手机的聊天界面 |
 | `flat` | 所有行从左侧开始：32px 头像、名称和时间，正文位于下方；指针悬停时整行使用 `--sf-shade` 着色；连续行在悬停时于头像栏显示时间；操作按钮浮动在行右上角的小型 `--pop-bg` 工具栏中 | 团队讨论串、评论、代码评审讨论 |
 
@@ -896,7 +903,7 @@ ui.node("col", { gap = "md" }, {
 
 **操作。** `actions` 是此 kind 自有的页脚图标按钮列表（在 `flat` 中是浮动在行右上角的小型工具栏），并非通用的 `{ click, menu }` 对象。指针悬停于消息时显示；设置 `reveal = "always"` 后始终显示（适用于代理聊天中的最新答案）。点击会像 click action 一样执行（见 [元素](index.md)）：`copy` 会复制消息文本（对于 `md`，复制子节点的 Markdown 源码）并显示 Copied；内置项（`open`、`toggle`、`zoom`、`select`、`activate`）与其他位置行为相同；其他 act 会发送 `action { act }`。未提供 `icon` 时，使用该 act 的默认图标（`copy`、`retry`/`regenerate`/`refresh` 使用 ↻、`edit`、`share`、`rewind`，其他使用 `more` ⋯）；未提供 `title` 时，工具提示使用首字母大写的 act。
 
-**状态。** `status` 是消息下方以低调等宽字体显示的短行（“Read 14:03”、“Delivered”、“Edited”）。`pending = true` 会使其闪烁；若为结束侧消息，气泡也会变暗，表示消息仍在发送中。
+**状态。** `status` 是消息下方弱化显示的一行短文本，采用等宽数字（“Read 14:03”、“Delivered”、“Edited”）。`pending = true` 会使其闪烁；若为结束侧消息，气泡也会变暗，表示消息仍在发送中。
 
 ```lua
 local ui = tern.ui
@@ -965,13 +972,13 @@ end
 | `variant` | `"auto"` \| `"bubble"` \| `"flat"` | `"auto"` | 外观（见上表）。未知值按 `auto` 处理。 |
 | `side` | `"start"` \| `"end"` | `"start"` | `end` 表示本地用户：在 `auto` 和 `bubble` 中位于右侧并显示强调色气泡。 |
 | `author` | string | 无 | 标题中的名称。 |
-| `time` | string | 无 | 标题中的时间，使用等宽字体（`"14:02"`、`"Yesterday"`）；`auto`/`bubble` 的结束侧消息在无 `status` 时显示于底栏；`flat` 连续行悬停时显示于边栏。 |
+| `time` | string | 无 | 标题中的时间（`"14:02"`、`"Yesterday"`）；`auto`/`bubble` 的结束侧消息在无 `status` 时显示于底栏；`flat` 连续行悬停时显示于边栏。 |
 | `avatar` | string | 无 | 要绘制在头像槽中的子节点 id（`avatar` 节点或 `icon`、`image`）。若 id 不存在，则不显示头像，子节点会留在正文中。 |
 | `continued` | boolean | `false` | 与前一条消息作者相同：不显示标题和头像，与前一条相距 2px。 |
 | `reactions` | 数组，元素为 `{ text, count?, on? }` | `[]` | 回应标签：`text` 为表情或字形（也是标识；未提供则跳过），`count`（整数 ≥ 0，默认 0；为 0 时隐藏）为包含本地用户在内的回应人数，`on`（布尔值，默认 `false`）表示本地用户已回应。 |
 | `actions` | 数组，元素为 `{ act, icon?, title? }` | `[]` | 悬停时显示的图标按钮：`act` 是点击时执行的操作（未提供则跳过），`icon` 为任意 Tern 图标名（否则使用 act 默认图标，见操作说明），`title` 是工具提示和可访问名称（否则使用首字母大写的 act）。 |
 | `reveal` | `"hover"` \| `"always"` | `"hover"` | 操作按钮的显示时机；`always` 表示始终显示（例如最新答案）。 |
-| `status` | string | 无 | 消息下方以低调等宽字体显示的一行文字（“Read 14:03”、“Delivered”）。 |
+| `status` | string | 无 | 消息下方弱化显示的一行文字（“Read 14:03”、“Delivered”）。 |
 | `pending` | boolean | `false` | 消息仍在发送：状态行闪烁，结束侧气泡变暗。 |
 | `key` | string | 节点 id | 同级节点中的标识；回应切换状态按此 key 在同一父节点下记忆。 |
 
@@ -1021,7 +1028,7 @@ end
 | 回应标签 | `.sf-msg-reacts`、`.sf-msg-react`（`.on`）、`.sf-msg-emoji`、`.sf-msg-count`（内部实现，可能改变） |
 | 底栏、操作、状态 | `.sf-msg-foot`、`.sf-msg-acts`、`.sf-msg-act[data-act]`、`.sf-msg-status`（内部实现，可能改变） |
 
-节点上的变量：`--msg-bubble`（结束侧气泡填充色）、`--msg-other`（`bubble` 中起始侧气泡填充色）、`--msg-av`（头像栏宽度及头像大小）。消息进入时会短暂上升并淡入；这些效果、悬停淡入淡出和 pending 闪烁会在减少动态效果或静态视图（`.sf-still`）下停止。
+节点上的变量：`--msg-bubble`（结束侧气泡填充色）、`--msg-other`（`bubble` 中起始侧气泡填充色）、`--msg-av`（头像栏宽度及头像大小）。消息进入时会短暂上升并淡入。
 
 ## `suggestions`
 
@@ -1033,7 +1040,7 @@ end
 - `rows`：全宽行，前面带 `›`（或项目的 `icon`），文本后面以弱化颜色显示 `detail`，右侧显示数字键帽 1–9（或项目自己的 `keys`）。适用于程序同时支持快捷键的提示。
 - `cards`：两列小卡片，文字下方显示弱化的 `detail`（选择理由）；项目的 `icon` 显示在左上角。
 
-各项会错开依次出现，指针悬停时略微上移（减少动态效果时均不执行）。长文本末尾以省略号截断：`chips` 和 `rows` 为一行，`cards` 为两行。
+各项会错开依次出现，指针悬停时略微上移。长文本末尾以省略号截断：`chips` 和 `rows` 为一行，`cards` 为两行。
 
 ```lua
 local ui = tern.ui
@@ -1108,7 +1115,7 @@ end
 | 图标、文本、详情 | `.sf-sug-ic`、`.sf-sug-body`、`.sf-sug-text`、`.sf-sug-detail`（内部实现，可能改变） |
 | 键帽（`rows`） | `.sf-sug-keys.kbds > .kbd`（内部实现，可能改变） |
 
-变量：项目上的 `--i` 是其索引（最多 12），用于错开进入动画。进入动画和上移动画会在减少动态效果或静态视图（`.sf-still`）下停止。
+变量：项目上的 `--i` 是其索引（最多 12），用于错开进入动画。
 
 ## `questions`
 
@@ -1248,7 +1255,7 @@ ui.node("questions", {
 | `list` 中的问题 | `.q-q`（`.open`、`.done`）、`.q-num`、`.q-ok`、`.q-sum`（内部实现，可能改变） |
 | 底栏 | `.q-foot`、`.q-fill`；按钮为 `.sf-button`（内部实现，可能改变） |
 
-选项的过渡动画会在减少动态效果或静态视图（`.sf-still`）下停止。
+窗格隐藏时（`.sf-paused`），选项的过渡动画会关闭。
 
 ## `block`
 
@@ -1347,11 +1354,11 @@ Copy 会执行 `copy` action：将原始输出作为纯文本复制，格式与�
 | `lead` | string | 无 | 页面标题下方的段落。 |
 | `sections` | 区块数组 | `[]` | 文档中的各个 section（见下文）。 |
 | `query` | string | `""` | 搜索文本。非空（去除首尾空白）时，文档会显示结果，按各 section 的 `page` 分组并置于页面标题下，匹配到的 label 和 hint 文字包在 `<mark>` 中。Tern 不会执行筛选：你需要仅发送匹配的 sections，并为每个 section 设置其 `page`。 |
-| `cursor` | integer | 无 | 搜索字段中的 UTF-16 光标位置；当搜索字段持有按键时设置。若未设置，字段显示去除首尾空白的 query，或显示“Search settings”。 |
+| `cursor` | integer | 无 | 绘制出的搜索框中的 UTF-16 光标位置；当你的搜索框获得键盘焦点时设置。若未设置，搜索框显示去除首尾空白的查询文本，或显示“Search settings”。`search` 子节点（见“子节点”）会替换绘制出的搜索框。 |
 | `focus` | string | 无 | 行 id 或 section id；对应位置显示焦点环（`.focus`）。页面会滚动到该位置（section 滚到顶部，行滚到最近边缘）。 |
 | `editing` | `{ row, option?, draft?, cursor? }` | 无 | 当前通过键盘编辑的行（见“编辑”）。 |
 
-Section 格式为 `{ id?, title?, page?, rows }`。没有行的 section 会跳过（id 为 `status-line` 的除外，见“子节点”）。没有任何行的页面会显示“Nothing to set here”；没有匹配结果的搜索会显示“No settings match …”。
+分区的格式为 `{ id?, title?, page?, rows }`。Tern 会跳过不含任何行的分区，除非有子节点放在该分区之后（见“子节点”）。没有任何行的页面会显示“Nothing to set here”；没有匹配结果的搜索会显示“No settings match …”。
 
 行字段：
 
@@ -1380,9 +1387,9 @@ Section 格式为 `{ id?, title?, page?, rows }`。没有行的 section 会跳�
 
 **编辑。** 按键不会到达页面，而会交给块的 `key` 处理器。你通过 props 驱动键盘交互：`focus` 移动焦点环；`editing = { row }` 会打开 choice 行的菜单（高亮 `option`，默认当前值）、将 multi 行的高亮移到 `option`，或显示 text 行的 `draft` 及位于 `cursor` 的光标。清除 `editing` 可关闭编辑状态。
 
-**更新。** 只有结构改变时才重建文档（例如 page、query、sections、行 id、控件类型和选项）；page 或 query 变化时也会滚到顶部并重新播放进入动画。其他情况下会原位更新行，因此开关会滑动，而不是重绘。
+**更新。** 只有结构改变时才重建文档（页面、查询、分区、行 id、控件类型和选项，以及子节点放在哪些分区之后）。页面或查询变化时还会滚到顶部并重新播放进入动画。其他情况下会原位更新行，因此开关会滑动，而不是重绘。
 
-**子节点：** 根据 `role` 放置。role 为 `omp.prefs.preview.status` 的子节点放在 `status-line` section 之后（该 section 未显示时不绘制）。role 为 `omp.prefs.editor` 的子节点或任何 `picker` 会放入 `.pf-editor`，作为覆盖在页面上的玻璃质感卡片（用于没有原生控件的编辑器或大型 choice 的子菜单）。其他内容放在 sections 之后的 `.pf-extra` 中。
+**子节点：** 根据 `slot` 属性放置。`slot = "section:<id>"` 将子节点放在分区 `<id>` 后的 `.pf-preview` 中（用于预览该分区的设置效果；分区未显示时不绘制）。`slot = "editor"` 将子节点放入 `.pf-editor`，这是一张覆盖在页面上的玻璃质感卡片（用于没有原生控件的编辑器）。`slot = "search"` 将 [`input`](input.md#input) 放入导航区的搜索框（`.pf-field`），替换原先绘制的查询文本。它与其他输入框一样，点击可定位光标，Tern 原生支持在框内选择文本，并在启用 `edit` 功能时将修改作为 `edit` 事件发送，按键仍会传给你的 `key` 处理器。请让 `query` 与输入框中的文本保持同步。其他子节点或使用其他 `slot` 值的子节点放在所有分区之后的 `.pf-extra` 中。未设置 `slot` 时，`picker`（选项较多时使用的子菜单）也会放入 `.pf-editor`，而 omp 的角色 `omp.prefs.preview.status`、`omp.prefs.editor` 和 `omp.prefs.search` 分别对应 `section:status-line`、`editor` 和 `search`。
 
 **事件：** 所有事件都带有 `id`，其值为 prefs 节点的 id。
 
@@ -1407,7 +1414,7 @@ Section 格式为 `{ id?, title?, page?, rows }`。没有行的 section 会跳�
 	<div class="pf on [rail] [sheet]" aria-label="Settings">
 		<nav class="pf-nav">
 			<div class="pf-brand"><span class="pf-mark"></span><span class="pf-brand-t">Settings</span><button class="icon-btn pf-close"></button></div>
-			<div class="pf-search"><!-- icon --><span class="q [ph]"><span class="pre"></span><span class="pf-caret"></span><span class="post"></span></span></div>
+			<div class="pf-search [has-field]"><!-- icon --><span class="q [ph]"><span class="pre"></span><span class="pf-caret"></span><span class="post"></span></span><div class="pf-field"><!-- the search child --></div></div>
 			<div class="pf-groups">
 				<div class="nav-group pf-group"><div class="nav-head">General</div>
 					<div class="pf-items"><button class="nav-row [on] [off]" data-v="look"><!-- icon --><span class="lbl">Look</span><span class="meta pf-changed">2</span></button></div>
@@ -1438,7 +1445,7 @@ Section 格式为 `{ id?, title?, page?, rows }`。没有行的 section 会跳�
 | --- | --- |
 | 节点 | `.sf-prefs`；在 layer 中为 `.sf-layer .sf-prefs` |
 | 页面、图标栏、面板 | `.pf`、`.pf.rail`、`.pf.sheet`（kit 类，内部实现，可能改变） |
-| 导航 | `.pf-nav`、`.pf-brand`、`.pf-close`、`.pf-search .q`（`.ph`、`.pf-caret`）、`.pf-groups`、`.nav-group`、`.nav-head`、`.nav-row`（`.on`、`.off`）、`.pf-changed`（内部实现，可能改变） |
+| 导航 | `.pf-nav`、`.pf-brand`、`.pf-close`、`.pf-search .q`（`.ph`、`.pf-caret`）、`.pf-search.has-field .pf-field`、`.pf-groups`、`.nav-group`、`.nav-head`、`.nav-row`（`.on`、`.off`）、`.pf-changed`（内部实现，可能改变） |
 | 文档 | `.pf-scroll`、`.pf-doc`（`.arrive`）、`.pf-head`（搜索命中时为 `.pf-found`）、`.pf-eyebrow`、`.pf-title`、`.pf-lead`、`.pf-part`、`.pf-part-h`（`.off`）、`.pf-part-b`、`.pf-none`（内部实现，可能改变） |
 | 区块 | `.pf-sec[data-sec='<id>']`（`.focus`）、`.pf-sec-t`、`.pf-rows`、`.pf-preview`、`.pf-extra`、`.pf-editor.on`（内部实现，可能改变） |
 | 行 | `.pf-row[data-row='<id>']`，及 `.changed`、`.warn`、`.off`、`.editing`、`.stack`（multi）、`.focus`、`.pf-key`（keys）；`.pf-dot`、`.pf-lbl .t`、`.pf-lbl .h`、`.pf-warn`、`.pf-why`、`.pf-ctl`、`.pf-reset`、`mark`（内部实现，可能改变） |

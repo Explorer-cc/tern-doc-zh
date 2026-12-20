@@ -171,7 +171,7 @@ return {
 | 按键提示 | `.sf-item-hint`、`.sf-item-hint .kbd`（内部实现，可能变化） |
 | 筛选命中 | `.sf-item mark.sf-mark` |
 
-空图标、值和提示部分带有 `.sf-hidden`。设置 `data-tone` 时，图标使用 `--tc` 色调颜色（`neutral` 时使用 `--t3`；没有色调的选中行使用 `--accent-ink`）。详情和值使用 `--t3`，禁用行使用 `--t4`。在减少动态效果模式（`.sf-still` 或 `prefers-reduced-motion`）下，悬停和选择过渡会关闭。
+空图标、值和提示部分带有 `.sf-hidden`。设置 `data-tone` 时，图标使用 `--tc` 色调颜色（`neutral` 时使用 `--t3`；没有色调的选中行使用 `--accent-ink`）。详情和值使用 `--t3`，禁用行使用 `--t4`。
 
 ```lua
 local ui = tern.ui
@@ -192,9 +192,23 @@ ui.node("item", {
 
 行由数据定义：操作项可带 `icon`、在右侧绘制的快捷键 `keys`、标签下方的 `detail` 行（丰富的双行条目）、复选状态 `checked` 或命名单选组的 `radio`、子菜单 `items`、`disabled` 原因、`danger` 色调；`"-"` 是分隔线，`{ header = "…" }` 是分区标题。同样的行也可用于任何节点的右键菜单（见下方 [`actions.menu`](#右键菜单-actions-menu)）。
 
-有两种外观：`default` 是 kit 菜单，行高 32px；`dense` 将长排序和筛选菜单压缩为 24px 行和 12.5px 字体。带 `detail` 的行在两种外观下都会绘制为丰富行：图标位于柔和底色块中，标签位于详情上方。
+有两种外观：`default` 是 kit 菜单，行高 28px；`dense` 将长排序和筛选菜单压缩为 24px 行和 12.5px 字体。带 `detail` 的行在两种外观下都会绘制为丰富行：图标位于柔和底色块中，标签位于详情上方。
 
 与 [`el`](el.md) 控件一样，它仅由指针操作：不会获取焦点，因此按键仍由你处理。点击后立即打开；要通过键盘驱动，请使用 `open` 和 `active`。
+
+下拉菜单绘制在节点内，因此会被可滚动或会裁剪内容的祖先节点（设置了 `max` 的 `list` 或列、`scroll`）截断在边缘。滚动列表中每行的“…”菜单更适合用该行的 [`actions.menu`](#右键菜单-actions-menu)，由 Tern 在所有内容之上绘制为原生菜单，也可以用锚定到该行的 [`overlay`](chrome.md#overlay)。
+
+菜单作为 `variant = "split"` 的 [`buttons`](input.md#buttons) 组的最后一个子项时，充当分离式按钮的菜单部分。设置 `icon = "chev"` 且不设 `text`，触发器就会显示为按钮组末尾的窄段（若旁边是 `primary` 操作，设置 `trigger = "primary"` 可让两者共用同一渐变）。菜单从这一段展开，事件见下文。
+
+```lua
+ui.node("buttons", { variant = "split" }, {
+	ui.button("Approve", { variant = "primary", actions = { click = "approve" } }),
+	ui.node("menu", { trigger = "primary", icon = "chev", title = "Approve options", items = {
+		{ id = "execute", label = "Approve and execute", detail = "Start fresh with just the plan" },
+		{ id = "compact", label = "Approve and compact context" },
+	} }),
+})
+```
 
 **构建：**`tern.ui.node("menu", { text = …, items = { … } })`。没有专用 builder。
 
@@ -300,12 +314,13 @@ ui.node("menu", {
 | `id` | `string` | 必填 | `action` 事件以此作为 `act` 发送 |
 | `label` | `string` | 根据 `id` 生成 | 行文本 |
 | `icon` | `string` | 无 | 前置图标 |
-| `keys` | `string` \| `{ string }` | 无 | 在右侧以等宽字形绘制的快捷键（`{"cmd","shift","C"}` → ⌘⇧C）。仅负责显示；快捷键需由你的程序绑定 |
+| `keys` | `string` \| `{ string }` | 无 | 在右侧以键帽字形绘制的快捷键（`{"cmd","shift","C"}` → ⌘⇧C）。仅负责显示；快捷键需由你的程序绑定 |
 | `detail` | `string` | 无 | 标签下方的第二行；该行会绘制为丰富行（图标置于底色块中） |
 | `checked` | `boolean` | 无 | 将行设为复选项（`menuitemcheckbox`），为 `true` 时显示勾选标记 |
 | `radio` | `string` | 无 | 将行设为该组的单选项（`menuitemradio`）：`checked` 时显示圆点；选择该项会关闭同组其他项 |
 | `disabled` | `boolean` \| `string` | `false` | 变暗且不可选择；字符串表示原因，并显示为该行工具提示 |
 | `danger` | `boolean` | `false` | 危险操作，使用 `--bad` 绘制 |
+| `hidden` | `boolean` | `false` | 省略该行。在 `actions.menu` 中，`{ id = "copy", hidden = true }` 会省略 Tern 添加的 Copy |
 | `items` | `{ item }` | 无 | 子菜单；悬停或点击该行时在旁展开；该行自身不发送事件 |
 
 同时带有 `icon` 和 `checked` 的行，在未选中时显示图标，选中时显示勾选标记。
@@ -314,11 +329,11 @@ ui.node("menu", {
 
 | `variant` | 外观 | 用途 |
 | --- | --- | --- |
-| `default` | kit 菜单：12px 磨砂面板、8px 胶囊上的 32px 行、13px 字体、16px 图标列、右侧等宽按键、子菜单使用 › | 操作、“…” 菜单、右键菜单 |
+| `default` | kit 菜单：12px 磨砂面板、6px 胶囊上的 28px 行、13px 字体、16px 图标列、右侧以键帽显示快捷键、子菜单使用 › | 操作、“…”菜单、右键菜单 |
 | `dense` | 6px 胶囊上的 24px 行、12.5px 字体、10px 面板 | 长排序、筛选和视图菜单 |
 | 带 `detail` 的行 | 图标位于 32px 方块（`dense` 中为 24px），中等字重标签位于暗色说明行上方 | 少数需要逐条说明的重要选项 |
 
-菜单从触发器处淡入并缩放（`--out`，0.2 秒）；标记开启时会弹出。减少动态效果、`.sf-still` 和 `.sf-paused` 下会停止动画。
+菜单从触发器处淡入并缩放（`--out`，0.2 秒）；标记开启时会弹出。隐藏的窗格（`.sf-paused`）不播放这些动画。
 
 **子项：**无（忽略）。
 
@@ -341,7 +356,7 @@ ui.node("menu", {
 
 ### 右键菜单：`actions.menu`
 
-任何节点的 `actions.menu`（参见[操作与事件](../guides/views.md#操作与事件)）都接受相同条目，因此右键菜单可以使用图标、按键、复选项、单选组、分隔线、标题、禁用和危险操作行以及子菜单。普通字符串仍然有效。Tern 会绘制菜单（使用其原生菜单外观），并在末尾添加 Copy；若菜单含有图标、按键或分隔线，则会先加一条分隔线。选择行会发送带 `act` 的 `action`；复选项和单选项还会发送 `checked`（新状态）；该行的 `detail` 在这里显示为工具提示。
+任何节点的 `actions.menu`（参见[操作与事件](../guides/views.md#操作与事件)）都接受相同条目，因此右键菜单可以使用图标、按键、复选项、单选组、分隔线、标题、禁用和危险操作行以及子菜单。普通字符串仍然有效。Tern 会绘制菜单（使用其原生菜单外观），并在末尾添加 Copy；若菜单含有图标、按键或分隔线，则会先加一条分隔线。显式列出 `copy` 条目可将 Copy 放在指定位置，`{ id = "copy", hidden = true }` 则会省略它（只有标签和计数的标题没什么可复制的）。选择行会发送带 `act` 的 `action`；复选项和单选项还会发送 `checked`（新状态）；该行的 `detail` 在这里显示为工具提示。
 
 ```lua
 local file = tern.ui.text("deploy.log")
@@ -387,6 +402,7 @@ file.p.actions = { menu = {
 | --- | --- |
 | 节点 / 打开状态 | `.sf-menu`、`.sf-menu.open` |
 | 触发器 | `.sf-menu-trigger`（一个 `.sf-button`），箭头 `.sf-menu-caret` |
+| 作为分离式按钮的菜单部分 | `.sf-buttons[data-variant='split'] > .sf-menu:last-child > .sf-menu-trigger` |
 | 菜单 / 变体 | `.sf-menu-pop`、`.sf-menu-pop[data-variant='dense']`、`[data-align='end']` |
 | 子菜单 | `.sf-menu-subpop`；其行 `.sf-menu-item.sub`，打开时为 `.sf-menu-item.open` |
 | 行 | `.sf-menu-item`；`.active`、`.on`（已勾选）、`.dis`、`.danger`、`.rich` |
@@ -520,11 +536,11 @@ end
 | 标题 | `.sf-mb-title`、`.sf-mb-title[aria-expanded='true']` |
 | 菜单 | `.sf-mb-menu > .sf-menu-pop`（其行参见 [`menu`](#menu)） |
 
-即使在等宽区域中，标题也使用 `--sans` 的 `400 13px` 字体和 `--t1`；悬停增加 `--l1`，按下增加 `--l2`。`strip` 的标题高 24px，圆角为 6px，位于高 30px、圆角为 8px、带 `--l2` 细线环的条带中；打开的标题位于 `--l2` 上。`pill` 使用带 `--l2` 边框和柔和阴影的 `--pop-bg` 磨砂玻璃，标题为 30px 胶囊；打开标题使用 12% 强调色底和 `--accent-ink`。每个菜单都会绘制，但只有打开的菜单显示（否则为 `display: none`）；它位于条带下方 7px（胶囊下方 10px），并使用弹出层进场动画。减少动态效果、`.sf-still` 和 `.sf-paused` 下会关闭过渡和进场动画。
+即使在等宽区域中，标题也使用 `--sans` 的 `400 13px` 字体和 `--t1`；悬停增加 `--l1`，按下增加 `--l2`。`strip` 的标题高 24px，圆角为 6px，位于高 30px、圆角为 8px、带 `--l2` 细线环的条带中；打开的标题位于 `--l2` 上。`pill` 使用带 `--l2` 边框和柔和阴影的 `--pop-bg` 磨砂玻璃，标题为 30px 胶囊；打开标题使用 12% 强调色底和 `--accent-ink`。每个菜单都会绘制，但只有打开的菜单显示（否则为 `display: none`）；它位于条带下方 7px（胶囊下方 10px），并使用弹出层进场动画。隐藏的窗格（`.sf-paused`）不播放进场动画和过渡效果。
 
 ## `tabs`
 
-位于细线上方的一行标签，活动标签下方有强调色下划线。标签栏不会滚动：超出宽度的标签会被裁切。活动标签由你管理：点击会发送 `select`，只有你发送新的 `active` 后标签栏才会变化。
+位于细线上方的一行标签，活动标签下方有强调色下划线。标签栏不会滚动：超出宽度的标签会被裁切。若样式表为标签栏设置 `overflow-x: auto`，标签栏就能横向滚动，Tern 会让活动标签始终显示在标签栏的 `scroll-padding` 所界定的区域内。活动标签由你管理：点击会发送 `select`，只有你发送新的 `active` 后标签栏才会变化。
 
 带下划线的标签栏用于页面导航：应用有两个以上面板时，在标题行和统计信息下方放置一个标签栏，每个视图对应一个标签（视图名称及适用时的暗色计数），并在其下方全宽绘制当前活动视图。通过 `select` 事件，以及按键处理器中的 Tab/⇧Tab（或 `[`/`]`）切换视图，并在按键说明中注明（参见[设计视图](../guides/design.md#页面结构)）。
 
@@ -558,7 +574,7 @@ end
 | 活动标签 | `.sf-tab.on`、`.sf-tab[aria-selected='true']` |
 | 分段标签栏 | `.sf-tabs.seg` |
 
-标签栏使用 `--sans` 12px 字体；非活动标签为 `--t3`，悬停时增加 `--l1`，活动下划线使用 `--accent`，细线使用 `--l2`。减少动态效果时关闭过渡。
+标签栏使用 `--sans` 12px 字体；非活动标签为 `--t3`，悬停时增加 `--l1`，活动下划线使用 `--accent`，细线使用 `--l2`。
 
 分段标签栏高 28px，padding 为 2px，圆角 9px，底色为 `--l1`，并带 `--l1` 细线环。每个标签高 24px，`padding: 0 10px`，圆角 7px，使用 `--t3` 的 `500 12.5px` sans 字体；活动标签使用 `--t1`，显示在 `--card`（深色模式下为 `--raise`）上，并带柔和阴影和 `--l1` 边框。所有标签都显示指针手型。
 
@@ -618,7 +634,7 @@ ui.node("col", { key = "jobs" }, {
 
 有两种外观：
 
-- `variant = "pills"`（默认）：条目位于小槽中，活动项凸起显示在卡片表面上，与分段标签相似。带子项的条目会显示箭头，并在其下方打开紧凑菜单（[`menu`](#menu) kind 的行：图标、标签、右侧暗色等宽详情）。宽度由条目决定；放入工具栏行或页面标题处。
+- `variant = "pills"`（默认）：条目位于小槽中，活动项凸起显示在卡片表面上，与分段标签相似。带子项的条目会显示箭头，并在其下方打开紧凑菜单（[`menu`](#menu) kind 的行：图标、标签、右侧弱化显示的详情）。宽度由条目决定；放入工具栏行或页面标题处。
 - `variant = "links"`：文字链接位于细线上，活动项下方有强调色下划线，切换时下划线会滑动。带子项的条目会打开双栏面板，其中是丰富条目：图标块、标题和单行说明。导航栏横跨容器宽度；用作标题行下方的页面导航。
 
 活动条目由你管理：点击没有子项的条目或子项会立即标记该项并发送 `select`；你需将它回传到 `active`。点击带子项的条目会在本地打开（或再次点击时关闭）其菜单，不发送事件。当 `active` 为子项 id 时，其父项也显示为活动状态，子项则在打开的菜单中标记。
@@ -672,7 +688,7 @@ ui.node("nav", {
 
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
-| `items` | `{ {id: string, label?: string, icon?: string, count?: string \| number, items?: { {id: string, label?: string, detail?: string \| number, icon?: string} }} }` | `{}` | 按顺序排列的条目。没有 `id` 的条目会跳过；`label` 默认使用 `id`。`icon` 是 Tern 图标名称（与 [`icon`](data.md#icon) kind 相同）。`count` 在标签后显示为小型等宽胶囊（活动项上使用强调色）。非空 `items` 表示该项有子项：显示箭头并打开菜单，而不是被选中。子项的 `detail` 在 `pills` 菜单中是右对齐的暗色注释，在 `links` 面板中则是说明行；其 `icon` 显示在菜单行前方，或填充面板条目的图标块 |
+| `items` | `{ {id: string, label?: string, icon?: string, count?: string \| number, items?: { {id: string, label?: string, detail?: string \| number, icon?: string} }} }` | `{}` | 按顺序排列的条目。没有 `id` 的条目会跳过；`label` 默认使用 `id`。`icon` 是 Tern 图标名称（与 [`icon`](data.md#icon) kind 相同）。`count` 在标签后显示为使用等宽数字的小胶囊（活动项上使用强调色）。非空 `items` 表示该项有子项：显示箭头并打开菜单，而不是被选中。子项的 `detail` 在 `pills` 菜单中是右对齐的暗色注释，在 `links` 面板中则是说明行；其 `icon` 显示在菜单行前方，或填充面板条目的图标块 |
 | `active` | `string` | none | 活动条目或子项的 `id`。子项 id 也会使父条目显示为活动状态 |
 | `open` | `string` | none | 要显示其菜单或面板的（带子项）条目 `id`。其他值不会显示任何菜单 |
 | `variant` | `"pills"` \| `"links"` | `"pills"` | 外观；其他值按 `"pills"` 处理 |
@@ -726,11 +742,11 @@ ui.node("nav", {
 | 菜单已打开的条目 | `.sf-nav-item.open`、`[aria-expanded='true']` |
 | 条目组成部分 | `.sf-nav-ico`、`.sf-nav-label`、`.sf-nav-count`、`.sf-nav-chev` |
 | 下划线（`links`） | `.sf-nav-ink`（由导航条上的 `--ink-x` / `--ink-w` 定位） |
-| Pills 菜单 | `.sf-nav-item .sf-menu-pop`（`menu` kind 的类） |
+| Pills 菜单 | `.sf-nav-item .sf-menu-pop`（[`menu`](#menu) kind 的类） |
 | Links 面板 | `.sf-nav-pop`，其条目 `.sf-nav-entry[data-sub]`、`.sf-nav-entry.on`、`.sf-nav-tile`、`.sf-nav-title`、`.sf-nav-detail` |
 | 任意菜单已打开 | `.sf-nav.has-pop` |
 
-条目使用 `--sans` 的 `500 13px` 字体，非活动项为 `--t3`，悬停和活动项为 `--t1`。Pills 高 26px，位于 `--l1` 的 3px 内边距槽中，槽的圆角为 11px；活动胶囊显示在 `--card`（深色模式下为 `--raise`）上，并带柔和阴影。Links 高 36px，位于 `--l2` 细线上方；2px 的 `--accent` 下划线以 0.28 秒滑动。计数是 `--chip-bg` 上的等宽 10.5px 胶囊，活动时带强调色。面板是带 `--r-card` 圆角的 `--pop-bg` 玻璃卡片；条目宽 236px，排成两栏，32px 图标块在悬停时转为强调色。`.sf-still`、`.sf-paused` 和减少动态效果时会关闭过渡和打开动画。
+条目使用 `--sans` 的 `500 13px` 字体，非活动项为 `--t3`，悬停和活动项为 `--t1`。Pills 高 26px，位于 `--l1` 的 3px 内边距槽中，槽的圆角为 11px；活动胶囊显示在 `--card`（深色模式下为 `--raise`）上，并带柔和阴影。Links 高 36px，位于 `--l2` 细线上方；2px 的 `--accent` 下划线以 0.28 秒滑动。计数胶囊使用 `--chip-bg` 背景和 10.5px 等宽数字，活动时带强调色。面板是带 `--r-card` 圆角的 `--pop-bg` 玻璃卡片；条目宽 236px，排成两栏，32px 图标块在悬停时转为强调色。隐藏的窗格（`.sf-paused`）不播放任何动画。
 
 ## `breadcrumb`
 
@@ -739,7 +755,7 @@ ui.node("nav", {
 有两种外观：
 
 - `variant = "chevron"`（默认）：无衬线路径项，可选前置图标，路径项之间以尖括号箭头分隔。悬停项显示在柔和胶囊上；末项（当前位置）使用完整字色。
-- `variant = "path"`：使用 Tern 窗格标题样式的等宽路径；暗色父级之间以 `/` 分隔，末级突出显示。不绘制图标。用于文件路径、键路径或 URL 等步骤。
+- `variant = "path"`：路径采用 Tern 窗格标题的样式；低对比度的父级与突出显示的末级之间以 `/` 分隔。不绘制图标。用于文件路径、键路径或 URL 等步骤。
 
 设置 `max` 后，若路径项数超过该值，则保留第一项和最后 `max - 1` 项（若 `max` 为 `1`，则只保留最后一项），并将中间部分折叠到一个“…”胶囊中。点击胶囊会打开一个包含折叠路径项的菜单（[`menu`](#menu) kind 的弹出层：图标和标签；`path` 外观使用密集行）；选择一项会像点击显示中的路径项一样发送 `select`，然后关闭菜单。
 
@@ -775,8 +791,8 @@ ui.node("breadcrumb", {
 </figure>
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-lists-breadcrumb-collapsed.light.png" srcset="../assets/figures/elements-lists-breadcrumb-collapsed.light.png 2x" alt="等宽路径 work / … / src；下方是 acme › … › clusters › prod-eu，… 胶囊带色调，菜单在其下展开，列出带文件夹图标的 infra（高亮）和 k8s">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-lists-breadcrumb-collapsed.dark.png" srcset="../assets/figures/elements-lists-breadcrumb-collapsed.dark.png 2x" alt="等宽路径 work / … / src；下方是 acme › … › clusters › prod-eu，… 胶囊带色调，菜单在其下展开，列出带文件夹图标的 infra（高亮）和 k8s">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-lists-breadcrumb-collapsed.light.png" srcset="../assets/figures/elements-lists-breadcrumb-collapsed.light.png 2x" alt="路径 work / … / src；下方是 acme › … › clusters › prod-eu，… 胶囊带色调，菜单在其下展开，列出带文件夹图标的 infra（高亮）和 k8s">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-lists-breadcrumb-collapsed.dark.png" srcset="../assets/figures/elements-lists-breadcrumb-collapsed.dark.png 2x" alt="路径 work / … / src；下方是 acme › … › clusters › prod-eu，… 胶囊带色调，菜单在其下展开，列出带文件夹图标的 infra（高亮）和 k8s">
 <figcaption><code>path</code> 外观使用 <code>max = 2</code> 折叠，<code>max = 3</code> 时折叠菜单为 <code>open</code>。</figcaption>
 </figure>
 
@@ -799,7 +815,7 @@ ui.node("breadcrumb", {
 | 变体 | 外观 |
 | --- | --- |
 | `chevron` | 13px sans 字体的路径项，高 24px，可选 14px 图标，以 `›` 分隔；悬停时显示柔和胶囊；当前位置使用 500 字重的完整字色 |
-| `path` | 12.5px 等宽字体，父项之间以 `--t3` 的 `/` 分隔，末项使用 `--t1` 和 550 字重；没有图标；悬停胶囊更淡 |
+| `path` | 12.5px Geist 字体，以 `/` 分隔使用 `--t3` 的父项与使用 `--t1` 和 550 字重的末项；没有图标；悬停胶囊更淡 |
 
 **事件：**
 
@@ -842,15 +858,15 @@ ui.node("breadcrumb", {
 | 路径项组成部分 | `.bc-ic`、`.bc-lbl` |
 | 分隔符 | `.bc-sep` |
 | 折叠项 | `.bc-fold`（菜单显示时为 `.open`），其胶囊 `.bc-more`（`[aria-expanded='true']`） |
-| 折叠菜单 | `.bc-fold .sf-menu-pop`（`menu` kind 的类） |
+| 折叠菜单 | `.bc-fold .sf-menu-pop`（[`menu`](#menu) kind 的类） |
 
-路径项使用 `--t3`，当前项使用 `--t1`；分隔符使用 `--t4`。悬停胶囊和键盘光标使用 `--l2`（`path` 中使用 `--l1`），圆角为 `--r-chip`，按下时缩放至 0.97。“…”胶囊在 `--l1` 上为 28×22，悬停或打开时使用 `--l2`。标签上限为 220px。`.sf-still`、`.sf-paused` 和减少动态效果时会关闭过渡和按下缩放。
+路径项使用 `--t3`，当前项使用 `--t1`；分隔符使用 `--t4`。悬停胶囊和键盘光标使用 `--l2`（`path` 中使用 `--l1`），圆角为 `--r-chip`，按下时缩放至 0.97。“…”胶囊在 `--l1` 上为 28×22，悬停或打开时使用 `--l2`。标签上限为 220px。隐藏的窗格（`.sf-paused`）会关闭按下缩放和过渡效果。
 
 ## `pager`
 
 位于分页表格或列表下方的控件。你发送当前页和计数，Tern 绘制三种外观之一，并在用户翻页时通知你。当视图只显示较大内容的一部分时使用：`range`（默认）是紧凑的表格页脚；`pages` 允许用户跳转到某页；`more` 则在用户请求更多内容时逐步扩展列表（日志、动态流、提交记录）。
 
-- **`range`**：等宽字体显示 “12–24 of 312”，计数突出、文字较暗，后接合并为一个 28px 胶囊的 ‹ ›。全宽布局（`col` 或区域的 `main`）中，箭头靠右；放在 `row` 中时宽度与内容一致。到达边界时，相应箭头禁用。
+- **`range`**：“12–24 of 312”中的数字等宽，计数突出、文字较暗，后接合并为一个 28px 胶囊的 ‹ ›。全宽布局（`col` 或区域的 `main`）中，箭头靠右；放在 `row` 中时宽度与内容一致。到达边界时，相应箭头禁用。
 - **`pages`**：‹ 1 2 3 4 5 … 26 ›，当前页显示为强调色胶囊。超过七页后，条带始终有七个槽位：第一页和最后一页、当前页及其相邻页，以及每段省略页对应的“…”（`1 2 3 4 5 … 26`、`1 … 12 13 14 … 26`、`1 … 22 23 24 25 26`）。每个槽位宽度按最大页码设置，因此翻页时箭头不会移动。页数达到数千时条带会很宽（四位数页码约 440px）；此时优先使用 `range`。
 - **`more`**：位于细线下方的简洁居中行（类似表格行），其中强调色胶囊显示 “Show 50 more”，旁边的暗色文字显示 “· 262 left”。紧接列表或表格放置，作为其底部收尾。此处 `page` 表示已加载的页数：`size = 50`、`total = 312` 时，第 1 页表示已显示 50 项、还有 262 项。最后一页只提供剩余数量（“Show 12 more”）；没有剩余内容时，该行显示 “All 312 shown” 且不发送事件。
 
@@ -913,8 +929,8 @@ ui.node("col", { key = "log" }, {
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-lists-pager.light.png" srcset="../assets/figures/elements-lists-pager.light.png 2x" alt="三种分页器：左侧等宽显示 13–24 of 312 rows，右侧是组合的上一页和下一页胶囊；编号页码 1 2 3 4 5 … 26，两侧是无底色箭头，3 位于强调色胶囊中；以及一个三行 deployments 表格，底部有居中的强调色 Show 50 more 胶囊，旁边弱化显示 262 left">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-lists-pager.dark.png" srcset="../assets/figures/elements-lists-pager.dark.png 2x" alt="三种分页器：左侧等宽显示 13–24 of 312 rows，右侧是组合的上一页和下一页胶囊；编号页码 1 2 3 4 5 … 26，两侧是无底色箭头，3 位于强调色胶囊中；以及一个三行 deployments 表格，底部有居中的强调色 Show 50 more 胶囊，旁边弱化显示 262 left">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-lists-pager.light.png" srcset="../assets/figures/elements-lists-pager.light.png 2x" alt="三种分页器：左侧显示 13–24 of 312 rows，数字等宽，右侧是组合的上一页和下一页胶囊；编号页码 1 2 3 4 5 … 26，两侧是无底色箭头，3 位于强调色胶囊中；以及一个三行 deployments 表格，底部有居中的强调色 Show 50 more 胶囊，旁边弱化显示 262 left">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-lists-pager.dark.png" srcset="../assets/figures/elements-lists-pager.dark.png 2x" alt="三种分页器：左侧显示 13–24 of 312 rows，数字等宽，右侧是组合的上一页和下一页胶囊；编号页码 1 2 3 4 5 … 26，两侧是无底色箭头，3 位于强调色胶囊中；以及一个三行 deployments 表格，底部有居中的强调色 Show 50 more 胶囊，旁边弱化显示 262 left">
 <figcaption>三种外观：<code>range</code>（默认）、<code>pages</code>，以及在表格底部收尾的 <code>more</code>。</figcaption>
 </figure>
 
@@ -954,7 +970,7 @@ ui.node("col", { key = "log" }, {
 
 | `variant` | 外观 | 用途 |
 | --- | --- | --- |
-| `range` | “12–24 of 312”（等宽、等宽数字）以及组合为胶囊的 ‹ › | 表格或列表页脚；默认值 |
+| `range` | “12–24 of 312”（等宽数字）以及组合为胶囊的 ‹ › | 表格或列表页脚；默认值 |
 | `pages` | ‹ 1 2 [3] 4 5 … 26 ›，当前页为强调色胶囊，稳定的七槽窗口 | 用户需要跳转页码时（搜索结果、文档索引） |
 | `more` | “Show 50 more · 262 left”，居中且简洁；结束时显示 “All 312 shown” | 按需增长的列表（日志、动态流、历史记录） |
 
@@ -980,7 +996,7 @@ ui.node("col", { key = "log" }, {
 | 页码胶囊 | `.sf-pager-list`、`.sf-pager-pg`、`.sf-pager-pg.on`、`.sf-pager-pg.gap`、`.sf-pager-pg.busy` |
 | more 行 | `.sf-pager-more`（`.busy`）、`.sf-pager-ic`、`.sf-pager-left`、`.sf-pager-done` |
 
-文字使用 `--sans`，数字使用 `--mono` 和等宽数字（适用于任何区域）。箭头和胶囊高 28px，圆角为 `--r-ctl`；悬停时增加 `--l1`，按下时立即缩小并随后恢复。当前胶囊使用 13% 的 `--accent` 色调和 24% 边框显示 `--accent-ink`；禁用箭头为 `--t4`。more 胶囊悬停时显示 `--accent-ink` 和 10% `--accent` 色调。减少动态效果和 `.sf-still` 下会停止过渡。
+所有区域的文字和数字都使用 `--sans`，数字等宽。箭头和胶囊高 28px，圆角为 `--r-ctl`；悬停时增加 `--l1`，按下时立即缩小并随后恢复。当前胶囊使用 13% 的 `--accent` 色调和 24% 边框显示 `--accent-ink`；禁用箭头为 `--t4`。more 胶囊悬停时显示 `--accent-ink` 和 10% `--accent` 色调。
 
 ## `picker`
 
@@ -991,14 +1007,21 @@ ui.node("col", { key = "log" }, {
 ### 布局与行为
 
 - **大小。** `size = "lg"`（默认）是顶部居中的面板，最大 1120×760px，距顶部 28px。`"md"` 是命令面板大小的面板，最大宽 680px、高 540px，距顶部 72px；高度只按行数所需决定（`query` 缩小结果时仍保持高度）。`"screen"` 填满 surface，不显示背景遮罩、圆角或阴影。
-- **窄面板。**宽度低于 760px 时，范围列会折叠为标题按钮（`.narrow`），其菜单发送相同的 `scope` action，副标题隐藏。低于 980px 时，侧边预览会移到列表下方（`.pv-below-auto`）；低于 640px 时，预览和计数都隐藏（`.pv-hide`）。`md` 面板仅在没有 `query` 时显示副标题：此时标题和副标题上下排列在标题栏中。
+- **从编辑框向上展开。** 设有 `anchor = "composer"` 的 `md` 面板（`.at-composer`）向上展开，宽度为编辑框的三分之二（至少 520px），左边缘与编辑框（`composerPart = "composer"` 的节点）对齐，底边高出编辑框顶边 8px，高度最多 380px，且不超过上方可用空间。如果所有行需要的高度超过上方空间，而下方空间更大（例如新会话中的编辑框位置较高），面板就改从编辑框底部向下展开（`.drop`）。未绘制编辑框时，以及在手机上（下文的内联范围栏除外），面板位置与未设置 `anchor` 时相同。
+- **跟随插入光标。** 设置 `anchor = { caret = "<editor id>" }` 后，面板会像补全列表一样显示在该编辑器的光标行旁。面板左边缘在光标左侧 16px 处；行下方放得下时，面板顶边在该行下方 4px 处，否则底边在该行上方 4px 处。未绘制光标时，面板按上述方式从编辑框向上展开。
+- **平铺。** `layout = "tiles"` 将条目从左到右绘制成图块，面板宽度刚好容纳这些图块（`.pk-tiles`、`.pk-cell`）。每块显示 `icon`（`data-icon` 是实际绘制的图标名，`git-branch` 对应 `branch`）和 `label`，其余事实项则以低对比度小字显示在后面。第一列的事实项是图块的简称。若图块总宽超过 surface 能容纳的最大面板宽度，标签会先换成简称（`.tf-short`），再缩减到只剩图标（`.tf-icon`），空间足够后再恢复。`selected` 图块会高亮（`.sel`），指针下的图块也会高亮（`.hot`）。图块下方的一行（`.pk-tdesc`）显示悬停图块的简称和 `detail`；没有悬停图块时显示选中图块的信息。点击图块和点击行一样会发送 `select`。内联（`modal = false`）平铺选择器打开时，编辑器中的 ←/→ 由你处理，就像所有内联选择器的 ↑/↓ 一样。
+- **范围栏。** 为带 `anchor` 的面板设置 `search = "bar"`（`.sq-bar`）后，搜索和范围会移到面板外。不再显示标题行和范围列，改在面板与锚定目标之间显示一条栏：面板向上展开时栏在下方，向下展开时栏在上方。若 `anchor` 指向光标，面板和范围栏也按 `"composer"` 的方式定位，紧邻编辑框并与其左边缘对齐，这样即使草稿文字和光标移动，范围栏也能保持原位。面板和范围栏与编辑框等宽（最小 520px，最大 820px）。栏中先是胶囊形搜索框（`.pk-sb-pill`：显示 `query`，为空时显示 `placeholder`；内联选择器不在此处绘制光标，光标在编辑器中），后面每个范围各有一个圆形按钮（`.pk-sb`：显示 `icon`，没有图标时显示标签首字，以及 `dot`；工具提示显示标签和 `count`）。当前 `scope` 不在按钮之列：其图标取代胶囊开头的搜索图标，`count` 显示在末尾，外环使用该范围的颜色（`--pk-c`，默认为强调色，除非样式表为该范围的 `data-icon` 指定了颜色）。按钮从当前范围之后的范围开始循环排列，保证第一个按钮始终是下一个范围。若胶囊宽度不足 132px，就从行尾开始裁掉按钮。输入 `query` 时，胶囊占满整栏，不显示按钮，因此要在输入前选好范围。胶囊和按钮像一团流体：`scope` 改变时，新范围的按钮融入胶囊，其余按钮靠拢，旧范围的按钮从行尾冒出。若动画中途再次切换，就从当前位置继续。输入查询时，按钮收进胶囊；清空查询后，按钮重新出现。不支持 `"bar"` 的旧版 Tern 在标题栏绘制搜索框，并以范围菜单显示各个范围。未设置 `anchor` 时按 `"head"` 显示；手机上也一样，内联选择器（`modal = false`）除外。
+  - **在手机上，** 设置了 `search = "bar"` 的内联选择器（`modal = false`）会保留这种形态，不会变成手机版面板（`.pk-tap`）。无论编辑框处于折叠状态还是在键盘上方展开，面板和范围栏都向上展开，宽度为屏幕宽度减去 8px，绝不遮挡编辑框。行高 44px，范围栏和按钮高 40px，会裁掉使胶囊宽度不足 220px 的按钮。轻点行会先发送 `select`，再发送 `activate`；轻点按钮会发送 `scope` 操作。编辑器显示完整文本。
+  - **在栏中输入。** 设置 `anchor = { caret = id, query = { from, to } }` 后，用户在范围栏中输入查询（`.sq-held`）。`from` 和 `to` 是该编辑器 `text` 中的 UTF-16 偏移量，界定 `query` 对应的文本（在 omp 中为 `@` 之后到光标处的内容）。编辑器不绘制这段文字和光标，胶囊则绘制查询文本及其后的光标。若查询文本长于胶囊，就显示末尾部分。文本和按键仍由你管理：每一帧只要更改了文本，都要一并发送范围。关闭选择器或移除范围后，编辑器就会重新绘制全部文本。只有范围栏使用这个范围；`search` 为其他值时，以及在手机上，编辑器都显示完整文本。
+- **独立侧边预览。** 为带 `anchor` 的 `md` 面板设置 `preview = "aside"`（`.pv-aside`）后，预览会从面板内移到旁边一张独立的玻璃卡片上。卡片距面板 10px，位于图层中面板两侧空间较大的一侧（相等时选右侧；在左侧时卡片带 `.aside-l`）。卡片与面板靠近锚点的一边对齐：面板向上展开时底边对齐，向下展开时顶边对齐。卡片与面板等高，在面板所在位置的可用空间内至少高 260px，宽度根据面板旁的空间在 300–480px 之间调整。侧边空间不足 300px 或没有子项时，卡片隐藏（`.aside-off`，子项保持挂载）。其中的散点图（`chart` 的 `kind = "scatter"`，参见[进度与动态效果](motion.md#chart)）会填满卡片。卡片内的点击会传给子项，选择器保持打开。未设置 `anchor` 时按 `"side"` 显示；手机上不显示预览。不支持 `"aside"` 的旧版 Tern 使用 `md` 面板的默认设置，不显示预览。
+- **窄面板。** 宽度低于 760px 时，范围列会折叠为标题按钮（`.narrow`），其菜单发送相同的 `scope` 操作（`rail` 保留），副标题隐藏。低于 980px 时，侧边预览会移到列表下方（`.pv-below-auto`）；低于 640px 时，预览和计数都隐藏（`.pv-hide`）。`md` 面板仅在没有 `query` 时显示副标题：此时标题和副标题上下排列在标题栏中。
 - **行**按布局使用固定高度进行虚拟化：`rows` 为 36px、`cards` 为 54px、`timeline` 为 26px（`node = "user"` 时为 34px）、`tree` 为 24px；分组标题高 32px。一个选择标记栏（`.pk-selbar`）会在行间滑动。第一个可见行所属分组固定在顶部（`.pk-sticky`）。匹配的 `hits` 会在标签中以粗体显示，不使用 `list` 的色调。
 - **保持选择在视野中。**打开面板、布局变化、`selected` 变化，以及选择当前可见时行发生变化，都会让列表滚动到选中项。用户滚离列表后，更新不会改变其位置。
 - **事实列**从最低 `priority` 开始隐藏，直到标签保留 260px 宽度。`text` 列会在标签剩余空间内扩展以适应最宽的值（最大 320px）；在任何列隐藏之前会先缩回默认宽度。值仍被截断时，事实列工具提示会显示完整内容。
 - **标题栏 `esc`。**只有当没有操作在 `keys` 中包含 `"esc"` 或 `"escape"` 时，标题栏的 `esc` 按键帽才显示；对应操作栏按钮会取代它。
 - **操作栏折叠。**按钮溢出时，绑定 Escape 的操作（除非它是 `primary`）会移入标题栏的 `esc` 按钮（`.fold-esc`），随后根节点也会添加 `.fold-keys`；宽度恢复时会展开。
 - **按钮只显示标签。**操作栏按钮显示操作名称；按键放在工具提示中（`Select  ⏎`），不绘制在按钮上。确认条的按钮响应 ⏎ 和 esc，但不绘制按键。Omp 的 Console 聊天样式会在 TUI 按键说明中再次绘制按键。
-- **动态效果。** 面板会播放进入动画，变更行会依次进入（最多 8 行，间隔 24ms），计量条事实项首次显示时从零宽增长。在 `.sf-still` 或 `prefers-reduced-motion` 下会关闭这些效果。
+- **动态效果。** 面板会播放进入动画，变更行会依次进入（最多 8 行，间隔 24ms），计量条事实项首次显示时从零宽增长。
 
 **构建：**`tern.ui.node("picker", props, preview_children)`。没有专用 builder。
 
@@ -1007,8 +1030,8 @@ ui.node("col", { key = "log" }, {
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
 | `size` | `"md"` \| `"lg"` \| `"screen"` | `"lg"` | 面板大小（见上文）。其他值回退为 `"lg"` |
-| `layout` | `"rows"` \| `"cards"` \| `"timeline"` \| `"tree"` | `"rows"` | 行模板。`cards` 将 `detail` 单独放在一行；`timeline` 为每行绘制一个节点；`tree` 绘制深度辅助线和展开箭头 |
-| `preview` | `"side"` \| `"below"` \| `"none"` | `"side"`，`md` 时为 `"none"` | 预览窗格的位置 |
+| `layout` | `"rows"` \| `"cards"` \| `"timeline"` \| `"tree"` \| `"tiles"` | `"rows"` | 行模板。`cards` 将 `detail` 单独放在一行；`timeline` 为每行绘制一个节点；`tree` 绘制深度辅助线和展开箭头；`tiles` 从左到右绘制条目（见上文） |
+| `preview` | `"side"` \| `"below"` \| `"none"` \| `"aside"` | `"side"`，`md` 时为 `"none"` | 预览窗格的位置。`"aside"`：在设有锚点的 `md` 面板旁显示独立卡片（见上文）；未设置 `anchor` 时按 `"side"` 显示，手机上隐藏 |
 | `title` | Spans | none | 标题（不是通用工具提示）。未设置时，标题栏只显示图标和搜索（`.no-title`）；面板的无障碍名称回退为 `placeholder`，否则为 `noun` |
 | `subtitle` | Spans | none | 标题的第二部分 |
 | `icon` | `string` | 列表图标 | 标题栏图标名称 |
@@ -1016,11 +1039,14 @@ ui.node("col", { key = "log" }, {
 | `cursor` | `number` | `query` 末尾 | `query` 中光标位置，以 UTF-16 单位计 |
 | `placeholder` | `string` | `"Search <noun>…"` | 搜索占位文字 |
 | `noun` | `string` | `"items"` | 对行内容的称呼，用于占位文字和空状态文本 |
+| `anchor` | `"composer"` \| `{ caret = string, query = { number, number } }` | 无 | `"composer"` 使 `md` 面板从编辑框向上展开；`{ caret = id }` 将面板放到该编辑器的光标行旁（见上文）。可选的 `query` 用 UTF-16 偏移量 `{ from, to }` 指定该编辑器 `text` 中作为选择器 `query` 输入的部分。范围栏会代替编辑器显示这部分文本（见上文） |
+| `density` | `"regular"` \| `"snug"` | `"regular"` | `"snug"`（`.snug`）：`rows` 行高 30px，`cards` 行高 48px，分组标题高 26px，标题栏、搜索行、图标栏和 `level` 行也相应收紧，然后将面板内容缩放至 0.92 倍（CSS `zoom`，包括文字）。手机上忽略 |
+| `search` | `"head"` \| `"list"` \| `"bar"` | `"head"` | `"list"`（`.sq-list`）去掉标题行：搜索图标和查询文本放在列表顶部的列标题行开头，计数和 `esc` 隐藏（背景遮罩仍发送退出操作），`head` 操作移到 `rail` 顶部。`"bar"`（`.sq-bar`）把搜索和范围放入锚定面板旁的栏中（见上文）。手机上忽略，内联选择器的 `"bar"` 除外 |
 | `focus` | `"list"` \| `"scopes"` \| `"tabs"` \| `"strip"` \| `"preview"` | `"list"` | 由按键驱动的部分；在 `.pk-sheet` 上设置 `.f-<focus>`。只有 `list` 显示光标；其他部分会为活动范围、活动标签、选中的 strip 胶囊或预览窗格显示环形标记 |
 | `state` | `"ready"` \| `"loading"` \| `"error"` | `"ready"` | `loading` 显示 8 行骨架和 `…` 计数；`error` 在警报卡片中显示 `message`。设置 `.st-loading` / `.st-error` |
 | `message` | Spans | none | `state = "error"` 时的错误卡片文本 |
 | `empty` | Spans | `"No <noun> yet"` | 没有行且 `query` 为空时显示的文本 |
-| `total` | `number` | none | 目录大小；与显示行数不同时，计数显示 `"<shown> of <total>"` |
+| `total` | `number` | none | 目录大小；与显示行数不同时，计数显示 `"<shown> of <total>"`（设置了 `window` 时，`<shown>` 为 `window.size`） |
 
 ### 行：`items`、`order`、选择
 
@@ -1030,7 +1056,8 @@ ui.node("col", { key = "log" }, {
 | `itemsAdd` | `{ PickerItem }` | none | 按 `id` 添加到目录（或替换目录项）的条目 |
 | `itemsDel` | `{ string }` | none | 从目录中删除的条目 id |
 | `order` | `{ string \| {group, label, count?} }` | `items` 顺序 | 按顺序显示的内容：条目 id（未知 id 会跳过）和分组标题。带 `group` 字段的任意表都是分组标题；它显示 `label` 和可选 `count`（数字按千位分隔） |
-| `selected` | `string` | none | 选中条目的 id：用于选择标记栏和 `aria-activedescendant` |
+| `window` | `{at, size}` | 无 | `order` 表示长度为 `size`（最多 1,048,576）的列表中索引为 `at … at + #order - 1` 的条目（从 0 开始），只含条目 id（需要 `window` 功能）。Tern 为整个列表布局，`order` 未涵盖的条目以骨架行占位，高度与 `order` 的第一个条目相同（`order` 为空时按不含详情行的条目计算）。骨架行不接受点击或选择，进入视野时 Tern 会发送 `range`。在同一列表中移动窗口（`size` 相同，移动前后都已加载的各条目 id 不变）时，各行保持原位：不播放进入动画，也不滚回选中项。`tiles` 和 `flow = "up"` 忽略此属性 |
+| `selected` | `string` | none | 选中条目的 id：用于选择标记栏和 `aria-activedescendant`。设置了 `window` 时，选中项可以在窗口之外，此时不会显示选中状态，直到窗口包含该项。因此每次移动选中项时，也要移动窗口以包含它 |
 | `current` | `{ string }` | `{}` | 以勾选标记为当前项的条目 id（`.cur`）；只要有任一当前项，每一行都会保留勾选位置（`.has-cur`） |
 | `hits` | `{ [id]: { {from, to} } }` | none | 每个条目 id 的匹配范围：位置 `{from, to}` 对（JSON `[[0, 2]]`），表示标签纯文本中的 UTF-16 `[from, to)` 偏移；覆盖条目自身的 `hits` |
 | `columns` | `{ Column }` | `{}` | 事实列，最多 8 列 |
@@ -1047,7 +1074,7 @@ ui.node("col", { key = "log" }, {
 | `role` | `string` | 未设置 `icon` 时，根据 role 名称选择前置图标 |
 | `mark` | `{text, seed?, icon?}` | 头像：Tern 有对应图标时使用 `icon`（模型提供方 logo 使用 `provider:<id>`，参见 [图标名称](data.md#图标名称)），否则使用 `text` 的前两个非空格字符作为首字母，并以 `seed`（默认 `text`）生成渐变；优先于 `icon` |
 | `dot` | tone name | 没有 mark 或 icon 时作为前置状态点，否则作为角标点（`tree` 中不显示）。`timeline` 中不绘制。在 `tree` 中，`"accent"` 会点亮深度辅助线 |
-| `mono` | `boolean` | 标签使用等宽字体 |
+| `mono` | `boolean` | 标识符标签：使用等宽数字，路径拆分为目录和名称 |
 | `facts` | `{ [column id]: number \| Spans }` | 列值。数字使用紧凑格式（`272k`、`1.6M`）；`bar` 列的 0–1 数字表示计量条；`elapsed` 列数字表示经过的毫秒数，从条目到达时开始由终端计时（`12.3s`、`2m12s`、`1h5m`、`3d2h`） |
 | `badges` | `{ {text, tone?, title?} }` | 标签后最多显示 3 个徽章，之后显示 `+N` 徽章，其工具提示列出其余内容 |
 | `chips` | `{ {text, on?, auto?, dot?} }` | 徽章后的角色胶囊；`dot` 是命名点颜色的 span token |
@@ -1074,15 +1101,17 @@ ui.node("col", { key = "log" }, {
 | 属性 | 类型 | 含义 |
 | --- | --- | --- |
 | `scopes` | `{ {id, label, group?, mark?, icon?, dot?, count?, disabled?} }` | 左侧的垂直范围列；`mark` 的结构与条目的 `mark` 相同，且优先于 `icon`。连续且 `group` 相同的范围共用标题；从有分组变为无分组时显示分隔线。`disabled`（true 或原因）会添加锁和工具提示，但仍发送 action |
+| `scopeStyle` | `"column"` \| `"rail"` | `"column"`（默认）为带标签的列；`"rail"`（`.sc-rail`）为宽 52px 的图标和标记栏，每个范围的工具提示显示其标签和计数。当前范围带有强调色，面板边缘还有一条标记；`group` 变化时绘制短细线而非标题 |
 | `scope` | `string` | 活动范围 id |
 | `tabs` | `{ {id, label, count?} }` | 列表上方的标签行：最多 4 个标签时为分段控件，更多时为胶囊 |
 | `tab` | `string` | 活动标签 id |
 | `strip` | `{label?, items = { {id, label, on?, dot?} }, selected?}` | 操作栏上方的一行切换胶囊；`on` 会勾选胶囊，`selected` 会为其描边 |
-| `actions` | `{ {id, label?, keys?, primary?, end?, danger?, on?, disabled?} }` | 操作栏；`label` 默认使用 `id`。次要操作位于左侧，`end` 项位于右侧，`primary` 项最后显示在角落。`keys` 会在按钮工具提示中显示其按键（`Label  keys`）；`keys` 含 `"escape"` / `"esc"` 的操作会由背景遮罩和标题栏 `esc` 触发。`on` 表示按下状态。`disabled`（true 或原因）会使按钮变暗（`.off`，原因为工具提示），点击不会发送事件 |
+| `level` | `{label, steps = { {id, label} }, value, detail?, icon?, keys?, disabled?}` | 操作栏上方的分档滑块，独占 44px 高的一行（模型切换器中的思考强度）。先显示 `label`（也可改用 `icon`，此时标签用作工具提示），随后是胶囊形轨道，填充到 `value` 对应的档位（从低到高，每档一个点）。中间的玻璃标签显示档位名称（后面以低对比度显示 `detail` 注释），由 `effort` 图标的圆环和小写标签组成，从上一档的样式平滑变形而来。名称在图标档位表内的档位显示对应图案（`off` … `max`，或虚线的 `auto`），其他档位按热度显示相应图案。填充使用 `flux()` 着色器，随档位升高而升温（`data-heat` 按值所在位置取 0–5）：起初为静止的灰色，依次变为天蓝、蓝、紫和品红，光流越来越快，从中档起出现光丝和呼吸光晕，最高档则有火焰和火花。按下并拖动时显示指针下的档位。`keys` 在轨道的工具提示中列出你为切换档位绑定的按键。`disabled`（true 或原因）会锁定滑块，原因显示在工具提示中 |
+| `actions` | `{ {id, label?, keys?, primary?, end?, danger?, on?, disabled?, head?, icon?} }` | 操作栏；`label` 默认使用 `id`。栏中没有操作时隐藏操作栏。`head` 操作改为在标题栏的 `esc` 前显示为 26px 的纯图标按钮（使用 `icon`，否则用标签首字），工具提示显示标签和按键；它绝不会充当退出操作。次要操作位于左侧，`end` 项位于右侧，`primary` 项最后显示在角落。`keys` 会在按钮工具提示中显示其按键（`Label  keys`）；`keys` 含 `"escape"` / `"esc"` 的操作会由背景遮罩和标题栏 `esc` 触发。`on` 表示按下状态。`disabled`（true 或原因）会使按钮变暗（`.off`，原因为工具提示），点击不会发送事件 |
 
 空状态且没有查询时，`keys` 包含 `"tab"` 的第一个操作会显示为按钮；错误状态下则显示 `id = "retry"` 的操作。
 
-**子项：**预览内容。子项绘制在 `.pk-pv-slot` 中；没有子项时，窗格显示 “Nothing to preview”。`preview = "none"` 会隐藏窗格。
+**子项：** 预览内容。子项绘制在 `.pk-pv-slot` 中；没有子项时，窗格显示“Nothing to preview”（独立侧边卡片则会隐藏）。`preview = "none"` 会隐藏窗格。`focus` 为 `"preview"` 时，为按键导航到的子项设置 `focused = true`。每次移动焦点，窗格都会滚动一次，让该子项进入视野（仍可自由使用滚轮滚动）。未设置 `focused` 时，omp 通过角色 `omp.picker.block.focused` 标记该子项。
 
 ### 事件
 
@@ -1092,16 +1121,19 @@ ui.node("col", { key = "log" }, {
 | --- | --- |
 | 点击一行 | `{ev = "select", id, item}` |
 | 点击已选行、上次点击的行，或双击一行 | `{ev = "activate", id, item}`（每次双击发送一次；禁用行永不触发） |
-| 点击范围，或在窄屏范围菜单中选择范围 | `{ev = "action", id, act = "scope", value = <scope id>}` |
+| 点击范围、在窄屏范围菜单中选择范围，或点击范围栏中的按钮 | `{ev = "action", id, act = "scope", value = <scope id>}` |
+| 点击范围栏胶囊中当前范围的图标 | 同样发送 `scope` 操作，携带当前范围的 id；你可以清除或保留该范围 |
 | 点击标签 | `{ev = "action", id, act = "tab", value = <tab id>}` |
 | 点击 strip 胶囊 | `{ev = "action", id, act = "strip", value = <chip id>}` |
-| 点击操作栏按钮 | `{ev = "action", id, act = <action id>}` |
+| 在另一个档位松开 `level` 滑块 | `{ev = "action", id, act = "level", value = <step id>}` |
+| 点击操作栏或标题栏中的操作按钮 | `{ev = "action", id, act = <action id>}` |
 | 点击背景遮罩或标题栏 `esc` | `{ev = "action", id, act = <escape action id or "close">}` |
 | 确认条按钮 | `act = <confirm.act or "confirm">`，或 `act = "cancel"` |
 | 空状态中的 `Clear search` | `{ev = "action", id, act = "clear"}` |
 | 空状态或错误状态按钮 | `{ev = "action", id, act = <that action's id>}` |
+| 滚动使 `window` 的占位行进入视野 | `{ev = "range", id, from, to}`：已挂载的条目，包括视野外预渲染的部分（使用整个列表的索引，含 `from`，不含 `to`）。每个区间发送一次；请用覆盖该区间的 `window` 响应 |
 
-分组标题不发送事件。按键由你处理：在 `key` 中处理。
+分组标题和占位行不发送事件。按键由你处理：在 `key` 中处理。
 
 ### 样式
 
@@ -1115,9 +1147,10 @@ ui.node("col", { key = "log" }, {
 			<button class="pk-scopebtn" data-pk="menu"></button>
 			<div class="pk-search"><span class="q">son</span><span class="caret"></span></div>
 			<span class="pk-count">12 of 140</span>
+			<span class="pk-hacts"><button class="pk-hact on" data-pk="act" data-v="task" aria-pressed="true"></button></span>
 			<button class="pk-esc" data-pk="act" data-v="close"><span class="kbd">esc</span></button>
 		</div>
-		<div class="pk-body">
+		<div class="pk-body"><!-- .sf-picker.sc-rail: the scopes as a rail; .at-composer: rising from the composer -->
 			<div class="pk-scopes" role="tablist">
 				<div class="pk-sgh">Providers</div>
 				<div class="pk-scope nav-row on" data-pk="scope" data-v="all">…</div>
@@ -1158,18 +1191,20 @@ ui.node("col", { key = "log" }, {
 | 目标 | 选择器 |
 | --- | --- |
 | 节点 | `.sf-picker`、`.sf-picker[data-id=…]`、`[data-role=…]` |
-| 尺寸、布局、预览 | `.sz-md` `.sz-lg` `.sz-screen`、`.lay-rows` `.lay-cards` `.lay-timeline` `.lay-tree`、`.pv-side` `.pv-below` `.pv-none` |
+| 尺寸、布局、预览 | `.sz-md` `.sz-lg` `.sz-screen`、`.lay-rows` `.lay-cards` `.lay-timeline` `.lay-tree` `.lay-tiles`、`.pv-side` `.pv-below` `.pv-none` `.pv-aside`（卡片隐藏时为 `.aside-off`） |
+| 图块 | `.pk-tiles`、`.pk-cell`、`.pk-cell.sel/.hot/.off`、`.pk-cell[data-icon=…]`、`.pk-cell-ic`、`.pk-cell-l`、`.pk-cell-s`、`.pk-cell-n`、`.pk-tdesc .k/.d`、`.tf-short`、`.tf-icon`（内部实现，可能变化） |
 | 宽度状态 | `.narrow`、`.pv-below-auto`、`.pv-hide`、`.fold-esc`、`.fold-keys`、`.h0`–`.h7`（隐藏列） |
 | 内容状态 | `.no-title`、`.no-query`、`.has-cur`、`.st-loading`、`.st-error` |
 | 背景遮罩、面板 | `.pk-dim`、`.pk-sheet`、`.pk-sheet.f-<focus>`（内部实现，可能变化） |
 | 标题栏 | `.pk-head`、`.pk-ic`、`.pk-title .t`、`.pk-title .sub`、`.pk-search .q/.ph/.caret`、`.pk-count`、`.pk-esc`、`.pk-scopebtn`（内部实现，可能变化） |
 | 范围 | `.pk-scopes`、`.pk-scope`、`.pk-scope.on`、`.pk-scope.dis`、`.pk-sgh`、`.pk-ssep`、`.pk-lock`（内部实现，可能变化） |
+| 范围栏 | `.sq-bar`、`.sq-held`（范围栏显示锚定编辑器的 `query` 范围）、`.pk-sbar`、`.pk-sbar.scoped`、`.pk-sbar[data-icon=…]`（当前范围的图标）、`.pk-sb-pill`、`.pk-sb-lead`、`.pk-sb-n`、`.pk-sb`、`.pk-sb[data-icon=…]`、`.pk-sb.off`（在胶囊中或已裁掉），主体各层为 `.pk-sb-body` `.pk-sb-rim` `.pk-sb-ring`；用 `query` 筛选时节点带有 `.filtering`（内部实现，可能变化） |
 | 标签 | `.pk-tabs.seg` / `.pk-tabs.chips`、`.pk-tab`、`.pk-tab.on`、`.pk-tab .n`（内部实现，可能变化） |
 | 行 | `.pk-row`、`.pk-row.sel`、`.pk-row.cur`、`.pk-row.off`、`.pk-row.grp`、`.pk-row[data-v=…]`、`.pk-row[data-tone=…]`、`.pk-row[data-node=…]`、`.pk-row.arr-a/.arr-b`（进入中）（内部实现，可能变化） |
 | 行组成部分 | `.pk-lead`、`.pk-mark`、`.pk-mark.logo`（图标标记）、`.pk-dot`、`.pk-dot.corner`、`.pk-node.n-<node>`、`.pk-guides .pk-g`、`.pk-chev`、`.pk-label`、`.pk-label.mono.path .dir/.name`、`.pk-tags`、`.pk-badge`、`.pk-chip`、`.pk-detail`、`.pk-facts`、`.pk-fact.c<i>.f-<format>`、`.pk-meter`、`.pk-cur`、`.pk-gl`、`.pk-gc`（内部实现，可能变化） |
 | 选择、固定标题、确认 | `.pk-selbar`、`.pk-sticky`、`.pk-rows.confirming`、`.pk-confirm`、`.pk-ct`（内部实现，可能变化） |
 | 状态 | `.pk-state.loading .pk-sk`、`.pk-state.error .pk-err`、`.pk-state.empty .pk-empty`（内部实现，可能变化） |
-| 预览 | `.pk-pv`、`.pk-pv-empty`、`.pk-pv-slot`（内部实现，可能变化） |
+| 预览 | `.pk-pv`、`.pk-pv-empty`、`.pk-pv-slot`；独立侧边卡片为 `.pv-aside .pk-pv`（位于面板左侧时带 `.aside-l`），与面板同级，尺寸由 `--pk-ax`、`--pk-aw`、`--pk-ae`、`--pk-ah` 控制（内部实现，可能变化） |
 | Strip、操作栏 | `.pk-strip`、`.pk-strip-l`、`.pk-schip`、`.pk-bar`、`.pk-btn`、`.pk-btn.primary/.danger/.on/.off/.esc`（内部实现，可能变化） |
 | 筛选命中 | `.sf-picker mark.sf-mark` |
 

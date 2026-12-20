@@ -10,8 +10,8 @@
 | [`elapsed`](#elapsed) | `tern.ui.node("elapsed", …)` | 实时计时器或倒计时（`12.3s`、`4:05`） |
 | [`rate`](#rate) | `tern.ui.node("rate", …)` | 平滑过渡到每个新值的数值（`42.3 tok/s`） |
 | [`progress`](#progress) | `tern.ui.progress(value, label)` | 确定或不确定进度条 |
-| [`meter`](#meter) | `tern.ui.meter(value, label)` | 以条形、圆环或块网格显示数值或堆叠部分 |
-| [`chart`](#chart) | `tern.ui.bars(…)`, `tern.ui.spark(…)` | 热力图、条形图、迷你折线图、随时间变化的折线或面积图（一个或多个系列），或份额环形图 |
+| [`meter`](#meter) | `tern.ui.meter(value, label)` | 以条形、圆环或块网格显示数值或堆叠部分，或以波形显示实时电平 |
+| [`chart`](#chart) | `tern.ui.bars(…)`, `tern.ui.spark(…)` | 热力图、条形图、迷你折线图、随时间变化的折线或面积图（一个或多个系列）、份额环形图，或带前沿线的散点图 |
 | [`effort`](#effort) | `tern.ui.node("effort", …)` | 随思考力度等级填充的圆环 |
 
 所有这些 kind 都没有子节点：传入的子节点会被 Tern 忽略。它们都接受 [元素](index.md) 中描述的通用 props（`id`、`role`、`tone`、`title`、`aria`、`actions`、…）。
@@ -25,31 +25,13 @@
 
 时间以**经过时长**表示，而不是墙上时钟时间戳。`elapsed.age` 是构建节点时已经过去的毫秒数。Tern 将起点设为“age 到达的时间 − age”，因此重绘、延迟挂载或重新挂接后的重播仍会显示正确时间。
 
-### 隐藏、遮盖与减少动态效果
+### 隐藏或被遮盖的窗格
 
 Tern 会在每个区域（`.sf-main`、`.sf-dock`、`.sf-layer`）上设置状态类：
 
 | 类 | 条件 | 对动态效果 kind 的影响 |
 | --- | --- | --- |
-| `.sf-paused` | surface 不可见 | Spinner、shimmer 和 effort 关键帧停在当前位置；skeleton 显示普通块；Spindle 标记停在静止帧 |
-| `.sf-still` | Tern 的 Reduce Motion 设置已开启（默认跟随系统；你可以强制开启或关闭） | 与 `.sf-paused` 相同，此外还有更多影响：见下表 |
-| `@media (prefers-reduced-motion: reduce)` | 系统设置已开启 | 与 `.sf-still` 相同（Tern 的基础样式表还会将所有动画和过渡时长设为零） |
-
-有些效果不是 CSS 实现的，因此 Tern 在渲染时也会读取 Reduce Motion。此时 `meter` 或 `effort` 会立即绘制其值，不播放首次显示时的扫入效果。
-
-减少动态效果时各 kind 的表现：
-
-| 种类 | 减少动态效果时的表现 |
-| --- | --- |
-| `spinner` | 指示器停在第一帧；标签保留 |
-| `shimmer` | 以自身颜色显示普通文本，不扫光 |
-| `skeleton` | `shimmer` 和 `pulse` 显示普通柔和色块，不显示扫光带或呼吸效果；`wire` 本来就是静止的 |
-| `elapsed` | 继续计时（它是文本，不是动态效果） |
-| `rate` | 继续更新并保持平滑过渡：过渡由视图的 tick 驱动，而不是 CSS |
-| `progress` | 确定进度：系统设置启用时填充立即到位（过渡时长归零）；仅启用 `.sf-still` 时仍会在 0.3 s 内平滑过渡。不确定进度：显示不透明度为 35% 的全宽填充 |
-| `meter` | 首次显示时不增长；之后条形和圆环数值直接跳变，不做平滑过渡（`transition: none`）。除非系统设置启用，否则块单元仍会在 0.3 s 内淡入淡出 |
-| `chart` | 热力图列、条形、线、面积、点、图例和环形图分段立即出现（没有 `omp-cell`/`omp-bar`/`sf-chart-*` 入场动画）；悬停点和线立即显示，不做平滑过渡 |
-| `effort` | 不扫入或交叉淡入淡出；等级为 `max` 时会显示火焰，但不闪烁 |
+| `.sf-paused` | surface 不可见 | Spinner、shimmer 和 effort 关键帧停在当前位置；skeleton 显示普通块；Spindle 标记停在静止帧；波形计量表停止摆动 |
 
 在某个面板下方（例如模态选择器），Tern 会添加 `.sf-covered`。其中的所有动画都会停留在当前帧，直到面板消失。
 
@@ -77,7 +59,7 @@ Tern 会在每个区域（`.sf-main`、`.sf-dock`、`.sf-layer`）上设置状�
 | `dots` | 三个点依次脉动 | `sf-dot`，1.25 s，延迟 0 / 0.15 / 0.3 s |
 | `orbit` | 一个点绕着浅色圆环运行 | `sf-turn`，0.9 s，18 步 |
 
-如果 `starburst` spinner 的父级具有 `role = "omp.working"`（omp 的工作行），它会改为绘制 Stencil Spindle 标记（`span.sf-spindle`）。Tern 会原生绘制该标记，而非使用 CSS 关键帧。这是为 omp 设计的。插件也可以通过在父级上使用该 role 来调用它，但应使用文档所述的样式。
+如果 `starburst` 加载指示器的父节点是聊天中的工作行（`chatPart = "working"`，见[聊天功能](../protocol/documents.md#chat-capabilities)），它会改为绘制 Stencil Spindle 标记（`span.sf-spindle`）。Tern 会原生绘制该标记，而非使用 CSS 关键帧。omp 的工作行（`role = "omp.working"`）也以同样的方式显示该标记。
 
 **子节点：**无（忽略）。
 
@@ -146,7 +128,7 @@ return ui.col({
 | `mode` | `"classic"` \| `"kitt"` | `"classic"` | `classic` 从左向右扫过后重新开始。`kitt` 来回反弹（`animation-direction: alternate`，class `.kitt`） |
 | `palette` | 由 span token 构成的 `{ low?, mid?, high? }` | 主题文本颜色 | 三种扫光颜色。每个值的第一个 span token 会将 `--sh-lo` / `--sh-mid` / `--sh-hi` 设为 `var(--sf-c-<token>)`。使用颜色 token（`muted`、`dim`、`accent`、`info`、`success`、…）；omp 主题 token 会映射为对应 token（`toolDiffAdded` → `ins`）。缺少键、未知 token 或不代表颜色的 token（`strong`）都会回退到默认值 |
 
-每个 span 的样式 token 会成为包裹该 span 文本的 `sf-t-<token>` class。扫光会绘制在文本上，因此扫动时 span 上的颜色 token 不会显示（减少动态效果时会显示）。其他 token（如 `strong`）仍会生效。
+每个 span 的样式 token 会成为包裹该 span 文本的 `sf-t-<token>` class。扫光会绘制在文本上，因此扫动时 span 上的颜色 token 不会显示。其他 token（如 `strong`）仍会生效。
 
 **子节点：**无（忽略）。
 
@@ -214,7 +196,7 @@ return ui.node("shimmer", {
 | `pulse` | 相同色块缓慢呼吸（2 s） | 更平缓的加载状态，或同时显示多个 skeleton |
 | `wire` | 虚线细轮廓，无填充、无动态效果：即将呈现的布局线框 | 等待用户而非网络的视图（尚未选择任何内容）、类似打印草图的视图 |
 
-减少动态效果（Tern 设置或系统设置）、隐藏副本中以及暂停时，`shimmer` 和 `pulse` 都会保持静止，显示为普通柔和色块。
+在隐藏的副本中或暂停时，`shimmer` 和 `pulse` 都会保持静止，显示为普通柔和色块。
 
 `tone` 会为形状着色（例如为选中项的卡片使用 `accent` skeleton）。程序样式表设置的 shimmer `--sh-lo` / `--sh-mid` / `--sh-hi` 颜色也会应用于 skeleton。
 
@@ -276,12 +258,6 @@ TSX 写法相同：
 <img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-motion-skeleton-block.light.png" srcset="../assets/figures/elements-motion-skeleton-block.light.png 2x" alt="三个并排的高圆角块，分别为 shimmer、pulse 和 wire；下方是一个蓝色调块，旁边有三条蓝色调文本线">
 <img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-motion-skeleton-block.dark.png" srcset="../assets/figures/elements-motion-skeleton-block.dark.png 2x" alt="三个并排的高圆角块，分别为 shimmer、pulse 和 wire；下方是一个蓝色调块，旁边有三条蓝色调文本线">
 <figcaption>每种变体中由 <code>min: { h: "5lines" }</code> 设置尺寸的 <code>shape: "block"</code>；下方是带 <code>tone: "accent"</code> 和 <code>max: { w: 0.3 }</code> 的示例。</figcaption>
-</figure>
-
-<figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-motion-skeleton-still.light.png" srcset="../assets/figures/elements-motion-skeleton-still.light.png 2x" alt="头像、两条文本行和三行表格均显示为普通柔和灰色块，没有亮光带">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-motion-skeleton-still.dark.png" srcset="../assets/figures/elements-motion-skeleton-still.dark.png 2x" alt="头像、两条文本行和三行表格均显示为普通柔和灰色块，没有亮光带">
-<figcaption>减少动态效果时，<code>shimmer</code> 会保持静止，显示为普通色块。</figcaption>
 </figure>
 
 **子节点：**无（忽略）。
@@ -364,7 +340,7 @@ age 的工作方式：
 | --- | --- |
 | 节点 | `.sf-elapsed` |
 
-它没有关键帧。减少动态效果不会让它停止。
+它没有关键帧。
 
 ```lua
 local ui = tern.ui
@@ -449,7 +425,7 @@ return ui.row({ ui.text("download"), ui.node("rate", { id = "dl-rate", value = s
 | 填充 | `.sf-progress .fill`（内部结构，可能变化） |
 | 标签 | `.sf-progress .lbl`（内部结构，可能变化） |
 
-关键帧为 `sf-indet`（1.3 s，`translateX(-100%)` → `translateX(340%)`）。轨道在 `--l2` 上高 4 px。填充使用 `--tc`；未指定 tone 时使用 `--accent`。减少动态效果时，不确定进度条会变成不透明度为 35% 的全宽填充。
+关键帧为 `sf-indet`（1.3 s，`translateX(-100%)` → `translateX(340%)`）。轨道在 `--l2` 上高 4 px。填充使用 `--tc`；未指定 tone 时使用 `--accent`。
 
 ```lua
 local ui = tern.ui
@@ -469,7 +445,7 @@ return ui.col({
 
 ## `meter`
 
-以**条形**（默认）、**圆环**或**块网格**绘制的水平值。它显示一个 `value`，或显示组成整体的堆叠 `parts`（例如已用 / 缓存 / 空闲）。阈值会将其着色为 `warn` 或 `bad`。刻度（`marks`）可在轨道上标出限制值。
+用 **条形**（默认）、**圆环**、**块网格** 或 **波形** 表示数值大小。它显示一个 `value`，或显示组成整体的堆叠 `parts`（例如已用 / 缓存 / 空闲）。阈值会将其着色为 `warn` 或 `bad`。刻度（`marks`）可在轨道上标出限制值。
 
 形状由 `style` 决定。Tern 不会根据数值选择形状：
 
@@ -478,8 +454,11 @@ return ui.col({
 | `bar`（默认，也用于任何未知值） | 沿所在行扩展的圆角轨道（`flex: 1 1 60px`；在列中会横向拉伸） | 高 4 / 6 / 10 px |
 | `ring` | 从 12 点钟方向顺时针填充的 16 单位 SVG 圆环 | 12 / 16 / 24 px |
 | `blocks` | 由 8 px 方块组成的网格，共 10 列。提供 `steps` 时改为一行指定数量的细条 | 2 / 5 / 10 行（20 / 50 / 100 个单元） |
+| `wave` | 一排圆头竖条横贯整行，以水平中线为对称轴，随 `value` 上下摆动，显示实时语音或音频电平。动画由 Tern 绘制，因此只需在电平变化时发送新的 `value`。`value` 为 0 时显示一排静止的圆点 | 高 16 / 28 / 44 px |
 
-首次显示时，条形或圆环填充会在 0.6 s 内从零增长（`meter-fill`，这是 Web Animation，而非 CSS 关键帧）。之后的数值会在 0.4 s 内平滑过渡（对条形使用 `width`/`left` 的 CSS 过渡，对圆环使用 `stroke-dasharray`）。块单元不会增长；它们会在 0.3 s 内改变颜色。减少动态效果时，数值会立即绘制。
+首次显示时，条形或圆环填充会在 0.6 s 内从零增长（`meter-fill`，这是 Web Animation，而非 CSS 关键帧）。之后的数值会在 0.4 s 内平滑过渡（对条形使用 `width`/`left` 的 CSS 过渡，对圆环使用 `stroke-dasharray`）。块单元不会增长；它们会在 0.3 s 内改变颜色。波形的竖条会平滑过渡到每个新值（时间常数为 90 ms），同时有两道波沿竖条阵列传播。数值大于零时，Tern 以 30 Hz 的频率重绘波形。
+
+波形不单独绘制各部分（以各部分之和作为电平），也不绘制标记或分格。竖条由 Tern 直接绘制，不是独立元素。它们使用节点的 `--mt` 颜色，宽度（2 px，`lg` 时为 3 px）随样式表为 `.sf-mt-wave` 设置的高度而定。
 
 **构建：** `tern.ui.meter(value, label)`（参见 [UI 构建器](../reference/ui.md#meter)），或使用 `tern.ui.node("meter", { … })` 并传入下列 props。`tern.ui.test_summary(…)` 会构建带堆叠 meter 的行（参见 [UI 构建器](../reference/ui.md#test-summary)）。表格单元格也可以使用 meter（`tern.ui.meter_cell`、`meter_parts_cell`，参见 [数据](data.md)）。
 
@@ -488,7 +467,7 @@ return ui.col({
 | `value` | number 0–1 | 无 | 水平值。限制在 0–1 范围。提供 `parts` 时绘制会忽略它，但 `thresholds` 仍会使用它 |
 | `parts` | `{ { value, token?, label?, hatch? } }` | 无 | 从左至右堆叠的部分（在圆环上按顺时针方向）。见下文 |
 | `thresholds` | `{ warn?: number, bad?: number }` | 无 | `value ≥ bad` 会设置 `data-level="bad"`，否则 `value ≥ warn` 会设置 `data-level="warn"`。需要提供 `value` |
-| `style` | `"bar"` \| `"ring"` \| `"blocks"` | `"bar"` | 形状 |
+| `style` | `"bar"` \| `"ring"` \| `"blocks"` \| `"wave"` | `"bar"` | 形状。旧版 Tern 会将 `"wave"` 绘制为条形 |
 | `size` | `"sm"` \| `"md"` \| `"lg"` | `"sm"` | 参见形状表。其他值会按 `sm` 处理 |
 | `steps` | 整数 1–20 | 无 | 仅用于 `blocks`：一行恰好包含此数量的单元（`data-steps`）。超出范围的值会被忽略 |
 | `marks` | `{ { at, tone?, title?, icon? } }` | 无 | 在 `at` 处绘制刻度（0–1，必填）。见下文 |
@@ -536,6 +515,7 @@ return ui.col({
 	</div>
 	<!-- ring:   <svg class="sf-mt-ring" viewBox="0 0 16 16"><circle class="track"/><circle class="arc"/>…<line class="mark"/></svg> -->
 	<!-- blocks: <div class="sf-mt-blocks"><i class="on"></i><i class="on hatch"></i><i></i>…</div> -->
+	<!-- wave:   <span class="sf-mt-wave" aria-hidden="true"></span>  (bars painted in its box) -->
 	<span class="sf-mt-lbl">78%</span>
 	<span class="sf-mt-total">200K</span>
 </div>
@@ -552,9 +532,10 @@ return ui.col({
 | 条形刻度 | `.sf-mt-mark`、`.sf-mt-mark.icon`、`.sf-mt-mark[data-tone]`（内部结构，可能变化） |
 | 圆环 | `.sf-mt-ring`、`.sf-mt-ring .track`、`.sf-mt-ring .arc`（为空时带 `.gap`、`.sf-hidden`）、`.sf-mt-ring .mark`（内部结构，可能变化） |
 | 块网格、单元 | `.sf-mt-blocks`、`.sf-mt-blocks i`、`i.on`、`i.hatch`（内部结构，可能变化） |
+| 波形 | `.sf-mt-wave`（内部结构，可能变化）：`height` 决定竖条大小，`color` 决定竖条颜色 |
 | 标签、总数 | `.sf-mt-lbl`、`.sf-mt-total`（内部结构，可能变化） |
 
-变量：`--mt` 是填充颜色。默认值为 `--accent`，会根据等级变为 `--warn` 或 `--bad`；节点具有非 neutral tone 时则为 `--tc`。覆盖 `--mt` 可一次性为所有形状重新着色。轨道使用 `--l2`（圆环和步进单元使用 `--l3`）。标签使用 `--t3`，总数使用 `--t4`。`--sf-mt-gap` 设置图标标记的中断宽度。`--sf-meter` 是由 Tern 设置的数值。meter 规则位于 `omp-composer.css` 样式表中，但并未限定于 omp，适用于所有 surface。
+变量：`--mt` 是填充颜色。默认值为 `--accent`，会根据等级变为 `--warn` 或 `--bad`；节点具有非 neutral tone 时则为 `--tc`。覆盖 `--mt` 可一次性为所有形状重新着色。轨道使用 `--l2`（圆环和步进单元使用 `--l3`）。标签使用 `--t3`，总数使用 `--t4`。`--sf-mt-gap` 设置图标标记的中断宽度。`--sf-meter` 是由 Tern 设置的数值。在 `.sf-mt-wave` 上设置 `--sf-wave: still` 可让波形停止摆动（Tern 会在 `.sf-paused` 和 `.sf-covered` 下设置它）。meter 规则位于 `omp-composer.css` 样式表中，但并未限定于 omp，适用于所有 surface。
 
 ```lua
 local ui = tern.ui
@@ -589,9 +570,15 @@ return ui.col({
 <figcaption>超过 <code>warn</code> 阈值且带标记的条形、由两部分组成的圆环、<code>sm</code> 块网格（20 个单元）以及 <code>steps = 5</code>。</figcaption>
 </figure>
 
+每当麦克风输入音量变化时，发送语音电平：
+
+```lua
+return tern.ui.node("meter", { style = "wave", size = "lg", tone = "success", value = state.level })
+```
+
 ## `chart`
 
-由 Tern 绘制的系列数据：**热力图**（日历样式的单元网格）、**条形图**、由细条组成的迷你**折线图**、随时间变化的**折线图**或**面积图**（一个或多个系列），或份额**环形图**。节点具有 `role="figure"`。提供 `summary` 时，其纯文本会成为 `aria-label`，图表下方还会显示摘要行。
+Tern 可将系列数据绘制为 **热力图**（日历样式的单元网格）、**条形图**、由细条组成的 **迷你折线图**、随时间变化的 **折线图** 或 **面积图**（一个或多个系列）、表示占比的 **环形图**，或在两个坐标轴上标出数据点并连出最优前沿线的 **散点图**。节点具有 `role="figure"`。提供 `summary` 时，其纯文本会成为 `aria-label`，图表下方还会显示摘要行。
 
 | `kind` | 绘制内容 | 适用场景 |
 | --- | --- | --- |
@@ -602,18 +589,19 @@ return ui.col({
 | `line`（多个系列） | 在同一数值域中每个系列一条线，上方有图例标签，每条线末端有圆点；没有面积或最后的数值 | 相同时间范围内的多个系列（p50/p95/p99） |
 | `area` | 与 `line` 相同，但每个系列下方有更饱满的填充 | 随时间变化且数量本身重要的值（已用磁盘、已用 token），而非仅关注趋势形状 |
 | `donut` | 由带小间隔的分段构成的圆环，浅色轨道，中间显示总数，下方显示 `caption`，旁边显示图例列表（圆点、标签、数值） | 整体由少量部分组成（4–6 项）：按服务划分的请求、按类型划分的磁盘 |
+| `scatter` | 在两个数值轴上为每个数据点绘制一个圆点（x 轴可用对数刻度）。`size` 决定圆点大小，`group` 决定颜色。设置 `frontier` 后，Tern 会连起在两项指标上都不被其他点同时超越的点，淡化其余点。前沿点、带标记的点和选中点旁显示标签和标记，绘图区下方显示分组图例 | 权衡两项指标，例如模型的价格与得分、构建产物的大小与速度 |
 
-每次 props 变化时，Tern 都会重建热力图，因此热力图应保持较小（一个年份有 371 个单元）。其他 kind 会原位更新，所以每秒更新一次的图表不会重放入场动画：条形会保留其元素（只有上次绘制后新增的条形会入场，其余条形会平滑过渡到新高度）；折线、面积和环形图会保留已绘制部分并移动数据点，同时保持形状不变。图表首次出现或形状改变（例如 `kind` 变化、系列或分段数量变化）时会播放入场动画：折线从左向右绘出（0.9 s，每个系列比前一个延迟 90 ms）；面积在其下方淡入，末端点和最后的数值随折线出现；环形图旋转到位，同时各分段淡入。
+每次 props 变化时，Tern 都会重建热力图，因此热力图应保持较小（一个年份有 371 个单元）。其他 kind 会原位更新，所以每秒更新一次的图表不会重放入场动画：条形会保留其元素（只有上次绘制后新增的条形会入场，其余条形会平滑过渡到新高度）；折线、面积和环形图会保留已绘制部分并移动数据点，同时保持形状不变。图表首次出现或形状改变（例如 `kind` 变化、系列或分段数量变化）时会播放入场动画：折线从左向右绘出（0.9 s，每个系列比前一个延迟 90 ms）；面积在其下方淡入，末端点和最后的数值随折线出现；环形图旋转到位，同时各分段淡入。散点图按索引保留圆点：首次绘制时，圆点依次弹出（间隔 10 ms），随后绘出前沿线。再次绘制时，已有圆点会移动，只有新增圆点会弹出。
 
-指向折线或面积图时，绘图区域会出现一条细竖线，以及每个系列在该位置上的一个点；停留在该处时会显示数据点的工具提示：其 x 标签和每个系列的值及 `unit`（`Tue · p50 12 ms · p95 45 ms`），或数据点自身的 `title`。环形图分段及其图例行共用一个工具提示：标签、数值和占比（`api · 552 · 46%`）。
+指向折线或面积图时，绘图区域会出现一条细竖线，以及每个系列在该位置上的一个点；停留在该处时会显示数据点的工具提示：其 x 标签和每个系列的值及 `unit`（`Tue · p50 12 ms · p95 45 ms`），或数据点自身的 `title`。环形图分段及其图例行共用一个工具提示：标签、数值和占比（`api · 552 · 46%`）。指向散点图中的圆点时，圆点会放大，工具提示显示其 `title`；若未设置，则显示标签和两个带单位的数值（`Opus · $30 · 72`）。
 
-**构建：**`tern.ui.bars(series)` 和 `tern.ui.spark(series)`（参见 [UI 构建器](../reference/ui.md#bars、spark)）。热力图、折线图、面积图、环形图，以及 `summary`、`size` 或 `token`，请使用 `tern.ui.node("chart", { … })`。
+**构建：** `tern.ui.bars(series)` 和 `tern.ui.spark(series)`（参见 [UI 构建器](../reference/ui.md#bars、spark)）。要绘制热力图、折线图、面积图、环形图或散点图，或设置 `summary`、`size` 或 `token`，请使用 `tern.ui.node("chart", { … })`。
 
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
-| `kind` | `"heatmap"` \| `"bars"` \| `"spark"` \| `"line"` \| `"area"` \| `"donut"` | `"heatmap"` | 图表类型。其他任何值都会绘制为热力图 |
-| `size` | `"sm"` \| `"md"` \| `"lg"` | `"md"` | 热力图单元为 8 / 11 / 13 px。条形高 2 / 4 / 8 行。spark 始终高一行。`line`/`area`：绘图区高 60 / 112 / 176 px（字体 13 px 时；宽度填满）。`donut`：圆环直径为 76 / 112 / 152 px。其他值按 `md` 绘制 |
-| `token` | span token | `accent` | 填充颜色，设为 `--chart-c`：条形、单元、折线或面积图的第一个系列、环形图的第一个分段。未设置 `token` 的后续系列和分段依次使用 `--chart-2` … `--chart-10`（紫、琥珀、绿、青、红，然后是从主题颜色生成的四种色调），之后重新从头开始 |
+| `kind` | `"heatmap"` \| `"bars"` \| `"spark"` \| `"line"` \| `"area"` \| `"donut"` \| `"scatter"` | `"heatmap"` | 图表类型。其他任何值都会绘制为热力图 |
+| `size` | `"sm"` \| `"md"` \| `"lg"` | `"md"` | 热力图单元为 8 / 11 / 13 px。条形高 2 / 4 / 8 行。spark 始终高一行。`line`/`area`/`scatter`：绘图区高 60 / 112 / 176 px（字体 13 px 时；宽度填满）。`donut`：圆环直径为 76 / 112 / 152 px。其他值按 `md` 绘制 |
+| `token` | span token | `accent` | 填充颜色，设为 `--chart-c`：用于条形、单元、折线或面积图的第一个系列、环形图的第一个分段、散点图的第一个分组及未分组的点。未设置 `token` 的后续系列、分段和分组依次使用 `--chart-2` … `--chart-10`（紫、琥珀、绿、青、红，然后是从主题颜色生成的四种色调），之后重新从头开始 |
 | `summary` | Spans | 无 | 图表下方的一行文本，也是其无障碍名称 |
 | `series`（`bars`、`spark`） | `{ { value, label?, title?, tone? } }` | 无 | 每个条目按顺序绘制一条柱。高度根据数值域（`min`..`max`）确定；值为零、负数或缺失时绘制 1 px 短线。柱宽最多 24 px（spark 为 4 px），并共用所在行的宽度。工具提示使用 `title`，否则使用 `label`。`tone` 会为该柱填色，而非使用 `token` |
 | `series`（`line`、`area`，单系列） | `{ number \| { value?, label?, title? } }` | 无 | 每个条目在绘图区域中均匀放置一个数据点。没有数值的条目（`null`，或没有 `value` 的表）表示间隙：折线会在该处断开。未提供 `labels` 时，`label` 是数据点的 x 标签；`title` 会替换该点的工具提示 |
@@ -630,6 +618,12 @@ return ui.col({
 | `tips` | `{ { string? } }` | 无 | `heatmap`：每个单元的工具提示，按 `cells` 的索引对应 |
 | `rows` | `{ string }` | 无 | `heatmap`：每行的标签（`"Mon"`、`""`、`"Wed"`、…） |
 | `cols` | `{ { at, label } }` | 无 | `heatmap`：列标签（月），放置在列 `at` 上（从 0 起始的整数）。缺少任一字段的条目都会被跳过 |
+| `points` | `{ { x, y, id?, size?, label?, group?, tag?, tone?, title? } }` | 无 | `scatter`：每个条目在（`x`，`y`）处绘制一个圆点。若 `x` 或 `y` 不是有限数，或启用 `xLog` 时 `x` 不大于零，则跳过该条目。圆点面积随 `size`（≥ 0）与最大 `size` 的比值增大而增大，半径为 3 至 8 px（字体为 13 px 时）；未设 `size` 时绘制最小的圆点。`label` 在圆点旁标出名称（见下文），也显示在工具提示开头；`title` 会替换整个工具提示。`group` 决定颜色：各组按首次出现的顺序依次取用调色板中的颜色，并列在图例中。`tag` 是显示在标签上方的简短标记（如 `fastest`），颜色由 `tone` 指定（可用色调之一）。点击带 `id` 的圆点会发送 `select` |
+| `frontier` | `"up-left"` \| `"up-right"` \| `"down-left"` \| `"down-right"` | 无 | `scatter`：指定越优的点越靠近哪个角（`up-left` 表示 `y` 越大、`x` 越小越好）。Tern 按 x 值顺序连接所有不被其他点超越的点（即不存在另一个点在两项指标上都不差于它，且至少一项优于它；数值相同的前沿点都在线上），并淡化其余点。未设置时不画线，也不淡化任何点。其他值视为未设置 |
+| `xLog` | boolean | `false` | `scatter`：x 轴采用 log₁₀ 对数刻度，在 10 的各次幂的 1、2、5 倍处标出刻度；跨度较大时只标出 10 的各次幂 |
+| `xUnit`、`yUnit` | string | 无 | `scatter`：随 Tern 输出的 x、y 值显示（刻度和工具提示），用法同 `unit` |
+| `xLabel`、`yLabel` | string | 无 | `scatter`：坐标轴名称，分别在 x 轴标签行末尾和 y 轴标签列顶部弱化显示。与轴名重叠的刻度标签会隐藏 |
+| `selected` | string | 无 | `scatter`：选中点的 `id`。该点带有外环，不会淡化，始终显示标签 |
 
 热力图单元的数值会映射为等级（`data-l`）：`≤ 0` → `0`（空色块），`≤ 0.25` → `1`，`≤ 0.5` → `2`，`≤ 0.75` → `3`，更高则为 `4`。非数值或缺失的单元会设为 `n`，并以透明方式绘制。四种等级分别以 `--chart-c` 的 20%、40%、65% 和 100% 填充。
 
@@ -638,6 +632,26 @@ return ui.col({
 Tern 输出的数值简短：最多三位有效数字；千位缩写为 `k`，百万为 `M`，十亿为 `B`（`1200` → `1.2k`、`12.34` → `12.3`、`3.14159` → `3.14`），负号使用真正的减号。要按自己的方式输出数值，可发送 `last`、`total` 或数据点的 `title`。
 
 只有在每个环形图分段都足够长、能够容纳间隙时，所有分段才会采用圆角端点；其中只要有一个细小分段，就会让它们全部改为方角，避免小份额看起来比实际更大。只有一个分段时会绘制完整圆环。
+
+散点图的坐标轴在最小值和最大值以外略有延伸（上方留白更多，以便显示顶部圆点的标记）。x 轴最多有 5 个刻度，y 轴最多有 4 个，均取便于阅读的整值，每个刻度处都有虚线网格线。某轴只有一个值时，该值位于轴的中点。选中点、带标记的点和前沿点旁会显示标签（前提是有 `label` 或 `tag`）。标签默认在圆点右侧；若放在右侧会超出绘图区、遮住已放置的标签，或遮住其他前沿点、带标记的点或选中点，则改放左侧。两侧都没有空间时，省略该标签。先放置选中点的标签，再放带标记的点的标签，最后自上而下放置其余前沿点的标签。选中点和带标记的点的标签只避让其他标签。将指针悬停在圆点上可查看其余信息。标签的底色为 `--chart-halo`（默认透明，选择器的侧边卡片会将其设为自身的背景色），以便在线条和圆点上也能看清文字。
+
+```tsx
+<chart
+   kind="scatter"
+   frontier="up-left"
+   xLog
+   xUnit="$"
+   xLabel="$/M"
+   yLabel="Int"
+   selected="opus"
+   points={[
+      { id: 'opus', x: 30, y: 72, size: 60, label: 'Opus', group: 'Claude', tag: 'smartest', tone: 'accent' },
+      { id: 'flash', x: 0.4, y: 48, size: 220, label: 'Flash', group: 'Gemini', tag: 'fastest', tone: 'warning' },
+      { id: 'v3', x: 0.6, y: 55, size: 40, label: 'V3', group: 'DeepSeek' },
+      { id: 'mini', x: 1.2, y: 50, size: 90, label: 'Mini', group: 'GPT' },
+   ]}
+/>
+```
 
 请注意，构建器会将 `series` 条目作为 `{ value, label }` 对象发送。传给 `tern.ui.node` 的 Luau 表也必须使用这些字段名：只有通过 `tern.ui.bars`/`spark` 才能使用位置式 `{ label, value }` 对。
 
@@ -757,7 +771,7 @@ TSX 写法相同：
 
 **子节点：**无（忽略）。
 
-**事件：**自身没有事件；`actions` 的用法与任何节点相同。指向图表只会显示工具提示。
+**事件：** 点击散点图中带 `id` 的圆点会发送 `{ "ev": "select", "id": <node id>, "item": <point id> }`（与 `list` 发送的事件格式相同）。其他图表没有自己的事件，只显示工具提示；`actions` 的用法与其他节点相同。
 
 **键盘：**图表不会接收按键。数据由程序负责：发送新的 `series`（和 `labels`）以更新图表；形状不变时，图表会保留已绘制部分并原位更新。
 
@@ -810,6 +824,26 @@ TSX 写法相同：
 		<div class="leg"><div class="lr" title="…" style="--sc: …"><i class="dot"></i><span class="t">api</span><span class="v">552</span></div>…</div>
 	</div>
 </div>
+<div class="sf sf-chart" data-kind="scatter" …>
+	<div class="sc">
+		<div class="ya" aria-hidden="true"><span class="yn">Int</span><span class="y" style="--v: 0.2">40</span>…</div>
+		<div class="pc">
+			<div class="plot">
+				<div class="gl" aria-hidden="true"><i class="gy" style="--v: 0.2"></i>…<i class="gx" style="--x: 0.3"></i>…</div>
+				<svg class="sv" aria-hidden="true" viewBox="0 0 W H" preserveAspectRatio="none"><path class="fl"/></svg>
+				<div class="ov">
+					<span class="pt fr sel" data-item="opus" title="Opus · $30 · 72" style="--x: 0.8; --v: 0.9; --r: 6.2; --sc: …"></span>
+					<span class="pt dim" title="…" style="…"></span>…
+				</div>
+				<div class="lb" aria-hidden="true">
+					<span class="pl sel" style="--lx: 312; --ly: 8"><span class="tg" data-tone="accent">smartest</span><span class="lt">Opus</span></span>…
+				</div>
+			</div>
+			<div class="xl" aria-hidden="true"><span class="xn">$/M</span><span class="x" style="--x: 0.3">$1</span>…</div>
+		</div>
+	</div>
+	<div class="lg"><span class="lgi" style="--sc: …"><i class="dot"></i><span class="t">Claude</span></span>…</div>
+</div>
 ```
 
 | 目标 | 选择器 |
@@ -830,9 +864,15 @@ TSX 写法相同：
 | 环形图圆环、轨道、分段 | `.sf-chart .dv`、`.dv .tr`、`.dv .sg`（`.dv.rd`：圆角端点）（内部结构，可能变化） |
 | 环形图总数、说明 | `.sf-chart .tot`、`.sf-chart .cap`（内部结构，可能变化） |
 | 环形图例行、标签、数值 | `.sf-chart .lr`、`.lr .t`、`.lr .v`（内部结构，可能变化） |
+| 散点图 y 轴标签列、y 轴标签、坐标轴名称 | `.sf-chart .ya`、`.ya .y`、`.yn`、`.xn`（内部结构，可能变化） |
+| 散点图网格线 | `.sf-chart .gy`、`.gx`（内部结构，可能变化） |
+| 散点图前沿线 | `.sf-chart .fl`（内部结构，可能变化） |
+| 散点图圆点 | `.sf-chart .pt`（`.pt.fr` 位于前沿线上，`.pt.dim` 不在前沿线上，`.pt.sel` 已选中，`.pt[data-item]` 可点击）（内部结构，可能变化） |
+| 散点图标签、标记和名称 | `.sf-chart .pl`（`.pl.lf` 位于圆点左侧，`.pl.sel`）、`.pl .tg`、`.pl .lt`（内部结构，可能变化） |
+| 散点图分组图例 | `.sf-chart[data-kind='scatter'] .lg`、`.lgi`（内部结构，可能变化） |
 | 摘要 | `.sf-chart .sum`（内部结构，可能变化） |
 
-变量：`--chart-c`（填充色，第一个系列的颜色）、`--chart-2` … `--chart-10`（后续系列和分段使用的调色板）、`--sc`（系列或分段的颜色，设置在其组成元素上）、`--cell` 和 `--gap`（热力图单元大小和间距）、`--p`（单元按等级设置的填充百分比）、`--at`（月份标签所在列）、`--x`（列或条形索引，用于错开动画；折线图中表示绘图区域上的 0–1 位置）、`--v`（条形高度或数据点在绘图区域中的位置，以比例表示）、`--i`（系列或分段的索引，用于错开动画）、`.sf-chart` 上的 `--ph`（绘图区域高度）和 `--ring`（环形图直径）。可在 role 样式表中设置 `--ph` 或 `--ring`，让图表尺寸介于三种预设尺寸之间。
+变量：`--chart-c`（填充色，第一个系列的颜色）、`--chart-2` … `--chart-10`（后续系列和分段使用的调色板）、`--sc`（系列或分段的颜色，设置在其组成元素上）、`--cell` 和 `--gap`（热力图单元大小和间距）、`--p`（单元按等级设置的填充百分比）、`--at`（月份标签所在列）、`--x`（列或条形索引，用于错开动画；折线图中表示绘图区域上的 0–1 位置）、`--v`（条形高度或数据点在绘图区域中的位置，以比例表示）、`--i`（系列、分段或散点图圆点的索引，用于错开动画）、`--r`（散点图圆点的半径，单位为 px）、`--lx`/`--ly`（散点图标签左上角在绘图区中的坐标，单位为 px）、`--plot-h`（散点图绘图区的实际绘制高度，y 轴标签随之调整，因此 role 样式表可让绘图区弹性伸缩）、`.sf-chart` 上的 `--ph`（绘图区域高度）和 `--ring`（环形图直径）。可在 role 样式表中设置 `--ph` 或 `--ring`，让图表尺寸介于三种预设尺寸之间。
 
 关键帧：`omp-cell` 让每列热力图淡入，每列间隔 8 ms。`omp-bar` 在首次绘制时让每条柱从底部增长（0.6 s，每条间隔 20 ms，最多 24 条）；之后新增的条形立即出现，保留的条形会平滑过渡到新高度（`transition: height 0.3s`）。`sf-chart-draw` 绘出每条折线（0.9 s，每个系列间隔 90 ms）；`sf-chart-fade` 淡入面积、图例标签、最后的数值、环形图分段（相隔 60 ms）和图例行（相隔 50 ms）；`sf-chart-pop` 在 0.6 s 后弹出每个末端圆点；`sf-chart-spin` 让环形图旋转到位（0.7 s）。由于 Tern 每次变化都会重建热力图，因此 props 变化时会重放其入场动画；其他 kind 则每种形状只播放一次。图表规则位于 `omp-panels.css`，适用于所有 surface。
 
@@ -865,7 +905,7 @@ return ui.node("chart", {
 
 omp 输入区标签上的思考力度字形。它专为 omp 构建，但任何插件都可以显示。它绘制一个 14 px 圆环，每个等级按顺时针方向填充六分之一，并使用该等级对应的颜色。达到 `max` 时圆环闭合并“燃烧”：一圈火焰从圆环上方升起，内部有一个余烬，两者都会闪烁。其他任何等级（例如尚未解析的 `auto`）都会绘制虚线空圆环，并设置 class `unknown`。
 
-等级变化时，圆弧会扫至新的填充位置，火焰会交叉淡入淡出（CSS 过渡）。首次显示时，圆弧会在 0.6 s 内从空状态扫入。减少动态效果时，或处于 `.sf-still`、`.sf-paused` 状态时，火焰都会保持静止。减少动态效果时也不会有扫入动画。
+等级变化时，圆弧会扫至新的填充位置，火焰会交叉淡入淡出（CSS 过渡）。首次显示时，圆弧会在 0.6 s 内从空状态扫入。处于 `.sf-paused` 状态时，火焰会保持静止。
 
 **构建：** `tern.ui.node("effort", { level = "high" })`。
 
@@ -941,6 +981,6 @@ return ui.node("row", { gap = "lg" }, cells)
 
 - [元素](index.md)：通用 props 和完整 kind 索引。
 - [文本](text.md)：span token 和 `fx = "shimmer"` span 效果。
-- [设置视图样式](../styles/index.md)：样式表、钩子和状态 class，例如 `.sf-still`。
+- [设置视图样式](../styles/index.md)：样式表、钩子和状态 class，例如 `.sf-paused`。
 - [变量](../styles/variables.md)：`--accent`、`--t1`…`--t4`、`--l1`…`--l3`、tone 颜色。
 - [支持的 CSS](../styles/css.md)：`@keyframes`、动画和过渡支持。

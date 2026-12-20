@@ -34,11 +34,13 @@ title = "Checklist"
 | `resize(state, cols, rows, cx)` | 否 | 窗格的单元格尺寸改变时；若没有此处理器，块会自行重新渲染 |
 | `save(state) -> any` | 否 | 每个处理器之后（返回 `false` 的 `key` 除外），以及 `cx:save()` 时 |
 
-除了处理器，定义还会设置块的绘制方式（用于原生编辑的 `features` 见 [Host API](../reference/api-host.md#blockdef)）：
+除了处理器，定义还会设置块的绘制方式（用于原生编辑和接收 Tern 提示词的 `features` 见 [Host API](../reference/api-host.md#blockdef)）：
 
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
-| `font` | `"mono"` | `"sans"` 会使用 UI 字体绘制块，就像 Tern 自带的应用一样；ID、路径和数字则通过 span token 和 `mono` 表格列保持等宽（见[设计视图](design.md#字体与排版)和[Surface](../protocol/surfaces.md#打开与关闭)）。除 `"sans"` 或 `"mono"` 外，任何值都会在定义块时导致插件失败：`tern.block.define: <id>: unknown font "<x>" (mono, sans)` |
+| `mode` | `"screen"` | `"inline"` 让块像终端记录一样沿窗格向下延伸：`main` 随窗格的回滚区一起滚动，`dock` 则固定在窗格底部。块结束后，`main` 仍作为记录留在窗格中。除 `"screen"` 或 `"inline"` 外，任何值都会在定义块时导致插件失败：`tern.block.define: <id>: unknown mode "<x>" (screen, inline)` |
+| `chat` | `false` | 设为 `true` 时，块就成了聊天界面：`main` 显示聊天记录，`dock` 放置输入区，两者的节点分别用 `chatPart` 和 `composerPart` 标记（见[文档与帧](../protocol/documents.md)）。Tern 按用户的聊天样式绘制界面，并将窗格视为智能体（Agent 标记、Agents 小部件、`cx.agents` 和 Carly 都会识别它）。如果 `features` 列出了 `"send"`，Tern 就通过 `send` 事件向它发送提示词。值不是布尔值时，插件会失败 |
+| `font` | `"mono"` | `"sans"` 会使用 UI 字体绘制块，就像 Tern 自带的应用一样；ID、路径和数字通过 span token 和 `mono` 表格列使用等宽数字，只有代码使用等宽字体（见[设计视图](design.md#字体与排版)和[Surface](../protocol/surfaces.md#打开与关闭)）。除 `"sans"` 或 `"mono"` 外，任何值都会在定义块时导致插件失败：`tern.block.define: <id>: unknown font "<x>" (mono, sans)` |
 
 如果 `host.luau` 加载结束时某个已声明的块尚未定义，插件就会失败。每次调用都受 Host 的 2 s 时限约束。
 
@@ -56,6 +58,7 @@ title = "Checklist"
 | `cx:exit(code)` | 以退出状态 `code` 结束块 |
 | `cx:frame(ops)` | 发送原始 surface protocol 帧操作 |
 | `cx:blob(bytes, mime)` | 发送字节（例如 `"image/png"`），并返回供 `image` 节点的 `blob` 属性使用的 blob ID |
+| `cx:status(state, opts)` | 像程序通过 OSC 7501 报告状态一样，用 `"idle"`、`"working"`、`"blocked"`、`"done"` 或 `"error"` 说明块正在做什么（`nil` 清除状态），并附带 `opts.msg`、`opts.kind` 和 `opts.progress`。标签页、收件箱和 Agents 小部件都会显示这些信息（见 [Host API](../reference/api-host.md#块上下文-cx)） |
 | `cx:toast(level, text, sub?)` | 在显示该窗格的窗口中显示一条 toast |
 | `cx:open(target)` | 通过这些窗口的路由打开路径或 URL |
 | `cx:copy(text)` | 将内容复制到这些窗口的剪贴板 |
@@ -72,6 +75,8 @@ title = "Checklist"
 4. 调用 `save`，并在其 JSON 改变时存储结果。
 
 没有 `resize` 处理器的块调整大小时，会执行步骤 1 到 3：视图可以读取 `cx.cols` 和 `cx.rows`，但状态没有改变，因此无需保存。
+
+处理器和 `view` 通过 `cx` 发出的请求会在上述步骤完成后生效。因此，`view` 发出的 `cx:frame` 会排在包含此次视图变更的帧之后，其中的操作（如 `reveal`、`focus`）可以指定本次渲染新增的节点。
 
 因此，整体模式是：在处理器中修改 `state`，然后返回，视图随之更新。处理器抛出错误时，该次调用会丢失，并显示 toast：“Plugin *name*: list.key failed”；之后仍会执行渲染。如果 `view` 抛出错误或返回格式错误的内容，也会以相同方式报告，屏幕上仍保留上一次正常的视图。
 
@@ -233,6 +238,49 @@ kind 的格式为 `<plugin>.<block>`，不带 `plugin.` 前缀。窗口必须能
 `title(state)` 为窗格（以及块聚焦时的标签页）命名。每次 `view` 后都会运行；如果返回了不同的字符串，就会发送新标题；返回 `nil` 则保留当前标题。在尚无标题时，窗格会显示 manifest 中的 `title`。
 
 `cx:exit(code)` 会结束块：块会从 worker 中移除，窗格中的程序会以该状态码退出，并且不会在重新加载时重启。之后窗格的行为与任何程序已退出的窗格相同。可用于已完成工作的块，例如最后一步完成后的向导。
+
+## 用块实现聊天 {#a-block-as-a-chat}
+
+块可以用作聊天界面，Tern 会像对待 omp 一样将它视为智能体。定义块时设置 `chat = true`（Tern 会按用户的聊天样式绘制界面，并在窗格上显示 Agent 标记），通常还会设置 `mode = "inline"` 和 `features = { "edit", "undo", "send" }`。然后用[聊天功能](../protocol/documents.md#chat-capabilities)和[消息输入框功能](../protocol/documents.md#composer-capabilities)中公开的部件标记节点：
+
+- 在 `main` 中，聊天记录为空时显示带有 `chatPart = "welcome"` 的 `card`；之后每轮对话都包含一个带有 `chatPart = "prompt"` 的块和一个带有 `chatPart = "reply"` 的 `col`（其中的思考过程用带有 `chatPart = "thought"` 的 `section` 表示，`tool` 节点会随之折叠）。
+- 在 `dock` 中，用带有 `composerPart = "composer"` 的 `col` 容纳一个 `editor` 和一行带有 `composerPart = "bar"` 的内容（其中的 `model` 部件标明模型名称）。
+
+块可以接收提示词时，将编辑器的 `sendable` 设为 true。这样，来自 Agents 小部件、`cx.agents:ask` 和 Carly 的提示词就会以 `send` 事件（`ev.text`）而非按键的形式送达。每轮对话都用 `cx:status("working")` 和 `cx:status("done")` 报告状态，让标签页、收件箱和 Agents 小部件同步更新。
+
+```lua
+tern.block.define("echo", {
+	chat = true,
+	mode = "inline",
+	features = { "edit", "undo", "send" },
+	init = function(_cx, _args, saved) return { turns = saved or {} } end,
+	view = function(s)
+		local main = {}
+		for i, prompt in s.turns do
+			table.insert(main, tern.ui.node("col", { key = "p" .. i, chatPart = "prompt" },
+				{ tern.ui.text({ tern.ui.span(prompt) }) }))
+			table.insert(main, tern.ui.node("col", { key = "r" .. i, chatPart = "reply" },
+				{ tern.ui.md("You said: " .. prompt) }))
+		end
+		local composer = tern.ui.node("col", { composerPart = "composer" }, {
+			tern.ui.node("editor", { key = "draft", text = "", sendable = true }),
+			tern.ui.node("row", { composerPart = "bar" }, {
+				tern.ui.node("text", { composerPart = "model", text = "echo" }),
+			}),
+		})
+		return { main = tern.ui.col(main), dock = tern.ui.col({ composer }) }
+	end,
+	event = function(s, ev, cx)
+		if ev.ev == "send" then
+			table.insert(s.turns, ev.text)
+			cx:status("done", { msg = "Echoed" })
+		end
+	end,
+	save = function(s) return s.turns end,
+})
+```
+
+hello 测试插件（`crates/plugins/fixtures/hello`）中的 `echo` 块是更完整的版本，还包含思考过程、工具和延迟回复。
 
 ## 完整示例：清单
 

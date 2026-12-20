@@ -38,7 +38,7 @@ luau-lsp 无法解析 `require("tern")`（会报告未知的 require）；在要
 | --- | --- | --- | --- |
 | `tern.context`、`tern.plugin`、`tern.runtime` | 是 | 是 | [共享 API](api-shared.md#身份) |
 | `tern.log`、`tern.json`、`tern.now`、`tern.getenv`、`tern.timer` | 是 | 是 | [共享 API](api-shared.md) |
-| `tern.base64` | 是 | 是 | [共享 API](api-shared.md#base64) |
+| `tern.base64`、`tern.sha256` | 是 | 是 | [共享 API](api-shared.md#二进制数据) |
 | `tern.kv`、`tern.fs`、`tern.process` | 是 | 是 | [共享 API](api-shared.md#存储) |
 | `tern.secrets` | 否 | 是 | [Window API](api-window.md#tern-secrets) |
 | `tern.fetch` | 是 | 是 | [共享 API](api-shared.md#网络) |
@@ -50,8 +50,9 @@ luau-lsp 无法解析 `require("tern")`（会报告未知的 require）；在要
 | `tern.command`、`tern.bind`、`tern.override` | 否 | 是 | [Window API](api-window.md) |
 | `tern.route.open`、`tern.route.link` | 否 | 是 | [Window API](api-window.md#tern-route-open) |
 | `tern.chrome.tab_title`、`window_title`、`status` | 否 | 是 | [Window API](api-window.md#chrome-格式化器) |
-| `tern.chrome.refresh` | 否 | 是 | [Window API](api-window.md#tern-chrome-refresh) |
+| `tern.chrome.refresh` | Host 端小部件 | 是 | [Host API](api-host.md#tern-chrome-refresh)、[Window API](api-window.md#tern-chrome-refresh) |
 | `tern.chrome.program_icon` | 否 | 是 | [Window API](api-window.md#tern-chrome-program-icon) |
+| `tern.chrome.widget` | 是 | 是 | [Host API](api-host.md#tern-chrome-widget)、[Window API](api-window.md#tern-chrome-widget) |
 | `tern.files.button` | 否 | 是 | [Window API](api-window.md#tern-files-button) |
 | `tern.css` | 否 | 是 | [Window API](api-window.md#tern-css) |
 

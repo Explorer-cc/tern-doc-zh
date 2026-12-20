@@ -24,7 +24,10 @@ Host 钩子让插件的 Host 端能够响应计算机上各个窗格的活动：
 | `cwd` | 窗格的工作目录改变 | `{pane, path}` |
 | `title` | 窗格的标题改变 | `{pane, title}` |
 | `pane_exited` | 窗格中的程序退出 | `{pane, status}` |
+| `process_exit` | 启动 `tern.process.run` 子进程的 VM 已销毁（例如重新加载或守护进程升级后），随后子进程结束 | `{pid, status, stdout, stderr, timed_out}`；见[事件](../reference/events.md#unload-and-process_exit) |
+| `unload` | 重新加载即将替换插件，或插件正在停用 | 无（`fn(cx)`） |
 | `spawn` | shell 窗格即将启动 | spawn 规格；见[下文](#spawn-过滤器) |
+| `reopen` | 智能体聊天会话即将重新打开（守护进程重启或创建会话分支） | 见[下文](#the-reopen-filter) |
 
 - `pane` 是此主机上窗格的 ID，也是 `tern.pane.write` 接受的 ID。
 - `line` 是 shell 报告的命令行，保持输入时的样子（不会展开别名）。如果能确定，`cwd` 是命令启动时 shell 所在的目录。
@@ -98,6 +101,25 @@ end)
 - **失败。** 如果处理器引发错误，或返回的既不是表也不是 `nil`，规格会保持原样，并向每个窗口显示 toast，因为此时尚不存在可用于定位目标的窗格。
 
 窗口在没有守护进程时自行运行其窗格，过滤器也会运行。在这种情况下，`env` 包含该窗口的变量，具体为 `TERN_WINDOW_SOCKET`、`TERN_WINDOW_PANE`、`TERN_EXE`、`TERN_LENSES`、`TERN_COMPLETE` 和 `TERN_BLOB_DIR`。
+
+## `reopen` 过滤器 {#the-reopen-filter}
+
+会话守护进程因崩溃、更新或系统重启而结束后，再次启动时，之前运行 omp 或 `tern acp` 聊天的窗格会重新运行原程序，继续使用同一会话。Tern 会在 Shell 的第一个提示符处输入 `omp --restore FILE`，或为智能体窗格自己的命令加上该标志后重新启动。聊天中的 `/fork` 也会以相同方式打开窗格，但使用 `--fork`。Tern 只知道 `omp` 和智能体命令，不知道你启动聊天时用的包装程序，因此 `sandbox -k omp` 会变成直接运行 `omp`。
+
+`reopen` 处理器可以指定用来替代 Tern 原有命令的命令。Tern 仍会在其后追加标志和会话：
+
+```lua
+-- Chats run as `sandbox -k omp` or `sandbox -p omp` come back sandboxed.
+tern.on("reopen", function(ev: ReopenEvent): string?
+	local sandbox = ev.line and string.match(ev.line, "^sandbox %-[kp] ")
+	if sandbox and ev.command == "omp" then
+		return sandbox .. ev.command
+	end
+	return nil
+end)
+```
+
+`ev.line` 是窗格的 Shell 当时运行的命令行，`ev.command` 是 Tern 原本会运行的命令，`ev.how` 表示是继续会话、恢复会话还是创建分支，`ev.session` 是要打开的会话。此过滤器的等待方式与 `spawn` 相同（按插件 ID 顺序，每个插件 50 ms）。完整字段和规则见[事件](../reference/events.md#reopen-过滤器)。
 
 ## 示例：projects
 

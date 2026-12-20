@@ -45,14 +45,14 @@ tmux 会立即自行从其窗格回复 DA1，并且默认将每个 APC 正文用
 ```json
 {"r":"hello","v":1,"term":"tern","ver":"0.4.3",
  "kinds":["col","row","card","section","rule","spacer","text","md","code","diff","ansi","math",
-  "image","media","kv","stats","table","tree","json","badge","kbd","icon","spinner","shimmer","elapsed","progress",
+  "image","media","web","kv","stats","table","tree","json","badge","kbd","icon","spinner","shimmer","elapsed","progress",
   "rate","list","item","tabs","editor","input","button","status","seg","overlay","toast","rows","picker","prefs",
   "tool","checklist","agent","chart","meter","block","effort","select","switch","slider","field","otp",
   "buttons","avatar","avatars","breadcrumb","pager","empty","skeleton","calendar","date","menu","menubar",
-  "nav","split","scroll","carousel","message","attachment","trace","stacktrace","suggestions","questions","el"],
- "features":["blobs","settle","adopt","dock","reduce-motion","aside","scroll","styles","flow","font"],
+  "nav","split","scroll","carousel","message","attachment","trace","stacktrace","shell","suggestions","questions","el"],
+ "features":["blobs","settle","adopt","dock","aside","scroll","styles","flow","font","pace","tray","annotate","window","jobs"],
  "apc":65536,"credits":2,
- "cols":120,"cell":{"w":8,"h":17},"dark":true,"reduceMotion":false,"hour12":false}
+ "cols":120,"cell":{"w":8,"h":17},"dark":true,"hour12":false}
 ```
 
 | 字段 | 含义 |
@@ -60,12 +60,11 @@ tmux 会立即自行从其窗格回复 DA1，并且默认将每个 APC 正文用
 | `v` | 终端从你的列表中选定的版本（`1`）。 |
 | `term`, `ver` | 终端及其版本：`tern`，以及与 `TERM_PROGRAM_VERSION` 相同的版本。 |
 | `kinds` | 终端绘制的所有节点类型（[元素](../elements/index.md)）。按类型回退：未列出的类型可以用其他方式描述，也可以用预渲染的 `rows` 表示。 |
-| `features` | 单靠节点类型无法体现的行为（见下文）。 |
+| `features` | 单靠节点类型无法体现的行为（见下文）。`features` 事件会更新此列表。 |
 | `apc` | 单条消息可发送的最大正文长度（65536 字节）；更大的正文需[分块](transport.md#分块)。 |
 | `credits` | 允许有多少帧尚未确认（2；[流量控制](operations.md#流控)）。 |
 | `cols`, `cell` | 窗格的列宽和单元格像素尺寸。仅在使用 `rows` 回退和判断 ANSI 宽度时需要；`resize` 事件会更新它们。 |
 | `dark` | 终端是否显示深色外观（`theme` 事件会更新此值）。 |
-| `reduceMotion` | 是否启用了减少动态效果（Reduce Motion）（`motion` 事件会更新此值）。启用时，你可以省略仅用于动态效果的节点。 |
 | `hour12` | 用户的系统是否使用 12 小时制（`3:05 PM`），而不是 24 小时制（`15:05`）：该值取自窗口的区域设置（macOS 的“24 小时制”、Windows 的短时间格式、GNOME 或 Cinnamon 的时钟格式；否则在 Linux 上取自 `LC_TIME`），即使你的程序运行在另一台机器上也是如此。请据此格式化显示的时间（在 JavaScript 中使用 `toLocaleTimeString` 的 `hour12`）；你自己的进程区域设置可能无法反映这一设置。 |
 
 终端功能：
@@ -76,12 +75,16 @@ tmux 会立即自行从其窗格回复 DA1，并且默认将每个 APC 正文用
 | `settle` | `settle` 操作（[帧操作](documents.md#帧-ops)）是一个有用的提示。 |
 | `adopt` | `o` 搭配 `adopt:true` 可重新打开已关闭的 surface（[Surface](surfaces.md#打开与关闭)）。 |
 | `dock` | `dock` 区域固定在窗格底部（[区域](surfaces.md#区域)）。 |
-| `reduce-motion` | 会报告 `reduceMotion` 字段和 `motion` 事件。 |
 | `aside` | 内联 surface 的 `layer` 中的 `prefs` 节点会停靠在窗格旁边（[区域](surfaces.md#区域)）。 |
 | `scroll` | `scroll` 操作（[帧操作](documents.md#帧-ops)）。 |
 | `styles` | `s` 动词（[样式表](theme.md#样式表)）。 |
 | `flow` | `mode:"flow"` surfaces（[模式](surfaces.md#模式)）和 `listen:false`（[打开与关闭](surfaces.md#打开与关闭)）。 |
 | `font` | `o` 可接受 `font:"sans"`，以 UI 字体绘制 surface（[打开与关闭](surfaces.md#打开与关闭)）。不具备此功能的 Tern 会以等宽字体绘制所有 surface。 |
+| `pace` | 带有 `stream:true` 的 `md` 会以稳定的速度逐字显示收到的文本，因此每收到一段文本就发送一次 `append`，不用自行控制节奏（见 [Markdown](../elements/text.md)）。`stream` 一结束，就会显示全文。 |
+| `annotate` | 对 `image` 执行 `annotate` 操作时，Tern 会在图片上方打开标注工具，并通过 `change` 事件发回标注后的图片（[指针操作](input.md#指针操作)）。若终端不支持此功能，单击 `image` 时请仍使用 Tern 自带的 `zoom`：旧版 Tern 会把 `annotate` 当作你自定义的操作。 |
+| `window` | `picker` 接受 `window = {at, size}`：`order` 是较长列表中的一段，Tern 会按完整列表布局，滚动到其他部分时通过 `range` 事件请求相应内容（[Picker](../elements/lists.md#picker)）。若终端不支持此功能，请在 `order` 中发送完整列表。 |
+| `tray` | `dock` 中带有 `role:"omp.tray"` 的 `col` 是撰写框上方的一排实时卡片。Tern 自行处理布局、滚动、选择和键盘导航，并通过 `tray.*` 操作告诉你用户的请求（[托盘](surfaces.md#tray)）。若终端不支持此功能，请换一种方式描述正在进行的工作。当 Agents tray 设置关闭，或有不支持绘制托盘的旧版 Tern（例如尚未更新的手机端）显示你的会话时，Tern 不会列出此功能。情况发生变化时，Tern 会通过 `features` 事件通知你。 |
+| `jobs` | `dock` 中紧挨着活动行下方、带有 `role:"omp.hud.jobs"` 的 `col` 以树形展示程序正在运行的后台任务。树中包含若干 `omp.hud.job` 行和一个 `omp.hud.job.more` 计数。每行依次包含：供 Tern 绘制树枝的空 `omp.hud.job.hook`，供 Tern 绘制状态的空 `omp.hud.job.dot` 或 `omp.hud.job.dot.queued`，以及 `omp.hud.job.name`、`omp.hud.job.tail` 和类型为 `elapsed` 的 `omp.hud.job.time`。若终端不支持此功能，请不要发送这些内容，否则 Tern 会把它们绘制成普通行。只要有不支持绘制任务行的旧版 Tern 在显示此窗格，Tern 就不会列出此功能。 |
 
 ## 其他查询
 
@@ -98,7 +101,7 @@ Tern 不会回复其他查询：未知的 `q` 不会得到回复。正文不是�
 
 ## 不等待回复即启动
 
-等待回复会因一次往返而延迟首次绘制。当环境变量表明正在使用 Tern（`TERM_PROGRAM=tern`），且你不在多路复用器内（包括 tmux）时，可以基于假定的 v1 能力同时发送 `o` 和首个 `f`：支持所有类型，`apc` 为 65536，`credits` 为 2，`cols` 取自终端尺寸，`reduceMotion` 和 `hour12` 为 false。查询发出前先将 tty 切换为原始输入模式，以免 Tern 的事件被规范模式的 tty 回显。回复到达后仍以其内容为准：其 `kinds`、`apc`、`credits` 和外观设置会替换上述假设。如果 DA1 已回复但没有 TSP 回复，或者一秒内未收到回复，则关闭 surface（`x` 搭配 `keep:false`），并使用你自己的渲染器绘制。omp 采用这种启动方式。
+等待回复会因一次往返而延迟首次绘制。当环境变量表明正在使用 Tern（`TERM_PROGRAM=tern`），且你不在多路复用器内（包括 tmux）时，可以基于假定的 v1 能力同时发送 `o` 和首个 `f`：支持所有类型，`apc` 为 65536，`credits` 为 2，`cols` 取自终端尺寸，`hour12` 为 false。查询发出前先将 tty 切换为原始输入模式，以免 Tern 的事件被规范模式的 tty 回显。回复到达后仍以其内容为准：其 `kinds`、`apc`、`credits` 和外观设置会替换上述假设。如果 DA1 已回复但没有 TSP 回复，或者一秒内未收到回复，则关闭 surface（`x` 搭配 `keep:false`），并使用你自己的渲染器绘制。omp 采用这种启动方式。
 
 ## 环境与退出选项
 

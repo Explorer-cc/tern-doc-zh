@@ -1,27 +1,28 @@
 # 账户、更新和云端启动
 
-这些命令可将账户门控、更新界面和云端 Kickoff 进度置于已知状态，而无需登录、下载构建或配置机器。你可以在脚本中或通过 `tern ctl` 捕获账户界面、更新偏好设置和进度提示。
+这些命令可将账户登录卡片、更新界面和云端 Kickoff 进度置于已知状态，而无需登录、下载构建或配置机器。你可以在脚本中或通过 `tern ctl` 捕获账户界面、更新偏好设置和进度提示。
 
 ## 账户
 
 | 命令 | 作用 |
 | --- | --- |
-| `account signed-out` | 显示登录门控，并清除账户句柄和图片。 |
-| `account waiting` | 显示等待浏览器登录的状态。 |
-| `account waitlisted [<username>]` | 显示候补名单门控，可选指定账户名称。 |
-| `account failed <message>` | 显示登录失败门控，并附上所给消息。 |
-| `account signed-in [<username>] [picture <file>]` | 隐藏门控、显示账户头像并提供退出登录操作。 |
+| `account welcome` | 显示首次启动时的登录卡片，并清除账户句柄和图片。 |
+| `account signed-out` | 关闭卡片，清除账户句柄和图片，并提供登录选项。 |
+| `account waiting` | 显示正在等待浏览器响应的卡片。 |
+| `account waitlisted [<username>]` | 在卡片中显示候补名单，可指定账户名称。 |
+| `account failed <message>` | 在卡片中显示登录失败及指定的错误消息。 |
+| `account signed-in [<username>] [picture <file>]` | 关闭卡片，显示账户头像并提供退出登录选项。 |
 
-每种形式都会使门控生效，即使无头窗口通常不受门控也一样。它会取消任何待处理的登录等待，但不会验证账户，也不会等待浏览器或网络回复。每条命令都会稳定处理 450 毫秒。
+所有形式都会让窗口采用桌面窗口的登录流程，即使在无头模式下也一样。它们会取消尚未结束的登录等待，但不会验证账户，也不会等待浏览器或网络回复。每条命令都会再等待 450 毫秒。
 
-用户名和失败消息可以是带引号的字符串，也可以由多个词组成；这些词会以空格连接。句柄前会加一个 `@`。未提供名称时登录使用 `@ada`，候补名单账户未提供名称时则没有句柄。`failed` 要求消息非空白。`picture` 后必须恰好跟一个文件参数，并且必须位于可选名称之后。它使用本地图片：绝对路径或存在的相对路径会直接使用；否则会在 Tern 测试夹具根目录下解析。解析测试夹具根目录可能失败。`account signed-out` 和 `account waiting` 会忽略多余词。
+用户名和失败消息可以是带引号的字符串，也可以由多个词组成；这些词会以空格连接。句柄前会加一个 `@`。未提供名称时登录使用 `@ada`，候补名单账户未提供名称时则没有句柄。`failed` 要求消息非空白。`picture` 后必须恰好跟一个文件参数，并且必须位于可选名称之后。它使用本地图片：绝对路径或存在的相对路径会直接使用；否则会在 Tern 测试夹具根目录下解析。解析测试夹具根目录可能失败。`account welcome`、`account signed-out` 和 `account waiting` 会忽略末尾多余的词。
 
-`tern ctl state` 会在 `gate` 中反映这些命令：`applies`、`phase`、`signed_in`、`handle` 和 `error`。登录会将 `phase` 设为 `off`；失败会将 `error` 设为相应消息。等待和失败不会清除之前的句柄或图片。状态中不包括图片本身。
+`tern ctl state` 会在 `account` 中反映这些命令：`applies`、`phase`、`signed_in`、`handle` 和 `error`。登录会将 `phase` 设为 `off`；失败会将 `error` 设为相应消息。等待和失败不会清除之前的句柄或图片。状态中不包括图片本身。
 
 ```text
 ready
-account signed-out
-shot account-signed-out
+account welcome
+shot account-welcome
 account waiting
 shot account-waiting
 account waitlisted "ada"

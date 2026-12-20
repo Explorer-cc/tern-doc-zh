@@ -96,7 +96,7 @@ Tern 为每个标签创建的元素、其用户代理默认样式，以及辅助
 - **`form`** 绘制为普通 `div`。使其成为表单的是分组行为：其中的控件（不包括嵌套 `form` 中的控件）属于它的单选组，并计入其[`values`](#表单值)。
 - **`input`** 永远不是文本字段：`type = "checkbox"` 或 `"radio"` 会绘制一个 `span` 控件。其他任何类型都会绘制一个空 `div`，并报告 `unknown el tag input type <type>`（缺少 `type` 时报告 `unknown el tag input`）。文本输入请使用[`input` kind](input.md)。
 - **`button`** 是真正的 `button` 元素（button role，名称来自其内容），但除非为其设置 `actions`，否则不会执行任何操作。它开箱即用的外观与[`button` kind](input.md#button)相同，`primary`、`quiet`、`danger` 和 `sm` 类用于选择变体和尺寸（参见[默认外观](#默认外观)）。在表单外，请直接使用 `button` kind：它会添加图标、键帽、`busy` 和 `disabled` 原因。
-- **表格部分**（`table`、`thead`、`tbody`、`tr`、`th`、`td`）会构建真实的表格布局。可通过 `attrs` 设置 `colspan` 和 `rowspan`。`scope` 不在允许列表中，因此所有 `th` 都会被读取为列标题。默认使用 Tern 的细线和标题字体。数据表请使用[`table` kind](data.md#table)，它会调整尺寸、选择、滚动和复制。
+- **表格部分**（`table`、`thead`、`tbody`、`tr`、`th`、`td`）会构建真实的表格布局。`colspan`（通过 `attrs` 设置）与 HTML 一样用于跨列：单元格从本行上一个单元格之后起，占据 `colspan` 列。`colspan` 缺失、为零或不是数字时按 1 计算，最大为 1000。跨列单元格的宽度等于所占各列宽度与列间距之和；若内容需要更多空间，各列会按各自内容宽度的占比增宽。Tern 接受 `rowspan`，但会忽略它：每个单元格只占一行。`scope` 不在允许列表中，因此所有 `th` 都会被读取为列标题。默认使用 Tern 的细线和标题字体。数据表请使用[`table` kind](data.md#table)，它会调整尺寸、选择、滚动和复制。
 - **`hr`** 不接受子元素或 `text`。
 - 不支持 `a`、`img`、`textarea` 或 `select`。链接使用通用 prop `href` 或 [`text` 节点](text.md)中的 `href` span；图片使用[`image` kind](data.md#image)。
 - **在区域顶层**，`el` 是一个 flex 项目：`main` 是节点间距为 16px 的 flex 列，`ui.col` 也是 flex 列。此处的行内标签会拉伸至全宽（顶层 `mark` 会涂满整行），外边距不会折叠，`hr` 的 `auto` 左右外边距会使其自身宽度缩至零。像示例中那样，将元素放入一个容器 `el`（`div` 或 `form`）中，即可获得正常的块级流式布局。
@@ -244,7 +244,7 @@ ui.el("form", {}, {
 
 ### 任意 `el` 上的操作
 
-`actions` 可用于任意 `el`，不只限于 `button`：`div` 行、`li`、`td` 都可以。`{click = "show"}` 会发送 `{ev = "action", id, act = "show"}`；若按下了修饰键则带有 `mods`，在表单中则带有 `values`。触发器包括 `click` 和 `dblclick`（每个对应一个操作 id），以及 `menu`（右键菜单的操作 id 列表；除非列表中包含 `copy`，否则会附加 Copy 项）；参见[视图](../guides/views.md)和[通用 prop](index.md)。Tern 将 `toggle`、`copy`、`open` 和 `zoom` 保留供自身使用（没有可折叠、打开或缩放的内容时，`toggle`、`open` 和 `zoom` 会作为 `action` 事件到达），并将 `select` 和 `activate` 作为各自独立的事件发送；请为你的操作选择其他名称。单独的操作适合使用[`button` kind](input.md#button)；在表单中，无论是它还是 `el` `button` 都会提交表单的 `values`。可点击的 `tr`（在其上设置 `actions`）默认会显示悬停色调和指针手势；对于数据，[可选择的 `table`](data.md#table) 会通过原生选择提供相同效果。
+`actions` 可用于任意 `el`，不只限于 `button`：`div` 行、`li`、`td` 都可以。`{click = "show"}` 会发送 `{ev = "action", id, act = "show"}`；若按下了修饰键则带有 `mods`，在表单中则带有 `values`。触发器包括 `click` 和 `dblclick`（每个对应一个操作 id；双击设有 `dblclick` 的元素不会选中单词），以及 `menu`（右键菜单的操作 id 列表；除非列表中包含 `copy`，否则会附加 Copy 项）；参见[视图](../guides/views.md)和[通用 prop](index.md)。Tern 将 `toggle`、`copy`、`open`、`zoom` 和 `annotate` 保留供自身使用（没有可折叠、复制、打开、缩放或标注的内容时，`toggle`、`copy`、`open`、`zoom` 和 `annotate` 会作为 `action` 事件到达），并将 `select` 和 `activate` 作为各自独立的事件发送；请为你的操作选择其他名称。单独的操作适合使用[`button` kind](input.md#button)；在表单中，无论是它还是 `el` `button` 都会提交表单的 `values`。可点击的 `tr`（在其上设置 `actions`）默认会显示悬停色调和指针手势；对于数据，[可选择的 `table`](data.md#table) 会通过原生选择提供相同效果。
 
 ```lua
 ui.el("li", { class = "file", text = path, actions = { click = "show", dblclick = "edit" } })

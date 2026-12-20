@@ -2,6 +2,8 @@
 
 `tern plugin` 管理此机器插件文件夹中的包，并要求会话守护进程重新加载它们。它只处理文件和正在运行的守护进程；绝不会运行插件 Lua 本身。iOS 没有命令行：请改为将包复制到“文件”App 的 Tern › Plugins 文件夹。
 
+`tern docs` 可在命令行中直接输出本书内容，无需联网或使用浏览器。详见下文的 [`tern docs`](#tern-docs)。
+
 ## 用法概要
 
 ```sh
@@ -59,7 +61,7 @@ tern plugin --help
 文本输出：每个插件一行，然后每个问题一行：
 
 ```text
-hello 0.1.0 Hello — 1 blocks, 1 lenses, window  ready
+hello 0.1.0 Hello — 2 blocks, 1 lenses, window  ready
 k8s 0.3.0 Kubernetes — 2 blocks, 1 lenses  disabled
 jsonx 1.0.0 JSON Explorer — 0 blocks, 1 lenses  failed: lens tree is declared in plugin.toml but not defined with tern.lens.define
 problem /Users/me/Library/Application Support/Tern/plugins/broken: no plugin.toml
@@ -144,15 +146,15 @@ tern plugin install https://example.com/me/tern-k8s.git --force
 
 将包复制到插件文件夹中的 `<plugins>/<id>`，并以 manifest id 命名，然后重新加载。
 
-若 `SRC` 以 `https://`、`http://`、`git@` 或 `ssh://` 开头，或格式为 `github.com/OWNER/REPO[/PATH]`（会克隆 `https://github.com/OWNER/REPO`，包位于其 `PATH` 目录），则 `SRC` 是 git 源。Git 源会通过 `git clone --depth 1 --quiet` 克隆到临时目录，并设置 `GIT_TERMINAL_PROMPT=0`，因此私有仓库会直接失败，而不会提示输入密码。其他内容都视为本地目录，相对于当前目录；前导 `~` 或 `~/` 表示主目录（因此带引号的 `~/src/plugin`，或在 Preferences（偏好设置）中输入的路径，都可正常使用）。包必须位于源目录或 `PATH` 的根目录。
+若 `SRC` 以 `https://`、`http://`、`git@` 或 `ssh://` 开头，或格式为 `github.com/OWNER/REPO[/PATH]`（会克隆 `https://github.com/OWNER/REPO`，包位于其 `PATH` 目录），则 `SRC` 是 git 源。使用 `http://` URL 安装时会收到警告：插件以你的权限运行，而网络上的任何人都能篡改通过明文 HTTP 获取的内容。Git 源会通过 `git clone --depth 1 --quiet` 克隆到临时目录，并设置 `GIT_TERMINAL_PROMPT=0`，因此私有仓库会直接失败，而不会提示输入密码。其他内容都视为本地目录，相对于当前目录；前导 `~` 或 `~/` 表示主目录（因此带引号的 `~/src/plugin`，或在 Preferences（偏好设置）中输入的路径，都可正常使用）。包必须位于源目录或 `PATH` 的根目录。
 
-复制任何内容之前，会使用加载器自身的检查来验证源：manifest 通过所有[文本规则](manifest.md#如何读取-manifest)，其中列出的条目均存在，且其中列出的样式表可读取并符合大小限制。复制时会跟随符号链接、排除 `.git`，先暂存到加载器会跳过的点号命名同级目录，再重命名到目标位置；替换已有副本时，会先将旧副本移到一旁，若重命名失败则将其放回。
+复制任何内容之前，会使用加载器自身的检查来验证源：manifest 通过所有[文本规则](manifest.md#如何读取-manifest)，其中列出的条目均存在，且其中列出的样式表可读取并符合大小限制。复制时会跟随符号链接、排除 `.git` 和 `.tern-origin.json`，先暂存到加载器会跳过的点号命名同级目录，再重命名到目标位置；替换已有副本时，会先将旧副本移到一旁，若重命名失败则将其放回。从 Git 安装的副本会有一份 `.tern-origin.json` 文件，记录其来源：`url`（仓库地址，去掉 `https://` URL 中携带的用户名或令牌）、`path`（包在仓库中的目录，如有）和 `commit`（所安装提交的完整 id）。
 
 | 标志 | 含义 |
 | --- | --- |
 | `--force` | 替换具有相同 id 的已安装包。若该包在插件文件夹内的目录名称不同，则新副本就位后会删除旧目录 |
 
-输出：`installed ID VERSION → DIR`。`--json` 会打印 `{"id", "version", "dir"}`。
+输出：`installed ID VERSION → DIR`；从 Git 安装时为 `installed ID VERSION (COMMIT) → DIR`，其中提交 id 为简写。`--json` 会打印 `{"id", "version", "dir"}`，从 Git 安装时还会包含 `"commit"`，即完整提交 id。通过 `http://` 克隆时，还会向标准错误输出 `tern plugin: warning: URL is plain http, which anyone on the network can alter; prefer https://`；使用 `--json` 时，这段文本也会作为 `"warning"` 字段的值输出。
 
 | 错误 | 原因 |
 | --- | --- |
@@ -231,6 +233,27 @@ tern plugin types .
 | `tern plugin: --window takes a value` | `--window` 位于行末 |
 
 其他所有失败均以 1 退出（超时则为 124），并输出 `tern plugin: <message>`；具体消息见上方各子命令的表格及[错误](errors.md#命令行)。
+
+## `tern docs`
+
+```sh
+tern docs [--json]
+tern docs PAGE [--json]
+tern docs search WORD... [--limit N] [--json]
+tern docs --help
+```
+
+每个构建版本都随附本书，因此 `tern docs` 读取的是当前 Tern 版本的文档，示例中引用的文件也会展开显示完整内容。
+
+| 命令 | 输出 |
+| --- | --- |
+| `tern docs` | 按本书各部分分组列出所有页面的路径和标题 |
+| `tern docs PAGE` | 页面的 Markdown 原文。`PAGE` 可以是路径（`guide/remote`、`guide/remote.md`、`docs/src/guide/remote.md`；指定文件夹则指其 `index` 页），也可以是标题（`"Remote Hosts and Phones"`），均不区分大小写 |
+| `tern docs search WORD...` | 列出包含全部搜索词的章节，最匹配的排在前面，每条一行：`PAGE:LINE  HEADING — EXCERPT`。搜索词可匹配单词中的任意部分，不区分大小写。若页面包含全部搜索词，但词语分散在不同章节，则该页排在匹配的章节之后。默认最多返回 20 条结果，可用 `--limit N` 更改上限 |
+
+使用 `--json` 时，页面列表是由 `{"path", "title", "part"}` 组成的数组，单页是 `{"path", "title", "part", "text"}`，搜索结果是由 `{"path", "title", "line", "heading", "excerpt"}` 组成的数组（页面首个标题之前的内容，其 `heading` 为 `null`）。
+
+搜索无结果时，命令向标准错误输出 `tern docs: nothing matches …`（使用 `--json` 时输出 `[]`），退出码为 0。找不到指定页面时，命令会输出 `tern docs: no page PAGE`，列出最接近的页面，并以退出码 2 退出。用法错误（未知标志、`search` 未指定搜索词、`--limit` 的值不是大于等于 1 的整数）的退出码也是 2。
 
 ## 相关页面
 

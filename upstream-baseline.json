@@ -1,14 +1,16 @@
 {
   "index.md": {
     "url": "https://docs.stencil.so/tern/index.md",
-    "title": "Tern Plugin SDK",
-    "sha256": "864db61f39e259854a1aa9e1da5bd6c21be4d1a2e2ceb97693071375f64d95f7",
+    "title": "Tern Documentation",
+    "sha256": "1e027163b962861b9281336765e6b3f4033314678a2a07a918b3184eda6abff9",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/packages.md",
       "https://docs.stencil.so/tern/concepts/security.md",
       "https://docs.stencil.so/tern/elements/index.md",
       "https://docs.stencil.so/tern/examples/index.md",
+      "https://docs.stencil.so/tern/guide/getting-started.md",
+      "https://docs.stencil.so/tern/guide/index.md",
       "https://docs.stencil.so/tern/guides/blocks.md",
       "https://docs.stencil.so/tern/guides/chrome.md",
       "https://docs.stencil.so/tern/guides/commands.md",
@@ -31,7 +33,7 @@
   "concepts/architecture.md": {
     "url": "https://docs.stencil.so/tern/concepts/architecture.md",
     "title": "Architecture",
-    "sha256": "7ab6239c5dfebb91f09408de1debde93af2505e30a689ccf4b632c65ef61b2df",
+    "sha256": "7d162aee57eedd216be86a9544cc7e88fc47df8aba0b3ae2cd2b231be916166e",
     "links": [
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
       "https://docs.stencil.so/tern/concepts/packages.md",
@@ -48,7 +50,7 @@
   "concepts/packages.md": {
     "url": "https://docs.stencil.so/tern/concepts/packages.md",
     "title": "Packages and Manifests",
-    "sha256": "2a6b11cbc67dee2ddd8705499fe0e1a86073ff969593fd6a5c18659ec2b0b830",
+    "sha256": "cb54f06a2d058f8aa1ec64ccf13dc11ade2cb2b81deee1d419bf5402559cede2",
     "links": [
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
       "https://docs.stencil.so/tern/concepts/runtime.md",
@@ -64,7 +66,7 @@
   "concepts/security.md": {
     "url": "https://docs.stencil.so/tern/concepts/security.md",
     "title": "Trust and Security",
-    "sha256": "d6d1c758e72d0767dd624a18d0944b78574099faf0ac2ccb5b9e9fb752a43436",
+    "sha256": "11bbb74966ee2a59b92f7b7ee9303f44a11034bb31b637f5e53da88d4ac4f55d",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/packages.md",
@@ -78,7 +80,7 @@
   "elements/index.md": {
     "url": "https://docs.stencil.so/tern/elements/index.md",
     "title": "Elements",
-    "sha256": "ad48ab3bc43e31ef36344a92b1eb2bf0c01dd7091adb20ef65c7806ef71099cf",
+    "sha256": "6d6801e90f884e1613e19e58dceb3bee6f394b482613b7a83587b9ba8dcf0072",
     "links": [
       "https://docs.stencil.so/tern/elements/chrome.md",
       "https://docs.stencil.so/tern/elements/data.md",
@@ -93,8 +95,11 @@
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/guides/design.md",
       "https://docs.stencil.so/tern/guides/views.md",
+      "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/protocol/index.md",
+      "https://docs.stencil.so/tern/protocol/input.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
+      "https://docs.stencil.so/tern/reference/api-window.md",
       "https://docs.stencil.so/tern/reference/ui.md",
       "https://docs.stencil.so/tern/styles/index.md"
     ],
@@ -123,10 +128,41 @@
     ],
     "assets": []
   },
+  "guide/getting-started.md": {
+    "url": "https://docs.stencil.so/tern/guide/getting-started.md",
+    "title": "Getting Started",
+    "sha256": "d75f52876d8a868a245818bfbb9383cf3cd6a7e97eaa35fec178f9397970f82a",
+    "links": [
+      "https://docs.stencil.so/tern/guide/tabs-panes-sessions.md",
+      "https://docs.stencil.so/tern/guide/troubleshooting.md",
+      "https://docs.stencil.so/tern/guides/mobile.md",
+      "https://docs.stencil.so/tern/guides/shell.md"
+    ],
+    "assets": []
+  },
+  "guide/index.md": {
+    "url": "https://docs.stencil.so/tern/guide/index.md",
+    "title": "Using Tern",
+    "sha256": "dae0b132524411228efc9e6e5b81ef0dbe3e1e5eeb22bf317d1fedf58e7fd7fe",
+    "links": [
+      "https://docs.stencil.so/tern/guide/agents.md",
+      "https://docs.stencil.so/tern/guide/blocks.md",
+      "https://docs.stencil.so/tern/guide/files.md",
+      "https://docs.stencil.so/tern/guide/getting-started.md",
+      "https://docs.stencil.so/tern/guide/git.md",
+      "https://docs.stencil.so/tern/guide/remote.md",
+      "https://docs.stencil.so/tern/guide/settings.md",
+      "https://docs.stencil.so/tern/guide/tabs-panes-sessions.md",
+      "https://docs.stencil.so/tern/guide/terminal.md",
+      "https://docs.stencil.so/tern/guide/troubleshooting.md",
+      "https://docs.stencil.so/tern/index.md"
+    ],
+    "assets": []
+  },
   "guides/blocks.md": {
     "url": "https://docs.stencil.so/tern/guides/blocks.md",
     "title": "Blocks",
-    "sha256": "c4a3c2bd4f605ec221bb6377ee7bd12832bd239e3bd80033fa2456b37ca5296d",
+    "sha256": "1832cb91136eec7888fd95993b1b571af3708c330eea5ceb301acae90f508883",
     "links": [
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
       "https://docs.stencil.so/tern/guides/design.md",
@@ -134,6 +170,7 @@
       "https://docs.stencil.so/tern/guides/layout.md",
       "https://docs.stencil.so/tern/guides/routing.md",
       "https://docs.stencil.so/tern/guides/views.md",
+      "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/protocol/surfaces.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
       "https://docs.stencil.so/tern/reference/manifest.md"
@@ -143,7 +180,7 @@
   "guides/chrome.md": {
     "url": "https://docs.stencil.so/tern/guides/chrome.md",
     "title": "Chrome and Styling",
-    "sha256": "78cb467d3a620d7e59f27dd8157bd3f540e8c830c99f66f06f229fccedeea60f",
+    "sha256": "c7c63b57ad535536687074e11165c9b26850ef60c7d83fdc91733aae19180dd7",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/examples/longrun.md",
@@ -153,6 +190,7 @@
       "https://docs.stencil.so/tern/guides/io.md",
       "https://docs.stencil.so/tern/guides/themes.md",
       "https://docs.stencil.so/tern/guides/views.md",
+      "https://docs.stencil.so/tern/reference/api-host.md",
       "https://docs.stencil.so/tern/reference/api-window.md",
       "https://docs.stencil.so/tern/reference/limits.md",
       "https://docs.stencil.so/tern/styles/css.md",
@@ -164,7 +202,7 @@
   "guides/commands.md": {
     "url": "https://docs.stencil.so/tern/guides/commands.md",
     "title": "Commands, Keys, and Overrides",
-    "sha256": "5933968fd0409a1a44d1d7dfad8a1d48bdca7fa71b7e3388171571124c3a82cf",
+    "sha256": "c988247b911ae5e5e0d0e8e442f6d8c1712105c382557110a0435ad7bbd18666",
     "links": [
       "https://docs.stencil.so/tern/concepts/runtime.md",
       "https://docs.stencil.so/tern/guides/chrome.md",
@@ -179,7 +217,7 @@
   "guides/distribution.md": {
     "url": "https://docs.stencil.so/tern/guides/distribution.md",
     "title": "Distribution",
-    "sha256": "1fef3dad38d61080852c9341a4dfc647fd3a8f632373c989e531ab94f2d9897b",
+    "sha256": "b0855b4a0122a773bee60a7ebd1b986eef7465f0740d9c8193a95aa5ab0604c2",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
@@ -196,7 +234,7 @@
   "guides/getting-started.md": {
     "url": "https://docs.stencil.so/tern/guides/getting-started.md",
     "title": "Getting Started",
-    "sha256": "07317287aa549042246db93e1b4477aa3c26ad56ac87ce85206710fcede098f6",
+    "sha256": "febc34ce89881a47182472bed6b78b3d9e15ad6953e88ec43c19a693b2c69a6a",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
@@ -208,6 +246,7 @@
       "https://docs.stencil.so/tern/guides/hooks.md",
       "https://docs.stencil.so/tern/guides/lenses.md",
       "https://docs.stencil.so/tern/guides/routing.md",
+      "https://docs.stencil.so/tern/guides/shell.md",
       "https://docs.stencil.so/tern/guides/views.md",
       "https://docs.stencil.so/tern/reference/api.md"
     ],
@@ -216,7 +255,7 @@
   "guides/hooks.md": {
     "url": "https://docs.stencil.so/tern/guides/hooks.md",
     "title": "Host Hooks and the Spawn Filter",
-    "sha256": "67ab86d182b1156e7a1eeed43d162667989a21c7117cf8f540bf72f7c7c5a41a",
+    "sha256": "7de60100c3d26cc7ee984984d15628f089fc0200c411d92b66991b59df396463",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/security.md",
@@ -258,8 +297,9 @@
   "guides/routing.md": {
     "url": "https://docs.stencil.so/tern/guides/routing.md",
     "title": "Routing Opens and Links",
-    "sha256": "f1e7ffbb51ef6d703641f4a45935021960f73e769a3cd3af3891f66bb8723726",
+    "sha256": "097c23784a78c8aeb92f1a3b009e71530f87ccb3884fd044ce50ccfb69e8c8a8",
     "links": [
+      "https://docs.stencil.so/tern/guide/tabs-panes-sessions.md",
       "https://docs.stencil.so/tern/guides/blocks.md",
       "https://docs.stencil.so/tern/guides/commands.md",
       "https://docs.stencil.so/tern/guides/routing.md",
@@ -271,7 +311,7 @@
   "guides/themes.md": {
     "url": "https://docs.stencil.so/tern/guides/themes.md",
     "title": "Custom Themes",
-    "sha256": "99ad1d188c39e1ada3b25ae0b36d0f2bee73565e8648edb554245b7864ea392b",
+    "sha256": "f60070e33a3f83a6e983c836e3cd835c958e16f2e0e361a5dfb7b4cc6e08a7ba",
     "links": [
       "https://docs.stencil.so/tern/concepts/packages.md",
       "https://docs.stencil.so/tern/guides/chrome.md",
@@ -283,7 +323,7 @@
   "guides/views.md": {
     "url": "https://docs.stencil.so/tern/guides/views.md",
     "title": "Building Views",
-    "sha256": "bdb221bcd3034246aa945eeb202e2cca215f9d83d63284a15563f66bd792e436",
+    "sha256": "79bbd519bfc79c2972aa4f2396237d95933ab8df32027071d9a07f80416a0601",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/el.md",
@@ -295,6 +335,7 @@
       "https://docs.stencil.so/tern/guides/chrome.md",
       "https://docs.stencil.so/tern/guides/design.md",
       "https://docs.stencil.so/tern/guides/lenses.md",
+      "https://docs.stencil.so/tern/guides/views.md",
       "https://docs.stencil.so/tern/reference/ui.md",
       "https://docs.stencil.so/tern/styles/index.md"
     ],
@@ -303,7 +344,7 @@
   "protocol/index.md": {
     "url": "https://docs.stencil.so/tern/protocol/index.md",
     "title": "Surface Protocol",
-    "sha256": "a2e52a8d043541be6cdab4e345d0b7d52fa8791884b54ef392e2f3c4cbf05ffa",
+    "sha256": "35e4dee60d09bdcf48c0488ed1cb586fc4e97e68049559c16be90033e0f72bc6",
     "links": [
       "https://docs.stencil.so/tern/elements/el.md",
       "https://docs.stencil.so/tern/elements/index.md",
@@ -328,7 +369,7 @@
   "protocol/sdks.md": {
     "url": "https://docs.stencil.so/tern/protocol/sdks.md",
     "title": "SDKs",
-    "sha256": "5bc9ba7c9c1af4c75e2889d10aed8b76d25bf8adffa26e8e6e0bef92d12edae1",
+    "sha256": "81f8b6100559b4b9b2e1ff751e6bb7cde9c264cdfdb813e268c6c42b7663af56",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/input.md",
@@ -347,7 +388,7 @@
   "reference/api.md": {
     "url": "https://docs.stencil.so/tern/reference/api.md",
     "title": "API Reference",
-    "sha256": "ab07229111dc9ffb7375423e98774253695771b5548e3921196acd990eecc048",
+    "sha256": "7cda16fc000b7555a1a7ac182c4ae9851b63d696041d485b5548124f644ad233",
     "links": [
       "https://docs.stencil.so/tern/concepts/runtime.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
@@ -362,7 +403,7 @@
   "scripts/index.md": {
     "url": "https://docs.stencil.so/tern/scripts/index.md",
     "title": "Scripts",
-    "sha256": "549aa2977e1fba40fdd7bd55ce941d8441bdc91d05096e409620976e6f57a33a",
+    "sha256": "a7b6878dcab379ed5dd3ed6cb5c8cfdd51dbb6c2f97a85b478fc73ebcf92d9fb",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/reference/cli.md",
@@ -386,14 +427,15 @@
       "https://docs.stencil.so/tern/scripts/sessions.md",
       "https://docs.stencil.so/tern/scripts/sqlite.md",
       "https://docs.stencil.so/tern/scripts/status.md",
-      "https://docs.stencil.so/tern/scripts/terminal.md"
+      "https://docs.stencil.so/tern/scripts/terminal.md",
+      "https://docs.stencil.so/tern/scripts/workplane.md"
     ],
     "assets": []
   },
   "styles/index.md": {
     "url": "https://docs.stencil.so/tern/styles/index.md",
     "title": "Styling Views",
-    "sha256": "29617384d477700ba4f6413aa117a956a7791f05e1ec2fca600c3ef1c871a0fd",
+    "sha256": "d6dd8bf52703cef87e4f42a1ad30cda91c07c60063976736c0d1435e48cb4e68",
     "links": [
       "https://docs.stencil.so/tern/elements/el.md",
       "https://docs.stencil.so/tern/elements/index.md",
@@ -426,7 +468,7 @@
   "concepts/lifecycle.md": {
     "url": "https://docs.stencil.so/tern/concepts/lifecycle.md",
     "title": "Lifecycle and Reload",
-    "sha256": "388537d82c12642bab204606c7368755524594dc3da05b13bb0ea04625a6a2bc",
+    "sha256": "f434e4f04f6e56a4c76ea9898192c51f51ff4bd3fa4a395a7fb3e4cf0ecd8109",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
@@ -436,14 +478,15 @@
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/guides/layout.md",
       "https://docs.stencil.so/tern/guides/lenses.md",
-      "https://docs.stencil.so/tern/reference/cli.md"
+      "https://docs.stencil.so/tern/reference/cli.md",
+      "https://docs.stencil.so/tern/reference/events.md"
     ],
     "assets": []
   },
   "concepts/runtime.md": {
     "url": "https://docs.stencil.so/tern/concepts/runtime.md",
     "title": "Runtime, Budgets, and JIT",
-    "sha256": "02f5451a86f24394a6303ed65d79f0284ba6542ca2d0eaf8513f876cca184a2b",
+    "sha256": "3a7fd1e7ffb7aade05287565eb5666268116e61365c5115b5f42f2ea238a0b20",
     "links": [
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
       "https://docs.stencil.so/tern/concepts/runtime.md",
@@ -476,7 +519,7 @@
   "guides/io.md": {
     "url": "https://docs.stencil.so/tern/guides/io.md",
     "title": "Files, Processes, and Storage",
-    "sha256": "5b8bbc671e9ebff3f8a0041520bbd958544de992a6eb02ac01996979875bb6c6",
+    "sha256": "57aa6be60e1722c827456c363476ad37fc9b5f009c246efb312e1ad212df0e10",
     "links": [
       "https://docs.stencil.so/tern/concepts/runtime.md",
       "https://docs.stencil.so/tern/concepts/security.md",
@@ -484,20 +527,22 @@
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/guides/io.md",
       "https://docs.stencil.so/tern/reference/api-shared.md",
-      "https://docs.stencil.so/tern/reference/api-window.md"
+      "https://docs.stencil.so/tern/reference/api-window.md",
+      "https://docs.stencil.so/tern/reference/events.md"
     ],
     "assets": []
   },
   "reference/cli.md": {
     "url": "https://docs.stencil.so/tern/reference/cli.md",
     "title": "Command Line",
-    "sha256": "069c9dbb3dc7687bb7c0202b469b043e0a9ac49064265b4feeae70ffb6a5ab2f",
+    "sha256": "6650515935afaee35e931fa4a24b46ed8e023b2627ca7a942d17b490c46979e6",
     "links": [
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
       "https://docs.stencil.so/tern/concepts/packages.md",
       "https://docs.stencil.so/tern/guides/distribution.md",
       "https://docs.stencil.so/tern/guides/getting-started.md",
       "https://docs.stencil.so/tern/reference/api.md",
+      "https://docs.stencil.so/tern/reference/cli.md",
       "https://docs.stencil.so/tern/reference/errors.md",
       "https://docs.stencil.so/tern/reference/manifest.md"
     ],
@@ -506,7 +551,7 @@
   "reference/limits.md": {
     "url": "https://docs.stencil.so/tern/reference/limits.md",
     "title": "Limits",
-    "sha256": "fbf5ae2bd9e04d0f5d6fe1312b7166df3a3ecb17c2c075526ec311f0f492785b",
+    "sha256": "67e4b598bfc6f54a565c6c0e56fed5deecc80b0def2d2c92cf08a9e5c4f802d4",
     "links": [
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
       "https://docs.stencil.so/tern/concepts/runtime.md",
@@ -518,13 +563,14 @@
   "reference/manifest.md": {
     "url": "https://docs.stencil.so/tern/reference/manifest.md",
     "title": "Manifest Reference",
-    "sha256": "53229fad29a559a16c1450e70f3075920b41ed57cdd3c5e8ab60409eb333654d",
+    "sha256": "7fdac5d1461f6d8bdb9f5e91599108549e090f52d9ba2f075ce9a96954ae2cb4",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/packages.md",
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/guides/chrome.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
+      "https://docs.stencil.so/tern/reference/api-shared.md",
       "https://docs.stencil.so/tern/reference/cli.md",
       "https://docs.stencil.so/tern/reference/errors.md",
       "https://docs.stencil.so/tern/reference/limits.md"
@@ -534,10 +580,11 @@
   "reference/api-window.md": {
     "url": "https://docs.stencil.so/tern/reference/api-window.md",
     "title": "Window API",
-    "sha256": "e549529f435ba42ee288dd76ca22dcffdd40a696bea8a7ff0faf8c834144170a",
+    "sha256": "b36cb43c2b3b382978c7a2aa6dcdd999c175d9586287d939aefd3f9fbe2fa16a",
     "links": [
       "https://docs.stencil.so/tern/concepts/runtime.md",
       "https://docs.stencil.so/tern/elements/data.md",
+      "https://docs.stencil.so/tern/elements/layout.md",
       "https://docs.stencil.so/tern/guides/carly.md",
       "https://docs.stencil.so/tern/guides/chrome.md",
       "https://docs.stencil.so/tern/guides/commands.md",
@@ -545,6 +592,7 @@
       "https://docs.stencil.so/tern/guides/routing.md",
       "https://docs.stencil.so/tern/index.md",
       "https://docs.stencil.so/tern/reference/actions.md",
+      "https://docs.stencil.so/tern/reference/api-host.md",
       "https://docs.stencil.so/tern/reference/api-shared.md",
       "https://docs.stencil.so/tern/reference/api-window.md",
       "https://docs.stencil.so/tern/reference/events.md"
@@ -554,7 +602,7 @@
   "elements/chrome.md": {
     "url": "https://docs.stencil.so/tern/elements/chrome.md",
     "title": "Bars, Toasts and Overlays",
-    "sha256": "c52a65899c6206de0fac667ba56780f1d8564fce6c90fceb9869cd4f577314d5",
+    "sha256": "7f56cd6a4961e1cf484a4d617343196cad49f4768de13ca05eb0b5e42cb72321",
     "links": [
       "https://docs.stencil.so/tern/elements/chrome.md",
       "https://docs.stencil.so/tern/elements/data.md",
@@ -591,7 +639,7 @@
   "elements/data.md": {
     "url": "https://docs.stencil.so/tern/elements/data.md",
     "title": "Data",
-    "sha256": "a3388feec8a9fd26fd1f46f47fd9d8dcc447208325ad80dcb4fc028aacab74ff",
+    "sha256": "b232b60b71167940fd28a29adf0f45becdc83b0e755be8217bced4219008ebca",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/el.md",
@@ -605,6 +653,7 @@
       "https://docs.stencil.so/tern/protocol/surfaces.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
       "https://docs.stencil.so/tern/reference/ui.md",
+      "https://docs.stencil.so/tern/scripts/browser.md",
       "https://docs.stencil.so/tern/styles/css.md",
       "https://docs.stencil.so/tern/styles/index.md",
       "https://docs.stencil.so/tern/styles/variables.md"
@@ -659,7 +708,7 @@
   "elements/el.md": {
     "url": "https://docs.stencil.so/tern/elements/el.md",
     "title": "HTML Elements",
-    "sha256": "fe261b51aa5e3bee8e0b88e2f083368f0bd3760ece4d55c083285a45be249ac6",
+    "sha256": "3c45cebeae9448f221ea1e5b9b9dd57a8e66c71bb8e94ce5a117bdb78d352014",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/el.md",
@@ -691,7 +740,7 @@
   "elements/input.md": {
     "url": "https://docs.stencil.so/tern/elements/input.md",
     "title": "Inputs and Buttons",
-    "sha256": "eb537976aed8ffb4a0f2e88aac3669197b0be2f58520515840bb31cad8e929ea",
+    "sha256": "2d59594836aed3faa405fd83c1f1f029e93f47ce95ed616097a869a5cd856f8a",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/el.md",
@@ -701,6 +750,7 @@
       "https://docs.stencil.so/tern/elements/text.md",
       "https://docs.stencil.so/tern/guides/blocks.md",
       "https://docs.stencil.so/tern/guides/design.md",
+      "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/protocol/input.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
       "https://docs.stencil.so/tern/reference/ui.md",
@@ -766,7 +816,7 @@
   "elements/layout.md": {
     "url": "https://docs.stencil.so/tern/elements/layout.md",
     "title": "Layout",
-    "sha256": "7e159975c43490e3a85a83671dbe1ccdefd028254aebd3f5c0dae902ed614d9a",
+    "sha256": "d9533836ddc2df6fb977605ac17bc07072b1b3aa19e12f7e2d9d817a80c9ced8",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/index.md",
@@ -779,6 +829,8 @@
       "https://docs.stencil.so/tern/guides/design.md",
       "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/protocol/surfaces.md",
+      "https://docs.stencil.so/tern/reference/api-window.md",
+      "https://docs.stencil.so/tern/reference/events.md",
       "https://docs.stencil.so/tern/reference/ui.md",
       "https://docs.stencil.so/tern/styles/css.md",
       "https://docs.stencil.so/tern/styles/index.md",
@@ -832,14 +884,16 @@
   "elements/lists.md": {
     "url": "https://docs.stencil.so/tern/elements/lists.md",
     "title": "Lists, Menus and Navigation",
-    "sha256": "988407d75059ff3fd29e0867d566054167e1879c52d1ca091d502b3e62d6acd8",
+    "sha256": "4cadcc3ee51ea21f146bd91adab30f73a1bd77d1df750ba3928df4623b7f8c23",
     "links": [
+      "https://docs.stencil.so/tern/elements/chrome.md",
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/el.md",
       "https://docs.stencil.so/tern/elements/index.md",
       "https://docs.stencil.so/tern/elements/input.md",
       "https://docs.stencil.so/tern/elements/layout.md",
       "https://docs.stencil.so/tern/elements/lists.md",
+      "https://docs.stencil.so/tern/elements/motion.md",
       "https://docs.stencil.so/tern/guides/blocks.md",
       "https://docs.stencil.so/tern/guides/design.md",
       "https://docs.stencil.so/tern/guides/views.md",
@@ -895,13 +949,14 @@
   "elements/motion.md": {
     "url": "https://docs.stencil.so/tern/elements/motion.md",
     "title": "Progress and Motion",
-    "sha256": "8fdebd54d093e0a6c7d0c2276580fad95d96342965bf28c36672595662b882bb",
+    "sha256": "3014997bd09b1bdbc78487f9594e3c1e8d1355ce7f14d7c31f54d15c4c8509aa",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/index.md",
       "https://docs.stencil.so/tern/elements/lists.md",
       "https://docs.stencil.so/tern/elements/motion.md",
       "https://docs.stencil.so/tern/elements/text.md",
+      "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/reference/ui.md",
       "https://docs.stencil.so/tern/styles/css.md",
       "https://docs.stencil.so/tern/styles/index.md",
@@ -936,8 +991,6 @@
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-pulse.light.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-rows.dark.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-rows.light.png",
-      "https://docs.stencil.so/tern/figures/elements-motion-skeleton-still.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-motion-skeleton-still.light.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-wire.dark.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-wire.light.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton.dark.png",
@@ -949,7 +1002,7 @@
   "elements/text.md": {
     "url": "https://docs.stencil.so/tern/elements/text.md",
     "title": "Text and Code",
-    "sha256": "774712a85d57074776b61d09901db88bb84221be9f8b3ac1980704c52ae498f7",
+    "sha256": "b453f461846f703d3c6a2bb8b3f02081d828a25c00a713c85cd93cec836f0418",
     "links": [
       "https://docs.stencil.so/tern/elements/el.md",
       "https://docs.stencil.so/tern/elements/index.md",
@@ -957,6 +1010,7 @@
       "https://docs.stencil.so/tern/elements/motion.md",
       "https://docs.stencil.so/tern/elements/text.md",
       "https://docs.stencil.so/tern/guides/routing.md",
+      "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/protocol/surfaces.md",
       "https://docs.stencil.so/tern/reference/ui.md",
       "https://docs.stencil.so/tern/styles/css.md",
@@ -987,11 +1041,13 @@
   "elements/work.md": {
     "url": "https://docs.stencil.so/tern/elements/work.md",
     "title": "Agent, Chat and Task Kinds",
-    "sha256": "0d2d15a8983643a3410a4ce6b8c5ce50a3ca1403b8cc46363152e96620b3820e",
+    "sha256": "a48f706f14d417ebee8bb6523dd4bf15d7ca3bdfc7c0c2fbd531ee7309a2686a",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/index.md",
+      "https://docs.stencil.so/tern/elements/input.md",
       "https://docs.stencil.so/tern/elements/work.md",
+      "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
       "https://docs.stencil.so/tern/reference/ui.md",
       "https://docs.stencil.so/tern/styles/variables.md"
@@ -1056,7 +1112,7 @@
   "guides/debugging.md": {
     "url": "https://docs.stencil.so/tern/guides/debugging.md",
     "title": "Debugging",
-    "sha256": "b952fd44f679d725f2611906ce006218f83e021edfb6132f987937b633f15b34",
+    "sha256": "fb60676bc6e69ac1de3c7fcebaec3ab8ec65af1b9f10f869cad921bc083199e0",
     "links": [
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
       "https://docs.stencil.so/tern/concepts/runtime.md",
@@ -1072,7 +1128,7 @@
   "guides/design.md": {
     "url": "https://docs.stencil.so/tern/guides/design.md",
     "title": "Designing Views",
-    "sha256": "664a2828efcc1be295b2b5a17295f52b915afc547ed3537c3e9a4dae019339db",
+    "sha256": "d9f529de9c80c2708dd626e4848db64f42e5c7336c2a38cc9f9b4d3b825c05ee",
     "links": [
       "https://docs.stencil.so/tern/elements/chrome.md",
       "https://docs.stencil.so/tern/elements/data.md",
@@ -1105,10 +1161,48 @@
       "https://docs.stencil.so/tern/figures/guides-design-states.light.png"
     ]
   },
+  "protocol/documents.md": {
+    "url": "https://docs.stencil.so/tern/protocol/documents.md",
+    "title": "Documents and Frames",
+    "sha256": "781e91144e6be8647e4346159bed692eb97dce0bc320dcc80596f1c2c1a6c996",
+    "links": [
+      "https://docs.stencil.so/tern/elements/index.md",
+      "https://docs.stencil.so/tern/elements/motion.md",
+      "https://docs.stencil.so/tern/elements/text.md",
+      "https://docs.stencil.so/tern/elements/work.md",
+      "https://docs.stencil.so/tern/protocol/input.md",
+      "https://docs.stencil.so/tern/protocol/operations.md",
+      "https://docs.stencil.so/tern/protocol/surfaces.md"
+    ],
+    "assets": [
+      "https://docs.stencil.so/tern/figures/protocol-documents-after.dark.png",
+      "https://docs.stencil.so/tern/figures/protocol-documents-after.light.png",
+      "https://docs.stencil.so/tern/figures/protocol-documents-before.dark.png",
+      "https://docs.stencil.so/tern/figures/protocol-documents-before.light.png"
+    ]
+  },
+  "protocol/input.md": {
+    "url": "https://docs.stencil.so/tern/protocol/input.md",
+    "title": "Input and Events",
+    "sha256": "6e1be541b1e0083320e9160688998406c360eda9e7d987f4fb81b6246f258677",
+    "links": [
+      "https://docs.stencil.so/tern/elements/data.md",
+      "https://docs.stencil.so/tern/elements/el.md",
+      "https://docs.stencil.so/tern/elements/input.md",
+      "https://docs.stencil.so/tern/elements/layout.md",
+      "https://docs.stencil.so/tern/elements/lists.md",
+      "https://docs.stencil.so/tern/elements/work.md",
+      "https://docs.stencil.so/tern/protocol/input.md",
+      "https://docs.stencil.so/tern/protocol/operations.md",
+      "https://docs.stencil.so/tern/protocol/surfaces.md",
+      "https://docs.stencil.so/tern/protocol/transport.md"
+    ],
+    "assets": []
+  },
   "reference/api-host.md": {
     "url": "https://docs.stencil.so/tern/reference/api-host.md",
     "title": "Host API",
-    "sha256": "c1e49ef8ca09fea026c7cd79b5c2d8697c994ec016a22948a4d476dfc2fe81b5",
+    "sha256": "6b857f13d4408597e4dd767f7ceb0130c7e99aba2ed6ff75005d87fcbd81239b",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/lifecycle.md",
@@ -1118,9 +1212,11 @@
       "https://docs.stencil.so/tern/guides/hooks.md",
       "https://docs.stencil.so/tern/guides/lenses.md",
       "https://docs.stencil.so/tern/guides/views.md",
+      "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/protocol/input.md",
       "https://docs.stencil.so/tern/protocol/surfaces.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
+      "https://docs.stencil.so/tern/reference/api-window.md",
       "https://docs.stencil.so/tern/reference/events.md",
       "https://docs.stencil.so/tern/reference/limits.md",
       "https://docs.stencil.so/tern/reference/manifest.md",
@@ -1131,12 +1227,13 @@
   "reference/ui.md": {
     "url": "https://docs.stencil.so/tern/reference/ui.md",
     "title": "UI Builders",
-    "sha256": "e12b14d14f0e980e66c581db3fb7a1a61a634bad8ad54c42c41f90321b443da0",
+    "sha256": "d5d7ee3aaba5e68c3765480e1179f9e8d935cbb15459cfd9e0efc7598e6fb800",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/elements/index.md",
       "https://docs.stencil.so/tern/elements/input.md",
       "https://docs.stencil.so/tern/elements/layout.md",
+      "https://docs.stencil.so/tern/elements/text.md",
       "https://docs.stencil.so/tern/guides/views.md",
       "https://docs.stencil.so/tern/reference/api-host.md"
     ],
@@ -1161,7 +1258,7 @@
   "examples/longrun.md": {
     "url": "https://docs.stencil.so/tern/examples/longrun.md",
     "title": "Long-Running Commands",
-    "sha256": "2fd7b934f1602e3fe1d5198851c183c7c6bfdb5354b32de9515e533806509ae9",
+    "sha256": "375b7918c07651e843d760884e68eda74c7ca9e961edbbc6b25f87ba137d8f3d",
     "links": [
       "https://docs.stencil.so/tern/guides/chrome.md",
       "https://docs.stencil.so/tern/guides/views.md"
@@ -1190,17 +1287,124 @@
   "examples/workspaces.md": {
     "url": "https://docs.stencil.so/tern/examples/workspaces.md",
     "title": "Project Workspaces",
-    "sha256": "a7f1e2bd3b529aab92f98dd755b3118575276b193cd0a8213ff63982edf7265e",
+    "sha256": "72a2f87b4ac06524fd39e9df5f0c5e7b57aefc460327483c00d5f4e36f172641",
     "links": [
       "https://docs.stencil.so/tern/guides/chrome.md",
       "https://docs.stencil.so/tern/guides/commands.md"
     ],
     "assets": []
   },
+  "guide/tabs-panes-sessions.md": {
+    "url": "https://docs.stencil.so/tern/guide/tabs-panes-sessions.md",
+    "title": "Tabs, Panes and Sessions",
+    "sha256": "7246d0cecb5ba8558ee21c680e17eda5f8b3f298c9ead27937374bd1ae63cabc",
+    "links": [
+      "https://docs.stencil.so/tern/guide/blocks.md",
+      "https://docs.stencil.so/tern/guide/remote.md"
+    ],
+    "assets": []
+  },
+  "guide/troubleshooting.md": {
+    "url": "https://docs.stencil.so/tern/guide/troubleshooting.md",
+    "title": "Troubleshooting",
+    "sha256": "0a1157e2993f59722c6666df96c93ed065c2a98eca3ba21da07fa39c8be93108",
+    "links": [
+      "https://docs.stencil.so/tern/guide/remote.md"
+    ],
+    "assets": []
+  },
+  "guides/mobile.md": {
+    "url": "https://docs.stencil.so/tern/guides/mobile.md",
+    "title": "Tern on iPhone, iPad and Android",
+    "sha256": "1ac844f8786d1cf63ba5fa523f3258e3f712422ccd2866df0c7c861b4134286d",
+    "links": [],
+    "assets": []
+  },
+  "guides/shell.md": {
+    "url": "https://docs.stencil.so/tern/guides/shell.md",
+    "title": "Shell Integration",
+    "sha256": "a8da3be27445ff0d4b676c0d8c8b0e65857f45e764ebc83bd9301c66959cd9ce",
+    "links": [
+      "https://docs.stencil.so/tern/guides/shell.md",
+      "https://docs.stencil.so/tern/protocol/handshake.md"
+    ],
+    "assets": []
+  },
+  "guide/agents.md": {
+    "url": "https://docs.stencil.so/tern/guide/agents.md",
+    "title": "Agents and Carly",
+    "sha256": "eb3164295eb67ef3da59294494aa4b00eb422f19411f42e38d5c8481226ddec1",
+    "links": [
+      "https://docs.stencil.so/tern/guide/git.md",
+      "https://docs.stencil.so/tern/guide/remote.md"
+    ],
+    "assets": []
+  },
+  "guide/blocks.md": {
+    "url": "https://docs.stencil.so/tern/guide/blocks.md",
+    "title": "Browser and Other Blocks",
+    "sha256": "14aedc930992b7ab4cfcc9b3d53512f7761b20c7dff9ff0cc2d2b0c4f28330ac",
+    "links": [],
+    "assets": []
+  },
+  "guide/files.md": {
+    "url": "https://docs.stencil.so/tern/guide/files.md",
+    "title": "Files and the Editor",
+    "sha256": "3d765bbe5beb2574d86681705fc591dde156a2fd0bd3af0f9f2a4d5d6b0d4270",
+    "links": [
+      "https://docs.stencil.so/tern/guide/blocks.md",
+      "https://docs.stencil.so/tern/guide/git.md"
+    ],
+    "assets": []
+  },
+  "guide/git.md": {
+    "url": "https://docs.stencil.so/tern/guide/git.md",
+    "title": "Git",
+    "sha256": "7321a0dff62143838d7815eb124cbbbdc7159d56e365bf303cff1d88967b7916",
+    "links": [
+      "https://docs.stencil.so/tern/guide/agents.md",
+      "https://docs.stencil.so/tern/guide/files.md",
+      "https://docs.stencil.so/tern/guide/terminal.md"
+    ],
+    "assets": []
+  },
+  "guide/remote.md": {
+    "url": "https://docs.stencil.so/tern/guide/remote.md",
+    "title": "Remote Hosts and Phones",
+    "sha256": "c4c5042b643c3c77de06679a560c3eb6e2d5c973cc6a513d2235c817583d09c2",
+    "links": [
+      "https://docs.stencil.so/tern/guides/mobile.md"
+    ],
+    "assets": []
+  },
+  "guide/settings.md": {
+    "url": "https://docs.stencil.so/tern/guide/settings.md",
+    "title": "Settings and Shortcuts",
+    "sha256": "6bccf0b0da3ab6cfc97db36037e9e7131ffb3fa8281585180ef281b0facea2de",
+    "links": [
+      "https://docs.stencil.so/tern/guide/files.md",
+      "https://docs.stencil.so/tern/guide/git.md",
+      "https://docs.stencil.so/tern/guide/tabs-panes-sessions.md",
+      "https://docs.stencil.so/tern/guide/terminal.md",
+      "https://docs.stencil.so/tern/guides/themes.md"
+    ],
+    "assets": []
+  },
+  "guide/terminal.md": {
+    "url": "https://docs.stencil.so/tern/guide/terminal.md",
+    "title": "The Terminal",
+    "sha256": "777534874bface4b8e3a20f33ccad9d277b480e326b65f4af26000175a3e7fb1",
+    "links": [
+      "https://docs.stencil.so/tern/guides/lenses.md",
+      "https://docs.stencil.so/tern/guides/shell.md",
+      "https://docs.stencil.so/tern/guides/tmux.md"
+    ],
+    "assets": []
+  },
   "protocol/surfaces.md": {
     "url": "https://docs.stencil.so/tern/protocol/surfaces.md",
     "title": "Surfaces",
-    "sha256": "6b738312f67bad1769c4ef86d5fc9ca66c35f6c5eba55cc745269d89d433ceaf",
+    "sha256": "9cb0ae718efef4d59df726e7471a4ef59dca79f9753776b9fced94709a72409c",
     "links": [
       "https://docs.stencil.so/tern/elements/chrome.md",
       "https://docs.stencil.so/tern/guides/design.md"
@@ -1215,7 +1419,7 @@
   "styles/css.md": {
     "url": "https://docs.stencil.so/tern/styles/css.md",
     "title": "Supported CSS",
-    "sha256": "4d6f357b87ba746bd4b43e74d650d65714fad75465de0d8e371589f858093e81",
+    "sha256": "07fab80b0f7126d79a2ce193cf3778f3ebfa6e48b740578ecd853f51304583a2",
     "links": [
       "https://docs.stencil.so/tern/elements/data.md",
       "https://docs.stencil.so/tern/guides/chrome.md",
@@ -1240,7 +1444,7 @@
   "styles/variables.md": {
     "url": "https://docs.stencil.so/tern/styles/variables.md",
     "title": "CSS Variables",
-    "sha256": "e7d81ac55ee383d059324bfd75a7d852cc9db2269201236cb2a1dab6b1a4ac61",
+    "sha256": "074bbcf45df7378abc58428290a535f836c96e25d2b935a3770ea7ec65efbbe0",
     "links": [
       "https://docs.stencil.so/tern/elements/text.md",
       "https://docs.stencil.so/tern/guides/themes.md",
@@ -1263,7 +1467,7 @@
   "reference/actions.md": {
     "url": "https://docs.stencil.so/tern/reference/actions.md",
     "title": "Built-in Actions",
-    "sha256": "9f70ece922ec648366b24d71a0de8856527b49fdd11bd97d91697b5115637365",
+    "sha256": "9589c1c8a21ca81804bcef7131249ec686ccaa3c9ee6c01f38922870b7d2b94f",
     "links": [
       "https://docs.stencil.so/tern/guides/commands.md",
       "https://docs.stencil.so/tern/reference/actions.md",
@@ -1274,43 +1478,27 @@
   "reference/events.md": {
     "url": "https://docs.stencil.so/tern/reference/events.md",
     "title": "Events",
-    "sha256": "2dd47a0d1e2ad7066bd8209a917d1cf3e24738a39d5da28ea2bfb0574793947b",
+    "sha256": "b400f02d8d861ac70a789e759a7099b24583cb10ad4afa10e1a06de72eda50d3",
     "links": [
       "https://docs.stencil.so/tern/concepts/runtime.md",
       "https://docs.stencil.so/tern/guides/hooks.md",
       "https://docs.stencil.so/tern/guides/layout.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
+      "https://docs.stencil.so/tern/reference/api-shared.md",
       "https://docs.stencil.so/tern/reference/api-window.md",
       "https://docs.stencil.so/tern/reference/events.md",
       "https://docs.stencil.so/tern/reference/limits.md"
     ],
     "assets": []
   },
-  "protocol/documents.md": {
-    "url": "https://docs.stencil.so/tern/protocol/documents.md",
-    "title": "Documents and Frames",
-    "sha256": "bcf67c4b86c142e8424503ea7c92cdf91e44db3750e04020397d39cfa32bff84",
-    "links": [
-      "https://docs.stencil.so/tern/elements/index.md",
-      "https://docs.stencil.so/tern/elements/motion.md",
-      "https://docs.stencil.so/tern/elements/text.md",
-      "https://docs.stencil.so/tern/protocol/input.md",
-      "https://docs.stencil.so/tern/protocol/operations.md",
-      "https://docs.stencil.so/tern/protocol/surfaces.md"
-    ],
-    "assets": [
-      "https://docs.stencil.so/tern/figures/protocol-documents-after.dark.png",
-      "https://docs.stencil.so/tern/figures/protocol-documents-after.light.png",
-      "https://docs.stencil.so/tern/figures/protocol-documents-before.dark.png",
-      "https://docs.stencil.so/tern/figures/protocol-documents-before.light.png"
-    ]
-  },
   "protocol/handshake.md": {
     "url": "https://docs.stencil.so/tern/protocol/handshake.md",
     "title": "Handshake",
-    "sha256": "1c50c318a5879679e0b9ff09aced52a74910c6978231ffd633e88df3f49db41b",
+    "sha256": "37d365f7efcaa722ceae3b4a60afdd6fd3b212fe080c41adbdc00a0c153c3f5d",
     "links": [
       "https://docs.stencil.so/tern/elements/index.md",
+      "https://docs.stencil.so/tern/elements/lists.md",
+      "https://docs.stencil.so/tern/elements/text.md",
       "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/protocol/handshake.md",
       "https://docs.stencil.so/tern/protocol/input.md",
@@ -1321,28 +1509,10 @@
     ],
     "assets": []
   },
-  "protocol/input.md": {
-    "url": "https://docs.stencil.so/tern/protocol/input.md",
-    "title": "Input and Events",
-    "sha256": "76530347e4720c6e0635dcd72c38e56cfb51159bb6c098cabf02db2747949fea",
-    "links": [
-      "https://docs.stencil.so/tern/elements/data.md",
-      "https://docs.stencil.so/tern/elements/el.md",
-      "https://docs.stencil.so/tern/elements/input.md",
-      "https://docs.stencil.so/tern/elements/layout.md",
-      "https://docs.stencil.so/tern/elements/lists.md",
-      "https://docs.stencil.so/tern/elements/work.md",
-      "https://docs.stencil.so/tern/protocol/input.md",
-      "https://docs.stencil.so/tern/protocol/operations.md",
-      "https://docs.stencil.so/tern/protocol/surfaces.md",
-      "https://docs.stencil.so/tern/protocol/transport.md"
-    ],
-    "assets": []
-  },
   "protocol/operations.md": {
     "url": "https://docs.stencil.so/tern/protocol/operations.md",
     "title": "Flow Control, Persistence and Security",
-    "sha256": "08db88872804873929eff1cd9e1140334b47d65ba3cc9c0cf0f516967a355abb",
+    "sha256": "7b2c8a804d65a69b584d56c0db393758df7186523c77fc313531e75234da47bf",
     "links": [
       "https://docs.stencil.so/tern/elements/el.md",
       "https://docs.stencil.so/tern/guides/debugging.md",
@@ -1370,7 +1540,7 @@
   "protocol/transport.md": {
     "url": "https://docs.stencil.so/tern/protocol/transport.md",
     "title": "Transport",
-    "sha256": "6487c1dfe1b850c0f07ec1c85256ef24a77c06fd595b275232ed93b271b2a7ab",
+    "sha256": "01f9a5233830fba5ee35dfd812e3d92e0af648c82e7c11d35ebee7f1cef958a6",
     "links": [
       "https://docs.stencil.so/tern/protocol/documents.md",
       "https://docs.stencil.so/tern/protocol/handshake.md",
@@ -1385,14 +1555,16 @@
   "reference/api-shared.md": {
     "url": "https://docs.stencil.so/tern/reference/api-shared.md",
     "title": "Shared API",
-    "sha256": "c7c4c0cc54d18152243c08149e5963c09a99586cbbbd42b420b7c0f4cfb28fdf",
+    "sha256": "f9f08871afb374b13b11582aac83e589903ba4adb21a42aeb52b74f0b93e6562",
     "links": [
       "https://docs.stencil.so/tern/concepts/runtime.md",
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/guides/io.md",
       "https://docs.stencil.so/tern/reference/api-shared.md",
       "https://docs.stencil.so/tern/reference/api-window.md",
+      "https://docs.stencil.so/tern/reference/events.md",
       "https://docs.stencil.so/tern/reference/limits.md",
+      "https://docs.stencil.so/tern/reference/manifest.md",
       "https://docs.stencil.so/tern/reference/ui.md"
     ],
     "assets": []
@@ -1400,10 +1572,11 @@
   "reference/errors.md": {
     "url": "https://docs.stencil.so/tern/reference/errors.md",
     "title": "Errors",
-    "sha256": "4d6258cc52d38e771c9c795283f75bb76084571002f7c3ef73e51c5f22442ba3",
+    "sha256": "cec1d894c0f7c4c1e672fdbbecda1203c2588475d0441504ed13dc55b0c99305",
     "links": [
       "https://docs.stencil.so/tern/concepts/runtime.md",
       "https://docs.stencil.so/tern/elements/data.md",
+      "https://docs.stencil.so/tern/guides/chrome.md",
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/reference/actions.md",
       "https://docs.stencil.so/tern/reference/api-host.md",
@@ -1433,7 +1606,7 @@
   "scripts/browser.md": {
     "url": "https://docs.stencil.so/tern/scripts/browser.md",
     "title": "Browser Blocks",
-    "sha256": "59199fd4f24991c2389606ee57905904dedb25cf82529883217a02fc34e1839e",
+    "sha256": "d90fb4dbd89e45795e79fab0bebc21096bf54225d7bb70cde010ff2508813af3",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/control.md",
@@ -1466,7 +1639,7 @@
   "scripts/control.md": {
     "url": "https://docs.stencil.so/tern/scripts/control.md",
     "title": "Control Commands",
-    "sha256": "c04e2eaed0f0723ab64a49ce5f8581f0fa600725597383fdaa69c692f808b11e",
+    "sha256": "05b11d296d558767d8b1ad13277a252bd76f3c20b0d520d05fbf5cd65cd44324",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/browser.md",
@@ -1504,7 +1677,7 @@
   "scripts/git.md": {
     "url": "https://docs.stencil.so/tern/scripts/git.md",
     "title": "Git Blocks",
-    "sha256": "9215b766d4da90212464e98f6a6abc7dfdae7d8e9002e558ecd05fb900fef704",
+    "sha256": "63fdaa29531861b1ac93537102b33a7a7a2c74189ae3cfa534d9a98159377031",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/control.md",
@@ -1517,7 +1690,7 @@
   "scripts/harness.md": {
     "url": "https://docs.stencil.so/tern/scripts/harness.md",
     "title": "Harness Commands",
-    "sha256": "fef8389e64c9ec78f87de5df365036384c923dd9722845f75d85763bbf773a34",
+    "sha256": "3c285fd3b39704b131a519048b0d74a1c3c5eadfa740ef16d2c6b2b094ead4d0",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/browser.md",
@@ -1531,7 +1704,7 @@
   "scripts/navigation.md": {
     "url": "https://docs.stencil.so/tern/scripts/navigation.md",
     "title": "Tabs and Navigation",
-    "sha256": "7ef4d7b989f471fb6a52219ca89d3faa3a23191af432151a9370456589bc96e6",
+    "sha256": "2baeb9d0b7cfe66b80a872c5cc50af498117f3db55a38d22b89c937f503e2ca9",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/control.md",
@@ -1569,7 +1742,7 @@
   "scripts/prefs.md": {
     "url": "https://docs.stencil.so/tern/scripts/prefs.md",
     "title": "Preferences",
-    "sha256": "2fab242f2b01a3ff374a291f9a319ae5479cc45a4ad2ac34b2980b036ecca553",
+    "sha256": "90a62c08303486994d494630d0c80de72a320602f972bc813d5f90d61f5defda",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/harness.md",
@@ -1609,7 +1782,7 @@
   "scripts/remote.md": {
     "url": "https://docs.stencil.so/tern/scripts/remote.md",
     "title": "Remote Hosts",
-    "sha256": "e1e275b68d2f0ecedf3ee12da9ad12929f7796efd45830f5925d281d25d558ad",
+    "sha256": "0b2fee93647379284988f90bc98c9a8b7960494ad9807eefcd195fa6dc8af7c8",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/control.md",
@@ -1622,7 +1795,7 @@
   "scripts/screen.md": {
     "url": "https://docs.stencil.so/tern/scripts/screen.md",
     "title": "Screen Blocks",
-    "sha256": "b3e23cdb69ff111482c416c3b835ac824f0d24378d0e6a481444ce89c7347d3d",
+    "sha256": "e10451c0acbe4ccf779e3c2cf31fc2adcbe1be7ed8002895356286fa574dd05b",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/control.md",
@@ -1635,7 +1808,7 @@
   "scripts/sessions.md": {
     "url": "https://docs.stencil.so/tern/scripts/sessions.md",
     "title": "Sessions and Blocks",
-    "sha256": "f43b30aa19f9ecc04e4b3bfd28c36bae053f6b7eed21b485a54acf8b0a0c8669",
+    "sha256": "4bc1773699845c098cbc82708506bc2d258037d16a0290505ec74b5f6a010d83",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/harness.md",
@@ -1661,7 +1834,7 @@
   "scripts/status.md": {
     "url": "https://docs.stencil.so/tern/scripts/status.md",
     "title": "Account, Updates and Kickoff",
-    "sha256": "3693afec8b9323cdcfcf2feb2bb0b0c7f1849571ba0716993b0b275641f6d7bf",
+    "sha256": "7ebbcd1ec7db51306c4d96a39a2237c308c83512c3a67915e24c50fe52793fd6",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/scripts/control.md",
@@ -1675,7 +1848,7 @@
   "scripts/terminal.md": {
     "url": "https://docs.stencil.so/tern/scripts/terminal.md",
     "title": "Terminal and Panes",
-    "sha256": "efe5f69508243513729870af628c02c4e508fe02c7ba84171af7207dc11a6305",
+    "sha256": "bf03b65b0a07e82bf162908e7970967419e4f46a329d205376933fcbcdab0c82",
     "links": [
       "https://docs.stencil.so/tern/guides/debugging.md",
       "https://docs.stencil.so/tern/reference/cli.md",
@@ -1687,20 +1860,43 @@
     ],
     "assets": []
   },
+  "scripts/workplane.md": {
+    "url": "https://docs.stencil.so/tern/scripts/workplane.md",
+    "title": "Workplanes",
+    "sha256": "2f85e453214c3639bbd3ba1cd8162ac07afc423466b50c9c8b1a9576eb440b58",
+    "links": [],
+    "assets": []
+  },
   "guides/carly.md": {
     "url": "https://docs.stencil.so/tern/guides/carly.md",
     "title": "Extending Carly",
-    "sha256": "1ce4fe24380fa4eff96312e9903cb5f62fdf7443afa460b995ecbb8843e83ded",
+    "sha256": "f2f23cb2a353cb006ab2fc7b282231bf985be1d83f72deb8127e299e6f1797a2",
     "links": [
       "https://docs.stencil.so/tern/reference/actions.md",
       "https://docs.stencil.so/tern/reference/api-window.md"
     ],
     "assets": []
   },
+  "guides/tmux.md": {
+    "url": "https://docs.stencil.so/tern/guides/tmux.md",
+    "title": "tmux in Tern",
+    "sha256": "002a1e7d27c41996afd383f87ab973faf3839486c25d8107213af3dd3d985944",
+    "links": [
+      "https://docs.stencil.so/tern/protocol/handshake.md"
+    ],
+    "assets": []
+  },
+  "guides/syntaxes.md": {
+    "url": "https://docs.stencil.so/tern/guides/syntaxes.md",
+    "title": "Custom Syntax Highlighting",
+    "sha256": "72e87df5da727cdf59d85a899b5ae453116252db37af839eb77e5412c8f60d9f",
+    "links": [],
+    "assets": []
+  },
   "reference/glossary.md": {
     "url": "https://docs.stencil.so/tern/reference/glossary.md",
     "title": "Glossary",
-    "sha256": "00a85b988d2502fcd87f4fb26aa756c66efa1bd7c5037df7791ef88e4f8e332f",
+    "sha256": "8be28b32ea5daffd3164035d28e5daf246fe6f6dab4662f62eb06b660ed0e223",
     "links": [
       "https://docs.stencil.so/tern/concepts/architecture.md",
       "https://docs.stencil.so/tern/concepts/lifecycle.md",

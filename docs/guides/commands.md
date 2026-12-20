@@ -147,7 +147,7 @@ end)
 | `cx.session` | 窗口的窗格和标签页（[布局与工作区](layout.md#读取会话)）。 |
 | `cx.layout` | 分屏、标签页、焦点和工作区（[布局与工作区](layout.md#排列窗格)）。 |
 
-`how` 可取 `default`、`beside`、`below`、`split`、`tab`、`replace`、`over` 或 `preview`；其他值会抛出 `unknown how`。`over` 会将新块放到当前聚焦窗格的位置，并在新块关闭时放回原窗格（[how 值](../reference/api-window.md#window-上下文-cx)）。参见[打开与链接路由](routing.md#打开请求)。
+`how` 可取 `default`、`beside`、`below`、`split`、`tab`、`replace`、`over`、`preview` 或 `glimpse`；其他值会抛出 `unknown how`。`over` 会将新块放到当前聚焦窗格的位置，并在新块关闭时放回原窗格；`glimpse` 会将新块浮在整个标签页上方，直到下次点击块外部（[how 值](../reference/api-window.md#window-上下文-cx)）。参见[打开与链接路由](routing.md#打开请求)。
 
 ## 示例
 

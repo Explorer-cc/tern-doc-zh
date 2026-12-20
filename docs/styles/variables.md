@@ -28,12 +28,7 @@ Kit 的 `:root` 设置 `color-scheme: light`，而 `[data-theme='dark']`（由 T
 
 Kit 的深色模式采用扁平样式。`[data-theme='dark']` 会将 `--sheet-rim`、`--sheet-in` 和 `--sheet-drop` 替换为细线和阴影值，并将 `--cv-glow` 设为 `none`。
 
-两个系统设置会使用 `!important` 覆盖令牌（`motion.css`）：
-
-- `prefers-contrast: more` 会将 `--t1`…`--t4` 设为接近黑白的阶梯值，并加深 `--l1`…`--l3`。
-- `prefers-reduced-transparency: reduce` 会使 `--page`、`--panel`、`--pop-bg`、`--xp-bg`、`--topbar-bg`、`--tile-a`、`--tile-b`、`--sheet-a` 和 `--sheet-b` 变为不透明。
-
-由于这些覆盖通过变量实现，你的样式表读取这些令牌时也会自动跟随它们。
+`prefers-contrast: more` 会使用 `!important`（`motion.css`）将 `--t1`…`--t4` 覆盖为接近纯黑或纯白的阶梯值，并加深 `--l1`…`--l3`。由于这些覆盖通过变量实现，你的样式表读取这些令牌时也会自动跟随这些变化。
 
 ## 使用回退值读取变量
 
@@ -164,9 +159,7 @@ Kit 的深色模式采用扁平样式。`[data-theme='dark']` 会将 `--sheet-ri
 | `--top`, `--side` | Kit 应用外壳的顶部栏高度和侧栏宽度（`56px`、`244px`；视口宽度低于 1360px 时为 `224px`，`html.side-collapsed` 时为 `0px`）。 | — | 内部 |
 | `--W`, `--H`, `--tw`, `--th`, `--CW`, `--CH` | Kit 图库与画布尺寸。 | — | 内部 |
 
-Surface 区域会设置自己的字体。其 `font-family` 为 `var(--tv-font, var(--mono))`，字号为 `--sf-fs`，因此在等宽视图中，只有需要与终端字体区分的文字才使用 `--sans`。使用 `font: "sans"` 打开的 surface 区域（类名 `sf-sans`，参见 [Surface](../protocol/surfaces.md#打开与关闭)）则使用 `400 13px/18px var(--sans)`，机器字符串使用 `--mono`；在此类区域中，只对需要与 UI 字体区分的内容单独设置字体。
-
-在 `prefers-reduced-motion: reduce` 下，Kit 会将所有动画和过渡时长设为 `0s`。缓动变量的值保持不变。
+Surface 区域会设置自己的字体。其 `font-family` 为 `var(--tv-font, var(--mono))`，字号为 `--sf-fs`，因此在等宽视图中，只有需要与终端字体区分的文字才使用 `--sans`。使用 `font: "sans"` 打开的 surface 区域（类名 `sf-sans`，参见 [Surface](../protocol/surfaces.md#打开与关闭)）则使用 `400 13px/18px var(--sans)`，标识符中的数字等宽，只有代码使用 `--mono`；在此类区域中，只对需要与 UI 字体区分的内容单独设置字体。
 
 ## 语法高亮令牌
 
@@ -220,7 +213,6 @@ Surface 区域会设置自己的字体。其 `font-family` 为 `var(--tv-font, v
 | `--tv-m2` | 当前匹配项高亮（标记组 2）。 | 强调色的 26% / 34% | 跟随主题的 `--accent` | 稳定 |
 | `--tv-m3` | 标记组 3。 | `--live` 的 24% / 32% | 跟随主题的 `--live` | 稳定 |
 | `--ansi0` … `--ansi15` | 16 种 ANSI 颜色：0–7 为普通颜色（黑、红、绿、黄、蓝、品红、青、白），8–15 为亮色。 | Tern 自身的配色（`--ansi1` 为 `#cf3a3f` / `#ff6166`） | 根据主题设置 | 稳定 |
-| `--tv-contrast` | 自动文字对比度校正的最低 WCAG 比率。 | 未定义 | 由“minimum contrast”选项设置 | 内部 |
 
 ANSI 颜色采用主题的实际配色。若要使插件颜色与 Shell 程序打印的“红色”匹配，请使用 `var(--ansi1)`。
 
@@ -439,7 +431,7 @@ Tern 的主题是 omp 主题（[自定义主题](../guides/themes.md)），Tern 
 | `--chart-c` | `chart` | 根据其 `token` 获取的系列颜色（默认 `var(--accent)`）。 |
 | `--v`、`--x`、`--at` | `chart` 条形图和热力图单元格 | 条形高度（0–1）、条形或列的索引、月份标签的列位置。 |
 | `--pf-room` | `prefs` 菜单 | 打开菜单可用的空间，单位为 px。 |
-| `--sf-spindle` | 旋转指示器 | `still` 会保持旋转指示器的静止帧。`.sf-still`、`.sf-paused`、`.sf-covered` 和减少动态效果设置都会设置此变量。 |
+| `--sf-spindle` | 加载指示器 | `still` 会让加载指示器停在静止帧。`.sf-paused` 和 `.sf-covered` 会设置此变量。 |
 | `--spelling-error-color` | `.sf-t-typo`（读取） | 拼写错误点的颜色（回退值为 `#ff3b30`）。 |
 
 ## 示例

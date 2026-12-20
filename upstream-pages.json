@@ -1,8 +1,74 @@
 {
   "index.md": {
-    "title": "Tern Plugin SDK",
+    "title": "Tern Documentation",
     "source": "https://docs.stencil.so/tern/index.md",
     "translated": "docs/index.md",
+    "assets": []
+  },
+  "guide/index.md": {
+    "title": "Using Tern",
+    "source": "https://docs.stencil.so/tern/guide/index.md",
+    "translated": "docs/guide/index.md",
+    "assets": []
+  },
+  "guide/getting-started.md": {
+    "title": "Getting Started",
+    "source": "https://docs.stencil.so/tern/guide/getting-started.md",
+    "translated": "docs/guide/getting-started.md",
+    "assets": []
+  },
+  "guide/tabs-panes-sessions.md": {
+    "title": "Tabs, Panes and Sessions",
+    "source": "https://docs.stencil.so/tern/guide/tabs-panes-sessions.md",
+    "translated": "docs/guide/tabs-panes-sessions.md",
+    "assets": []
+  },
+  "guide/terminal.md": {
+    "title": "The Terminal",
+    "source": "https://docs.stencil.so/tern/guide/terminal.md",
+    "translated": "docs/guide/terminal.md",
+    "assets": []
+  },
+  "guide/files.md": {
+    "title": "Files and the Editor",
+    "source": "https://docs.stencil.so/tern/guide/files.md",
+    "translated": "docs/guide/files.md",
+    "assets": []
+  },
+  "guide/git.md": {
+    "title": "Git",
+    "source": "https://docs.stencil.so/tern/guide/git.md",
+    "translated": "docs/guide/git.md",
+    "assets": []
+  },
+  "guide/agents.md": {
+    "title": "Agents and Carly",
+    "source": "https://docs.stencil.so/tern/guide/agents.md",
+    "translated": "docs/guide/agents.md",
+    "assets": []
+  },
+  "guide/blocks.md": {
+    "title": "Browser and Other Blocks",
+    "source": "https://docs.stencil.so/tern/guide/blocks.md",
+    "translated": "docs/guide/blocks.md",
+    "assets": []
+  },
+  "guide/remote.md": {
+    "title": "Remote Hosts and Phones",
+    "source": "https://docs.stencil.so/tern/guide/remote.md",
+    "translated": "docs/guide/remote.md",
+    "assets": []
+  },
+  "guide/settings.md": {
+    "title": "Settings and Shortcuts",
+    "source": "https://docs.stencil.so/tern/guide/settings.md",
+    "translated": "docs/guide/settings.md",
+    "assets": []
+  },
+  "guide/troubleshooting.md": {
+    "title": "Troubleshooting",
+    "source": "https://docs.stencil.so/tern/guide/troubleshooting.md",
+    "translated": "docs/guide/troubleshooting.md",
     "assets": []
   },
   "concepts/architecture.md": {
@@ -17,10 +83,153 @@
     "translated": "docs/concepts/packages.md",
     "assets": []
   },
+  "concepts/lifecycle.md": {
+    "title": "Lifecycle and Reload",
+    "source": "https://docs.stencil.so/tern/concepts/lifecycle.md",
+    "translated": "docs/concepts/lifecycle.md",
+    "assets": []
+  },
+  "concepts/runtime.md": {
+    "title": "Runtime, Budgets, and JIT",
+    "source": "https://docs.stencil.so/tern/concepts/runtime.md",
+    "translated": "docs/concepts/runtime.md",
+    "assets": []
+  },
   "concepts/security.md": {
     "title": "Trust and Security",
     "source": "https://docs.stencil.so/tern/concepts/security.md",
     "translated": "docs/concepts/security.md",
+    "assets": []
+  },
+  "concepts/support-matrix.md": {
+    "title": "Support Matrix",
+    "source": "https://docs.stencil.so/tern/concepts/support-matrix.md",
+    "translated": "docs/concepts/support-matrix.md",
+    "assets": []
+  },
+  "guides/getting-started.md": {
+    "title": "Getting Started",
+    "source": "https://docs.stencil.so/tern/guides/getting-started.md",
+    "translated": "docs/guides/getting-started.md",
+    "assets": []
+  },
+  "guides/design.md": {
+    "title": "Designing Views",
+    "source": "https://docs.stencil.so/tern/guides/design.md",
+    "translated": "docs/guides/design.md",
+    "assets": [
+      "https://docs.stencil.so/tern/figures/guides-design-after.dark.png",
+      "https://docs.stencil.so/tern/figures/guides-design-after.light.png",
+      "https://docs.stencil.so/tern/figures/guides-design-before.dark.png",
+      "https://docs.stencil.so/tern/figures/guides-design-before.light.png",
+      "https://docs.stencil.so/tern/figures/guides-design-confirm.dark.png",
+      "https://docs.stencil.so/tern/figures/guides-design-confirm.light.png",
+      "https://docs.stencil.so/tern/figures/guides-design-dashboard.dark.png",
+      "https://docs.stencil.so/tern/figures/guides-design-dashboard.light.png",
+      "https://docs.stencil.so/tern/figures/guides-design-states.dark.png",
+      "https://docs.stencil.so/tern/figures/guides-design-states.light.png"
+    ]
+  },
+  "guides/lenses.md": {
+    "title": "Command Lenses",
+    "source": "https://docs.stencil.so/tern/guides/lenses.md",
+    "translated": "docs/guides/lenses.md",
+    "assets": []
+  },
+  "guides/blocks.md": {
+    "title": "Blocks",
+    "source": "https://docs.stencil.so/tern/guides/blocks.md",
+    "translated": "docs/guides/blocks.md",
+    "assets": []
+  },
+  "guides/views.md": {
+    "title": "Building Views",
+    "source": "https://docs.stencil.so/tern/guides/views.md",
+    "translated": "docs/guides/views.md",
+    "assets": []
+  },
+  "guides/hooks.md": {
+    "title": "Host Hooks and the Spawn Filter",
+    "source": "https://docs.stencil.so/tern/guides/hooks.md",
+    "translated": "docs/guides/hooks.md",
+    "assets": []
+  },
+  "guides/commands.md": {
+    "title": "Commands, Keys, and Overrides",
+    "source": "https://docs.stencil.so/tern/guides/commands.md",
+    "translated": "docs/guides/commands.md",
+    "assets": []
+  },
+  "guides/carly.md": {
+    "title": "Extending Carly",
+    "source": "https://docs.stencil.so/tern/guides/carly.md",
+    "translated": "docs/guides/carly.md",
+    "assets": []
+  },
+  "guides/routing.md": {
+    "title": "Routing Opens and Links",
+    "source": "https://docs.stencil.so/tern/guides/routing.md",
+    "translated": "docs/guides/routing.md",
+    "assets": []
+  },
+  "guides/chrome.md": {
+    "title": "Chrome and Styling",
+    "source": "https://docs.stencil.so/tern/guides/chrome.md",
+    "translated": "docs/guides/chrome.md",
+    "assets": []
+  },
+  "guides/themes.md": {
+    "title": "Custom Themes",
+    "source": "https://docs.stencil.so/tern/guides/themes.md",
+    "translated": "docs/guides/themes.md",
+    "assets": []
+  },
+  "guides/syntaxes.md": {
+    "title": "Custom Syntax Highlighting",
+    "source": "https://docs.stencil.so/tern/guides/syntaxes.md",
+    "translated": "docs/guides/syntaxes.md",
+    "assets": []
+  },
+  "guides/layout.md": {
+    "title": "Layout and Workspaces",
+    "source": "https://docs.stencil.so/tern/guides/layout.md",
+    "translated": "docs/guides/layout.md",
+    "assets": []
+  },
+  "guides/io.md": {
+    "title": "Files, Processes, and Storage",
+    "source": "https://docs.stencil.so/tern/guides/io.md",
+    "translated": "docs/guides/io.md",
+    "assets": []
+  },
+  "guides/debugging.md": {
+    "title": "Debugging",
+    "source": "https://docs.stencil.so/tern/guides/debugging.md",
+    "translated": "docs/guides/debugging.md",
+    "assets": []
+  },
+  "guides/shell.md": {
+    "title": "Shell Integration",
+    "source": "https://docs.stencil.so/tern/guides/shell.md",
+    "translated": "docs/guides/shell.md",
+    "assets": []
+  },
+  "guides/tmux.md": {
+    "title": "tmux in Tern",
+    "source": "https://docs.stencil.so/tern/guides/tmux.md",
+    "translated": "docs/guides/tmux.md",
+    "assets": []
+  },
+  "guides/mobile.md": {
+    "title": "Tern on iPhone, iPad and Android",
+    "source": "https://docs.stencil.so/tern/guides/mobile.md",
+    "translated": "docs/guides/mobile.md",
+    "assets": []
+  },
+  "guides/distribution.md": {
+    "title": "Distribution",
+    "source": "https://docs.stencil.so/tern/guides/distribution.md",
+    "translated": "docs/guides/distribution.md",
     "assets": []
   },
   "elements/index.md": {
@@ -34,195 +243,78 @@
       "https://docs.stencil.so/tern/figures/elements-index-tones.light.png"
     ]
   },
-  "examples/index.md": {
-    "title": "Example Plugins",
-    "source": "https://docs.stencil.so/tern/examples/index.md",
-    "translated": "docs/examples/index.md",
-    "assets": []
-  },
-  "guides/blocks.md": {
-    "title": "Blocks",
-    "source": "https://docs.stencil.so/tern/guides/blocks.md",
-    "translated": "docs/guides/blocks.md",
-    "assets": []
-  },
-  "guides/chrome.md": {
-    "title": "Chrome and Styling",
-    "source": "https://docs.stencil.so/tern/guides/chrome.md",
-    "translated": "docs/guides/chrome.md",
-    "assets": []
-  },
-  "guides/commands.md": {
-    "title": "Commands, Keys, and Overrides",
-    "source": "https://docs.stencil.so/tern/guides/commands.md",
-    "translated": "docs/guides/commands.md",
-    "assets": []
-  },
-  "guides/distribution.md": {
-    "title": "Distribution",
-    "source": "https://docs.stencil.so/tern/guides/distribution.md",
-    "translated": "docs/guides/distribution.md",
-    "assets": []
-  },
-  "guides/getting-started.md": {
-    "title": "Getting Started",
-    "source": "https://docs.stencil.so/tern/guides/getting-started.md",
-    "translated": "docs/guides/getting-started.md",
-    "assets": []
-  },
-  "guides/hooks.md": {
-    "title": "Host Hooks and the Spawn Filter",
-    "source": "https://docs.stencil.so/tern/guides/hooks.md",
-    "translated": "docs/guides/hooks.md",
-    "assets": []
-  },
-  "guides/layout.md": {
-    "title": "Layout and Workspaces",
-    "source": "https://docs.stencil.so/tern/guides/layout.md",
-    "translated": "docs/guides/layout.md",
-    "assets": []
-  },
-  "guides/lenses.md": {
-    "title": "Command Lenses",
-    "source": "https://docs.stencil.so/tern/guides/lenses.md",
-    "translated": "docs/guides/lenses.md",
-    "assets": []
-  },
-  "guides/routing.md": {
-    "title": "Routing Opens and Links",
-    "source": "https://docs.stencil.so/tern/guides/routing.md",
-    "translated": "docs/guides/routing.md",
-    "assets": []
-  },
-  "guides/themes.md": {
-    "title": "Custom Themes",
-    "source": "https://docs.stencil.so/tern/guides/themes.md",
-    "translated": "docs/guides/themes.md",
-    "assets": []
-  },
-  "guides/views.md": {
-    "title": "Building Views",
-    "source": "https://docs.stencil.so/tern/guides/views.md",
-    "translated": "docs/guides/views.md",
-    "assets": []
-  },
-  "protocol/index.md": {
-    "title": "Surface Protocol",
-    "source": "https://docs.stencil.so/tern/protocol/index.md",
-    "translated": "docs/protocol/index.md",
+  "elements/layout.md": {
+    "title": "Layout",
+    "source": "https://docs.stencil.so/tern/elements/layout.md",
+    "translated": "docs/elements/layout.md",
     "assets": [
-      "https://docs.stencil.so/tern/figures/protocol-index-session.dark.png",
-      "https://docs.stencil.so/tern/figures/protocol-index-session.light.png"
+      "https://docs.stencil.so/tern/figures/elements-layout-align.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-align.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-card-fold.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-card-fold.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-card-head.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-card-head.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-card-tones.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-card-tones.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-card-variants.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-card-variants.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-empty-drop.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-empty-drop.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-empty-pane.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-empty-pane.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-empty.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-empty.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-gaps.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-gaps.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-row.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-row.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-rule-marker.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-rule-marker.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-rule.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-rule.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-scroll-chat.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-scroll-chat.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-scroll-log.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-scroll-log.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-scroll.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-scroll.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-section.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-section.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-spacer.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-spacer.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-split-col.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-split-col.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-split-min.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-split-min.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-split-three.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-split-three.light.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-split.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-layout-split.light.png"
     ]
   },
-  "protocol/sdks.md": {
-    "title": "SDKs",
-    "source": "https://docs.stencil.so/tern/protocol/sdks.md",
-    "translated": "docs/protocol/sdks.md",
-    "assets": []
-  },
-  "reference/api.md": {
-    "title": "API Reference",
-    "source": "https://docs.stencil.so/tern/reference/api.md",
-    "translated": "docs/reference/api.md",
-    "assets": []
-  },
-  "scripts/index.md": {
-    "title": "Scripts",
-    "source": "https://docs.stencil.so/tern/scripts/index.md",
-    "translated": "docs/scripts/index.md",
-    "assets": []
-  },
-  "styles/index.md": {
-    "title": "Styling Views",
-    "source": "https://docs.stencil.so/tern/styles/index.md",
-    "translated": "docs/styles/index.md",
+  "elements/text.md": {
+    "title": "Text and Code",
+    "source": "https://docs.stencil.so/tern/elements/text.md",
+    "translated": "docs/elements/text.md",
     "assets": [
-      "https://docs.stencil.so/tern/figures/styles-index-badge.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-index-badge.light.png",
-      "https://docs.stencil.so/tern/figures/styles-index-card.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-index-card.light.png",
-      "https://docs.stencil.so/tern/figures/styles-index-done.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-index-done.light.png",
-      "https://docs.stencil.so/tern/figures/styles-index-lens.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-index-lens.light.png",
-      "https://docs.stencil.so/tern/figures/styles-index-table.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-index-table.light.png",
-      "https://docs.stencil.so/tern/figures/styles-index-tone.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-index-tone.light.png"
-    ]
-  },
-  "concepts/lifecycle.md": {
-    "title": "Lifecycle and Reload",
-    "source": "https://docs.stencil.so/tern/concepts/lifecycle.md",
-    "translated": "docs/concepts/lifecycle.md",
-    "assets": []
-  },
-  "concepts/runtime.md": {
-    "title": "Runtime, Budgets, and JIT",
-    "source": "https://docs.stencil.so/tern/concepts/runtime.md",
-    "translated": "docs/concepts/runtime.md",
-    "assets": []
-  },
-  "concepts/support-matrix.md": {
-    "title": "Support Matrix",
-    "source": "https://docs.stencil.so/tern/concepts/support-matrix.md",
-    "translated": "docs/concepts/support-matrix.md",
-    "assets": []
-  },
-  "guides/io.md": {
-    "title": "Files, Processes, and Storage",
-    "source": "https://docs.stencil.so/tern/guides/io.md",
-    "translated": "docs/guides/io.md",
-    "assets": []
-  },
-  "reference/cli.md": {
-    "title": "Command Line",
-    "source": "https://docs.stencil.so/tern/reference/cli.md",
-    "translated": "docs/reference/cli.md",
-    "assets": []
-  },
-  "reference/limits.md": {
-    "title": "Limits",
-    "source": "https://docs.stencil.so/tern/reference/limits.md",
-    "translated": "docs/reference/limits.md",
-    "assets": []
-  },
-  "reference/manifest.md": {
-    "title": "Manifest Reference",
-    "source": "https://docs.stencil.so/tern/reference/manifest.md",
-    "translated": "docs/reference/manifest.md",
-    "assets": []
-  },
-  "reference/api-window.md": {
-    "title": "Window API",
-    "source": "https://docs.stencil.so/tern/reference/api-window.md",
-    "translated": "docs/reference/api-window.md",
-    "assets": []
-  },
-  "elements/chrome.md": {
-    "title": "Bars, Toasts and Overlays",
-    "source": "https://docs.stencil.so/tern/elements/chrome.md",
-    "translated": "docs/elements/chrome.md",
-    "assets": [
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-caret.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-caret.light.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-modal.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-modal.light.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-drawer-inset.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-drawer-inset.light.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-drawer.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-drawer.light.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-inset.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-inset.light.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-left.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-left.light.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet.light.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-status.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-status.light.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-toast.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-chrome-toast.light.png"
+      "https://docs.stencil.so/tern/figures/elements-text-ansi.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-ansi.light.png",
+      "https://docs.stencil.so/tern/figures/elements-text-citations-sources.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-citations-sources.light.png",
+      "https://docs.stencil.so/tern/figures/elements-text-citations.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-citations.light.png",
+      "https://docs.stencil.so/tern/figures/elements-text-code.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-code.light.png",
+      "https://docs.stencil.so/tern/figures/elements-text-diff.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-diff.light.png",
+      "https://docs.stencil.so/tern/figures/elements-text-fit.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-fit.light.png",
+      "https://docs.stencil.so/tern/figures/elements-text-math.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-math.light.png",
+      "https://docs.stencil.so/tern/figures/elements-text-md.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-md.light.png",
+      "https://docs.stencil.so/tern/figures/elements-text-tokens.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-text-tokens.light.png"
     ]
   },
   "elements/data.md": {
@@ -274,131 +366,6 @@
       "https://docs.stencil.so/tern/figures/elements-data-table.light.png",
       "https://docs.stencil.so/tern/figures/elements-data-tree.dark.png",
       "https://docs.stencil.so/tern/figures/elements-data-tree.light.png"
-    ]
-  },
-  "elements/el.md": {
-    "title": "HTML Elements",
-    "source": "https://docs.stencil.so/tern/elements/el.md",
-    "translated": "docs/elements/el.md",
-    "assets": [
-      "https://docs.stencil.so/tern/figures/elements-el-controls.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-el-controls.light.png",
-      "https://docs.stencil.so/tern/figures/elements-el-form.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-el-form.light.png",
-      "https://docs.stencil.so/tern/figures/elements-el-grid.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-el-grid.light.png",
-      "https://docs.stencil.so/tern/figures/elements-el-segmented.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-el-segmented.light.png",
-      "https://docs.stencil.so/tern/figures/elements-el-text-tags.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-el-text-tags.light.png"
-    ]
-  },
-  "elements/input.md": {
-    "title": "Inputs and Buttons",
-    "source": "https://docs.stencil.so/tern/elements/input.md",
-    "translated": "docs/elements/input.md",
-    "assets": [
-      "https://docs.stencil.so/tern/figures/elements-input-button.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-button.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-buttons-states.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-buttons-states.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-buttons.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-buttons.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-calendar-week.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-calendar-week.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-calendar.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-calendar.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-date.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-date.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-editor.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-editor.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-field-grid.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-field-grid.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-field-row.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-field-row.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-field.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-field.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-input-addons-mono.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-input-addons-mono.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-input-addons-states.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-input-addons-states.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-input-addons.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-input-addons.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-input.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-input.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-otp-states.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-otp-states.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-otp.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-otp.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-placeholder.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-placeholder.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-restyle.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-restyle.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-select-quiet.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-select-quiet.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-select-search.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-select-search.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-select-states.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-select-states.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-select.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-select.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-slider-accent.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-slider-accent.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-slider.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-slider.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-switch-mono.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-switch-mono.light.png",
-      "https://docs.stencil.so/tern/figures/elements-input-switch.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-input-switch.light.png"
-    ]
-  },
-  "elements/layout.md": {
-    "title": "Layout",
-    "source": "https://docs.stencil.so/tern/elements/layout.md",
-    "translated": "docs/elements/layout.md",
-    "assets": [
-      "https://docs.stencil.so/tern/figures/elements-layout-align.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-align.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-card-fold.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-card-fold.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-card-head.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-card-head.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-card-tones.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-card-tones.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-card-variants.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-card-variants.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-empty-drop.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-empty-drop.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-empty-pane.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-empty-pane.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-empty.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-empty.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-gaps.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-gaps.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-row.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-row.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-rule-marker.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-rule-marker.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-rule.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-rule.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-scroll-chat.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-scroll-chat.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-scroll-log.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-scroll-log.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-scroll.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-scroll.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-section.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-section.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-spacer.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-spacer.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-split-col.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-split-col.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-split-min.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-split-min.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-split-three.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-split-three.light.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-split.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-layout-split.light.png"
     ]
   },
   "elements/lists.md": {
@@ -483,8 +450,6 @@
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-pulse.light.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-rows.dark.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-rows.light.png",
-      "https://docs.stencil.so/tern/figures/elements-motion-skeleton-still.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-motion-skeleton-still.light.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-wire.dark.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton-wire.light.png",
       "https://docs.stencil.so/tern/figures/elements-motion-skeleton.dark.png",
@@ -493,29 +458,88 @@
       "https://docs.stencil.so/tern/figures/elements-motion-spinner.light.png"
     ]
   },
-  "elements/text.md": {
-    "title": "Text and Code",
-    "source": "https://docs.stencil.so/tern/elements/text.md",
-    "translated": "docs/elements/text.md",
+  "elements/input.md": {
+    "title": "Inputs and Buttons",
+    "source": "https://docs.stencil.so/tern/elements/input.md",
+    "translated": "docs/elements/input.md",
     "assets": [
-      "https://docs.stencil.so/tern/figures/elements-text-ansi.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-ansi.light.png",
-      "https://docs.stencil.so/tern/figures/elements-text-citations-sources.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-citations-sources.light.png",
-      "https://docs.stencil.so/tern/figures/elements-text-citations.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-citations.light.png",
-      "https://docs.stencil.so/tern/figures/elements-text-code.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-code.light.png",
-      "https://docs.stencil.so/tern/figures/elements-text-diff.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-diff.light.png",
-      "https://docs.stencil.so/tern/figures/elements-text-fit.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-fit.light.png",
-      "https://docs.stencil.so/tern/figures/elements-text-math.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-math.light.png",
-      "https://docs.stencil.so/tern/figures/elements-text-md.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-md.light.png",
-      "https://docs.stencil.so/tern/figures/elements-text-tokens.dark.png",
-      "https://docs.stencil.so/tern/figures/elements-text-tokens.light.png"
+      "https://docs.stencil.so/tern/figures/elements-input-button.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-button.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-buttons-states.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-buttons-states.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-buttons.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-buttons.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-calendar-week.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-calendar-week.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-calendar.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-calendar.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-date.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-date.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-editor.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-editor.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-field-grid.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-field-grid.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-field-row.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-field-row.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-field.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-field.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-input-addons-mono.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-input-addons-mono.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-input-addons-states.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-input-addons-states.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-input-addons.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-input-addons.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-input.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-input.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-otp-states.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-otp-states.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-otp.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-otp.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-placeholder.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-placeholder.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-restyle.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-restyle.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-select-quiet.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-select-quiet.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-select-search.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-select-search.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-select-states.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-select-states.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-select.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-select.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-slider-accent.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-slider-accent.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-slider.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-slider.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-switch-mono.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-switch-mono.light.png",
+      "https://docs.stencil.so/tern/figures/elements-input-switch.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-input-switch.light.png"
+    ]
+  },
+  "elements/chrome.md": {
+    "title": "Bars, Toasts and Overlays",
+    "source": "https://docs.stencil.so/tern/elements/chrome.md",
+    "translated": "docs/elements/chrome.md",
+    "assets": [
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-caret.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-caret.light.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-modal.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-modal.light.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-drawer-inset.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-drawer-inset.light.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-drawer.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-drawer.light.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-inset.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-inset.light.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-left.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet-left.light.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-overlay-sheet.light.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-status.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-status.light.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-toast.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-chrome-toast.light.png"
     ]
   },
   "elements/work.md": {
@@ -579,86 +603,55 @@
       "https://docs.stencil.so/tern/figures/elements-work-trace.light.png"
     ]
   },
-  "guides/debugging.md": {
-    "title": "Debugging",
-    "source": "https://docs.stencil.so/tern/guides/debugging.md",
-    "translated": "docs/guides/debugging.md",
-    "assets": []
-  },
-  "guides/design.md": {
-    "title": "Designing Views",
-    "source": "https://docs.stencil.so/tern/guides/design.md",
-    "translated": "docs/guides/design.md",
+  "elements/el.md": {
+    "title": "HTML Elements",
+    "source": "https://docs.stencil.so/tern/elements/el.md",
+    "translated": "docs/elements/el.md",
     "assets": [
-      "https://docs.stencil.so/tern/figures/guides-design-after.dark.png",
-      "https://docs.stencil.so/tern/figures/guides-design-after.light.png",
-      "https://docs.stencil.so/tern/figures/guides-design-before.dark.png",
-      "https://docs.stencil.so/tern/figures/guides-design-before.light.png",
-      "https://docs.stencil.so/tern/figures/guides-design-confirm.dark.png",
-      "https://docs.stencil.so/tern/figures/guides-design-confirm.light.png",
-      "https://docs.stencil.so/tern/figures/guides-design-dashboard.dark.png",
-      "https://docs.stencil.so/tern/figures/guides-design-dashboard.light.png",
-      "https://docs.stencil.so/tern/figures/guides-design-states.dark.png",
-      "https://docs.stencil.so/tern/figures/guides-design-states.light.png"
+      "https://docs.stencil.so/tern/figures/elements-el-controls.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-el-controls.light.png",
+      "https://docs.stencil.so/tern/figures/elements-el-form.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-el-form.light.png",
+      "https://docs.stencil.so/tern/figures/elements-el-grid.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-el-grid.light.png",
+      "https://docs.stencil.so/tern/figures/elements-el-segmented.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-el-segmented.light.png",
+      "https://docs.stencil.so/tern/figures/elements-el-text-tags.dark.png",
+      "https://docs.stencil.so/tern/figures/elements-el-text-tags.light.png"
     ]
   },
-  "reference/api-host.md": {
-    "title": "Host API",
-    "source": "https://docs.stencil.so/tern/reference/api-host.md",
-    "translated": "docs/reference/api-host.md",
-    "assets": []
-  },
-  "reference/ui.md": {
-    "title": "UI Builders",
-    "source": "https://docs.stencil.so/tern/reference/ui.md",
-    "translated": "docs/reference/ui.md",
-    "assets": []
-  },
-  "examples/dirvars.md": {
-    "title": "Directory Variables",
-    "source": "https://docs.stencil.so/tern/examples/dirvars.md",
-    "translated": "docs/examples/dirvars.md",
-    "assets": []
-  },
-  "examples/jsonx.md": {
-    "title": "JSON Explorer",
-    "source": "https://docs.stencil.so/tern/examples/jsonx.md",
-    "translated": "docs/examples/jsonx.md",
-    "assets": []
-  },
-  "examples/longrun.md": {
-    "title": "Long-Running Commands",
-    "source": "https://docs.stencil.so/tern/examples/longrun.md",
-    "translated": "docs/examples/longrun.md",
-    "assets": []
-  },
-  "examples/review-queue.md": {
-    "title": "Review Queue",
-    "source": "https://docs.stencil.so/tern/examples/review-queue.md",
-    "translated": "docs/examples/review-queue.md",
-    "assets": []
-  },
-  "examples/terraform.md": {
-    "title": "Terraform Plans",
-    "source": "https://docs.stencil.so/tern/examples/terraform.md",
-    "translated": "docs/examples/terraform.md",
-    "assets": []
-  },
-  "examples/workspaces.md": {
-    "title": "Project Workspaces",
-    "source": "https://docs.stencil.so/tern/examples/workspaces.md",
-    "translated": "docs/examples/workspaces.md",
-    "assets": []
-  },
-  "protocol/surfaces.md": {
-    "title": "Surfaces",
-    "source": "https://docs.stencil.so/tern/protocol/surfaces.md",
-    "translated": "docs/protocol/surfaces.md",
+  "styles/index.md": {
+    "title": "Styling Views",
+    "source": "https://docs.stencil.so/tern/styles/index.md",
+    "translated": "docs/styles/index.md",
     "assets": [
-      "https://docs.stencil.so/tern/figures/protocol-surfaces-ls.dark.png",
-      "https://docs.stencil.so/tern/figures/protocol-surfaces-ls.light.png",
-      "https://docs.stencil.so/tern/figures/protocol-surfaces-regions.dark.png",
-      "https://docs.stencil.so/tern/figures/protocol-surfaces-regions.light.png"
+      "https://docs.stencil.so/tern/figures/styles-index-badge.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-index-badge.light.png",
+      "https://docs.stencil.so/tern/figures/styles-index-card.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-index-card.light.png",
+      "https://docs.stencil.so/tern/figures/styles-index-done.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-index-done.light.png",
+      "https://docs.stencil.so/tern/figures/styles-index-lens.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-index-lens.light.png",
+      "https://docs.stencil.so/tern/figures/styles-index-table.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-index-table.light.png",
+      "https://docs.stencil.so/tern/figures/styles-index-tone.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-index-tone.light.png"
+    ]
+  },
+  "styles/variables.md": {
+    "title": "CSS Variables",
+    "source": "https://docs.stencil.so/tern/styles/variables.md",
+    "translated": "docs/styles/variables.md",
+    "assets": [
+      "https://docs.stencil.so/tern/figures/styles-variables-deploy.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-variables-deploy.light.png",
+      "https://docs.stencil.so/tern/figures/styles-variables-kit.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-variables-kit.light.png",
+      "https://docs.stencil.so/tern/figures/styles-variables-surface.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-variables-surface.light.png",
+      "https://docs.stencil.so/tern/figures/styles-variables-terminal.dark.png",
+      "https://docs.stencil.so/tern/figures/styles-variables-terminal.light.png"
     ]
   },
   "styles/css.md": {
@@ -678,32 +671,37 @@
       "https://docs.stencil.so/tern/figures/styles-css-transforms.light.png"
     ]
   },
-  "styles/variables.md": {
-    "title": "CSS Variables",
-    "source": "https://docs.stencil.so/tern/styles/variables.md",
-    "translated": "docs/styles/variables.md",
+  "protocol/index.md": {
+    "title": "Surface Protocol",
+    "source": "https://docs.stencil.so/tern/protocol/index.md",
+    "translated": "docs/protocol/index.md",
     "assets": [
-      "https://docs.stencil.so/tern/figures/styles-variables-deploy.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-variables-deploy.light.png",
-      "https://docs.stencil.so/tern/figures/styles-variables-kit.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-variables-kit.light.png",
-      "https://docs.stencil.so/tern/figures/styles-variables-surface.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-variables-surface.light.png",
-      "https://docs.stencil.so/tern/figures/styles-variables-terminal.dark.png",
-      "https://docs.stencil.so/tern/figures/styles-variables-terminal.light.png"
+      "https://docs.stencil.so/tern/figures/protocol-index-session.dark.png",
+      "https://docs.stencil.so/tern/figures/protocol-index-session.light.png"
     ]
   },
-  "reference/actions.md": {
-    "title": "Built-in Actions",
-    "source": "https://docs.stencil.so/tern/reference/actions.md",
-    "translated": "docs/reference/actions.md",
+  "protocol/transport.md": {
+    "title": "Transport",
+    "source": "https://docs.stencil.so/tern/protocol/transport.md",
+    "translated": "docs/protocol/transport.md",
     "assets": []
   },
-  "reference/events.md": {
-    "title": "Events",
-    "source": "https://docs.stencil.so/tern/reference/events.md",
-    "translated": "docs/reference/events.md",
+  "protocol/handshake.md": {
+    "title": "Handshake",
+    "source": "https://docs.stencil.so/tern/protocol/handshake.md",
+    "translated": "docs/protocol/handshake.md",
     "assets": []
+  },
+  "protocol/surfaces.md": {
+    "title": "Surfaces",
+    "source": "https://docs.stencil.so/tern/protocol/surfaces.md",
+    "translated": "docs/protocol/surfaces.md",
+    "assets": [
+      "https://docs.stencil.so/tern/figures/protocol-surfaces-ls.dark.png",
+      "https://docs.stencil.so/tern/figures/protocol-surfaces-ls.light.png",
+      "https://docs.stencil.so/tern/figures/protocol-surfaces-regions.dark.png",
+      "https://docs.stencil.so/tern/figures/protocol-surfaces-regions.light.png"
+    ]
   },
   "protocol/documents.md": {
     "title": "Documents and Frames",
@@ -716,22 +714,10 @@
       "https://docs.stencil.so/tern/figures/protocol-documents-before.light.png"
     ]
   },
-  "protocol/handshake.md": {
-    "title": "Handshake",
-    "source": "https://docs.stencil.so/tern/protocol/handshake.md",
-    "translated": "docs/protocol/handshake.md",
-    "assets": []
-  },
   "protocol/input.md": {
     "title": "Input and Events",
     "source": "https://docs.stencil.so/tern/protocol/input.md",
     "translated": "docs/protocol/input.md",
-    "assets": []
-  },
-  "protocol/operations.md": {
-    "title": "Flow Control, Persistence and Security",
-    "source": "https://docs.stencil.so/tern/protocol/operations.md",
-    "translated": "docs/protocol/operations.md",
     "assets": []
   },
   "protocol/theme.md": {
@@ -743,70 +729,64 @@
       "https://docs.stencil.so/tern/figures/protocol-theme-sheet.light.png"
     ]
   },
-  "protocol/transport.md": {
-    "title": "Transport",
-    "source": "https://docs.stencil.so/tern/protocol/transport.md",
-    "translated": "docs/protocol/transport.md",
+  "protocol/operations.md": {
+    "title": "Flow Control, Persistence and Security",
+    "source": "https://docs.stencil.so/tern/protocol/operations.md",
+    "translated": "docs/protocol/operations.md",
     "assets": []
   },
-  "reference/api-shared.md": {
-    "title": "Shared API",
-    "source": "https://docs.stencil.so/tern/reference/api-shared.md",
-    "translated": "docs/reference/api-shared.md",
+  "protocol/sdks.md": {
+    "title": "SDKs",
+    "source": "https://docs.stencil.so/tern/protocol/sdks.md",
+    "translated": "docs/protocol/sdks.md",
     "assets": []
   },
-  "reference/errors.md": {
-    "title": "Errors",
-    "source": "https://docs.stencil.so/tern/reference/errors.md",
-    "translated": "docs/reference/errors.md",
+  "examples/index.md": {
+    "title": "Example Plugins",
+    "source": "https://docs.stencil.so/tern/examples/index.md",
+    "translated": "docs/examples/index.md",
     "assets": []
   },
-  "scripts/board.md": {
-    "title": "Board Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/board.md",
-    "translated": "docs/scripts/board.md",
+  "examples/terraform.md": {
+    "title": "Terraform Plans",
+    "source": "https://docs.stencil.so/tern/examples/terraform.md",
+    "translated": "docs/examples/terraform.md",
     "assets": []
   },
-  "scripts/browser.md": {
-    "title": "Browser Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/browser.md",
-    "translated": "docs/scripts/browser.md",
+  "examples/review-queue.md": {
+    "title": "Review Queue",
+    "source": "https://docs.stencil.so/tern/examples/review-queue.md",
+    "translated": "docs/examples/review-queue.md",
     "assets": []
   },
-  "scripts/canvas.md": {
-    "title": "Canvas Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/canvas.md",
-    "translated": "docs/scripts/canvas.md",
+  "examples/jsonx.md": {
+    "title": "JSON Explorer",
+    "source": "https://docs.stencil.so/tern/examples/jsonx.md",
+    "translated": "docs/examples/jsonx.md",
     "assets": []
   },
-  "scripts/carly.md": {
-    "title": "Carly",
-    "source": "https://docs.stencil.so/tern/scripts/carly.md",
-    "translated": "docs/scripts/carly.md",
+  "examples/longrun.md": {
+    "title": "Long-Running Commands",
+    "source": "https://docs.stencil.so/tern/examples/longrun.md",
+    "translated": "docs/examples/longrun.md",
     "assets": []
   },
-  "scripts/control.md": {
-    "title": "Control Commands",
-    "source": "https://docs.stencil.so/tern/scripts/control.md",
-    "translated": "docs/scripts/control.md",
+  "examples/dirvars.md": {
+    "title": "Directory Variables",
+    "source": "https://docs.stencil.so/tern/examples/dirvars.md",
+    "translated": "docs/examples/dirvars.md",
     "assets": []
   },
-  "scripts/file.md": {
-    "title": "File Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/file.md",
-    "translated": "docs/scripts/file.md",
+  "examples/workspaces.md": {
+    "title": "Project Workspaces",
+    "source": "https://docs.stencil.so/tern/examples/workspaces.md",
+    "translated": "docs/examples/workspaces.md",
     "assets": []
   },
-  "scripts/files.md": {
-    "title": "Files Pane",
-    "source": "https://docs.stencil.so/tern/scripts/files.md",
-    "translated": "docs/scripts/files.md",
-    "assets": []
-  },
-  "scripts/git.md": {
-    "title": "Git Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/git.md",
-    "translated": "docs/scripts/git.md",
+  "scripts/index.md": {
+    "title": "Scripts",
+    "source": "https://docs.stencil.so/tern/scripts/index.md",
+    "translated": "docs/scripts/index.md",
     "assets": []
   },
   "scripts/harness.md": {
@@ -815,70 +795,10 @@
     "translated": "docs/scripts/harness.md",
     "assets": []
   },
-  "scripts/navigation.md": {
-    "title": "Tabs and Navigation",
-    "source": "https://docs.stencil.so/tern/scripts/navigation.md",
-    "translated": "docs/scripts/navigation.md",
-    "assets": []
-  },
-  "scripts/notebook.md": {
-    "title": "Notebook Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/notebook.md",
-    "translated": "docs/scripts/notebook.md",
-    "assets": []
-  },
-  "scripts/pip.md": {
-    "title": "Pictures in Picture",
-    "source": "https://docs.stencil.so/tern/scripts/pip.md",
-    "translated": "docs/scripts/pip.md",
-    "assets": []
-  },
-  "scripts/prefs.md": {
-    "title": "Preferences",
-    "source": "https://docs.stencil.so/tern/scripts/prefs.md",
-    "translated": "docs/scripts/prefs.md",
-    "assets": []
-  },
-  "scripts/procs.md": {
-    "title": "Task Manager",
-    "source": "https://docs.stencil.so/tern/scripts/procs.md",
-    "translated": "docs/scripts/procs.md",
-    "assets": []
-  },
-  "scripts/profile.md": {
-    "title": "Profile Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/profile.md",
-    "translated": "docs/scripts/profile.md",
-    "assets": []
-  },
-  "scripts/remote.md": {
-    "title": "Remote Hosts",
-    "source": "https://docs.stencil.so/tern/scripts/remote.md",
-    "translated": "docs/scripts/remote.md",
-    "assets": []
-  },
-  "scripts/screen.md": {
-    "title": "Screen Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/screen.md",
-    "translated": "docs/scripts/screen.md",
-    "assets": []
-  },
-  "scripts/sessions.md": {
-    "title": "Sessions and Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/sessions.md",
-    "translated": "docs/scripts/sessions.md",
-    "assets": []
-  },
-  "scripts/sqlite.md": {
-    "title": "SQLite Blocks",
-    "source": "https://docs.stencil.so/tern/scripts/sqlite.md",
-    "translated": "docs/scripts/sqlite.md",
-    "assets": []
-  },
-  "scripts/status.md": {
-    "title": "Account, Updates and Kickoff",
-    "source": "https://docs.stencil.so/tern/scripts/status.md",
-    "translated": "docs/scripts/status.md",
+  "scripts/control.md": {
+    "title": "Control Commands",
+    "source": "https://docs.stencil.so/tern/scripts/control.md",
+    "translated": "docs/scripts/control.md",
     "assets": []
   },
   "scripts/terminal.md": {
@@ -887,10 +807,184 @@
     "translated": "docs/scripts/terminal.md",
     "assets": []
   },
-  "guides/carly.md": {
-    "title": "Extending Carly",
-    "source": "https://docs.stencil.so/tern/guides/carly.md",
-    "translated": "docs/guides/carly.md",
+  "scripts/navigation.md": {
+    "title": "Tabs and Navigation",
+    "source": "https://docs.stencil.so/tern/scripts/navigation.md",
+    "translated": "docs/scripts/navigation.md",
+    "assets": []
+  },
+  "scripts/sessions.md": {
+    "title": "Sessions and Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/sessions.md",
+    "translated": "docs/scripts/sessions.md",
+    "assets": []
+  },
+  "scripts/remote.md": {
+    "title": "Remote Hosts",
+    "source": "https://docs.stencil.so/tern/scripts/remote.md",
+    "translated": "docs/scripts/remote.md",
+    "assets": []
+  },
+  "scripts/prefs.md": {
+    "title": "Preferences",
+    "source": "https://docs.stencil.so/tern/scripts/prefs.md",
+    "translated": "docs/scripts/prefs.md",
+    "assets": []
+  },
+  "scripts/browser.md": {
+    "title": "Browser Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/browser.md",
+    "translated": "docs/scripts/browser.md",
+    "assets": []
+  },
+  "scripts/pip.md": {
+    "title": "Pictures in Picture",
+    "source": "https://docs.stencil.so/tern/scripts/pip.md",
+    "translated": "docs/scripts/pip.md",
+    "assets": []
+  },
+  "scripts/files.md": {
+    "title": "Files Pane",
+    "source": "https://docs.stencil.so/tern/scripts/files.md",
+    "translated": "docs/scripts/files.md",
+    "assets": []
+  },
+  "scripts/file.md": {
+    "title": "File Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/file.md",
+    "translated": "docs/scripts/file.md",
+    "assets": []
+  },
+  "scripts/procs.md": {
+    "title": "Task Manager",
+    "source": "https://docs.stencil.so/tern/scripts/procs.md",
+    "translated": "docs/scripts/procs.md",
+    "assets": []
+  },
+  "scripts/screen.md": {
+    "title": "Screen Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/screen.md",
+    "translated": "docs/scripts/screen.md",
+    "assets": []
+  },
+  "scripts/git.md": {
+    "title": "Git Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/git.md",
+    "translated": "docs/scripts/git.md",
+    "assets": []
+  },
+  "scripts/sqlite.md": {
+    "title": "SQLite Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/sqlite.md",
+    "translated": "docs/scripts/sqlite.md",
+    "assets": []
+  },
+  "scripts/notebook.md": {
+    "title": "Notebook Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/notebook.md",
+    "translated": "docs/scripts/notebook.md",
+    "assets": []
+  },
+  "scripts/board.md": {
+    "title": "Board Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/board.md",
+    "translated": "docs/scripts/board.md",
+    "assets": []
+  },
+  "scripts/canvas.md": {
+    "title": "Canvas Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/canvas.md",
+    "translated": "docs/scripts/canvas.md",
+    "assets": []
+  },
+  "scripts/workplane.md": {
+    "title": "Workplanes",
+    "source": "https://docs.stencil.so/tern/scripts/workplane.md",
+    "translated": "docs/scripts/workplane.md",
+    "assets": []
+  },
+  "scripts/profile.md": {
+    "title": "Profile Blocks",
+    "source": "https://docs.stencil.so/tern/scripts/profile.md",
+    "translated": "docs/scripts/profile.md",
+    "assets": []
+  },
+  "scripts/status.md": {
+    "title": "Account, Updates and Kickoff",
+    "source": "https://docs.stencil.so/tern/scripts/status.md",
+    "translated": "docs/scripts/status.md",
+    "assets": []
+  },
+  "scripts/carly.md": {
+    "title": "Carly",
+    "source": "https://docs.stencil.so/tern/scripts/carly.md",
+    "translated": "docs/scripts/carly.md",
+    "assets": []
+  },
+  "reference/api.md": {
+    "title": "API Reference",
+    "source": "https://docs.stencil.so/tern/reference/api.md",
+    "translated": "docs/reference/api.md",
+    "assets": []
+  },
+  "reference/api-shared.md": {
+    "title": "Shared API",
+    "source": "https://docs.stencil.so/tern/reference/api-shared.md",
+    "translated": "docs/reference/api-shared.md",
+    "assets": []
+  },
+  "reference/api-host.md": {
+    "title": "Host API",
+    "source": "https://docs.stencil.so/tern/reference/api-host.md",
+    "translated": "docs/reference/api-host.md",
+    "assets": []
+  },
+  "reference/api-window.md": {
+    "title": "Window API",
+    "source": "https://docs.stencil.so/tern/reference/api-window.md",
+    "translated": "docs/reference/api-window.md",
+    "assets": []
+  },
+  "reference/ui.md": {
+    "title": "UI Builders",
+    "source": "https://docs.stencil.so/tern/reference/ui.md",
+    "translated": "docs/reference/ui.md",
+    "assets": []
+  },
+  "reference/manifest.md": {
+    "title": "Manifest Reference",
+    "source": "https://docs.stencil.so/tern/reference/manifest.md",
+    "translated": "docs/reference/manifest.md",
+    "assets": []
+  },
+  "reference/events.md": {
+    "title": "Events",
+    "source": "https://docs.stencil.so/tern/reference/events.md",
+    "translated": "docs/reference/events.md",
+    "assets": []
+  },
+  "reference/actions.md": {
+    "title": "Built-in Actions",
+    "source": "https://docs.stencil.so/tern/reference/actions.md",
+    "translated": "docs/reference/actions.md",
+    "assets": []
+  },
+  "reference/cli.md": {
+    "title": "Command Line",
+    "source": "https://docs.stencil.so/tern/reference/cli.md",
+    "translated": "docs/reference/cli.md",
+    "assets": []
+  },
+  "reference/limits.md": {
+    "title": "Limits",
+    "source": "https://docs.stencil.so/tern/reference/limits.md",
+    "translated": "docs/reference/limits.md",
+    "assets": []
+  },
+  "reference/errors.md": {
+    "title": "Errors",
+    "source": "https://docs.stencil.so/tern/reference/errors.md",
+    "translated": "docs/reference/errors.md",
     "assets": []
   },
   "reference/glossary.md": {

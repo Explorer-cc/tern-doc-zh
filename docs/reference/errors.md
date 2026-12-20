@@ -86,7 +86,7 @@ Plugin Kubernetes: pods.view failed
 | `tern.block.define: <id>: unknown font "<x>" (mono, sans)` | `font` 既不是 `"sans"`，也不是 `"mono"` |
 | `tern.lens.define: lens "<id>" is not declared in plugin.toml` | 先在 `[[lenses]]` 表中声明该 Lens |
 | ``tern.lens.define: <id>: `<open\|line\|finish\|view>` must be a function`` | 缺少必需的处理器，或其不是函数 |
-| `tern.on: unknown host event "<name>" (spawn, command_started, command_finished, cwd, title, pane_exited)` | host 上下文不会提供的事件名称（参见[事件](events.md#host-事件)） |
+| `tern.on: unknown host event "<name>" (spawn, reopen, command_started, command_finished, cwd, title, pane_exited, process_exit, widget_action, unload)` | host 上下文不会提供的事件名称（参见[事件](events.md#host-事件)） |
 | ``tern.on: unknown window event `<name>` `` | window 上下文不会提供的事件名称（参见[事件](events.md#window-事件)） |
 | ``tern.command: bad id `<id>` (letters, digits, `_` and `-`; not `bind`)`` | |
 | `tern.bind: the action is a name or a function` | 第二个参数两者都不是 |
@@ -105,11 +105,15 @@ Plugin Kubernetes: pods.view failed
 | --- | --- | --- |
 | `view: expected {main?, dock?, layer?}, got <value>` 和 [视图模型](api-host.md#视图模型) 下列出的节点错误 | `<block>.view` | 块视图格式错误；最后一个有效视图会保留 |
 | `spawn must return a spec table or nil, got <type>` | `spawn` | 过滤器返回了字符串、数字或布尔值；其结果会被忽略 |
+| `reopen must return a command line or nil, got <type>` | `reopen` | 过滤器返回了表、数字或布尔值；Tern 仍使用原命令 |
+| `reopen must return a non-blank command line without control characters` | `reopen` | 过滤器返回了空白字符串或含换行符的字符串；Tern 仍使用原命令 |
 | `a route returns a decision table or nil` | `route.open`, `route.link` | |
 | `a route decision sets block, url, path or handled = true` | `route.open`, `route.link` | 表中没有任何决策键 |
-| ``a route decision has an unknown how `<how>` `` | `route.open`, `route.link` | `how` 不是 `default`、`beside`、`below`、`split`、`tab`、`replace`、`over` 或 `preview` |
+| ``a route decision has an unknown how `<how>` `` | `route.open`, `route.link` | `how` 不是 `default`、`beside`、`below`、`split`、`tab`、`replace`、`over`、`preview` 或 `glimpse` |
 | `a title formatter returns a string or nil` | `tab_title`, `window_title` | |
 | `a status formatter returns a list of segments or nil` | `status` | |
+| `a widget's render returns a view table or nil` | `widget <id>` | |
+| ``a widget view's `<field>` is <type>`` | `widget <id>` | 缺少 `text`，或某个字段的类型不正确（参见[小部件](../guides/chrome.md#小部件)） |
 
 路由处理器失败时会被视为拒绝处理；随后运行下一个处理器，或由 Tern 自行打开。
 
@@ -142,9 +146,12 @@ Plugin Kubernetes: pods.view failed
 | ``unknown toast level `<level>` (success, info or error)`` | Window `cx:toast` | Host `cx:toast` 接受任意级别 |
 | ``unknown how `<how>` `` | Window `cx:open`、`cx:new_block` | |
 | ``unknown direction `<dir>` (right, down, left or up)`` | `cx.layout` 方法 | |
-| `tern.chrome.refresh: not from a formatter` | `tern.chrome.refresh` | 在 Chrome 格式化器运行时调用；应从定时器、事件或命令调用 |
+| `tern.chrome.refresh: not from a formatter` | `tern.chrome.refresh` | 在 Chrome 格式化器或小部件的 `render` 运行时调用（Host 端和 Window 端均适用）；应从定时器、事件、回调或命令调用 |
 | ``tern.chrome.program_icon: unknown icon `<name>` `` | `tern.chrome.program_icon` | Tern 中没有该名称的图标；参见[图标名称](../elements/data.md#图标名称) |
 | `tern.chrome.program_icon: empty program` | `tern.chrome.program_icon` | 程序名为空 |
+| ``tern.chrome.widget: bad id `<id>` (…)`` | `tern.chrome.widget` | id 格式错误：必须以一个小写字母开头，后接最多 31 个小写字母、数字或 `-` |
+| ``tern.chrome.widget `<id>`: no name`` / `no render function` | `tern.chrome.widget` | 规格中缺少 `name` 或 `render` |
+| ``tern.chrome.widget `<id>`: unknown icon `<name>` `` / ``unknown style `<word>` (…)`` | `tern.chrome.widget` | Tern 没有该名称的图标，或样式不是 `text`、`bar`、`ring` 或 `graph` |
 
 ## 无法启动的块
 
@@ -164,6 +171,7 @@ Plugin Kubernetes: pods.view failed
 | 消息 | 含义 |
 | --- | --- |
 | `plugin spawn filter took over 50 ms; skipped` | 插件的 `spawn` 答复来得太晚，已被丢弃 |
+| `plugin reopen filter took over 50 ms; skipped` | 插件的 `reopen` 答复来得太晚，已被丢弃 |
 | `plugin keeps re-rendering; requests dropped` | 经过 8 轮后 `cx` 请求仍在队列中（某个 `view` 调用了 `cx:render`） |
 | `plugin hook exceeded its budget; paused` | 预算超限（也会显示一次提示），并带有 `paused_ms` |
 | `plugin hook resumed after its pause` | 超限 hook 的暂停已结束 |

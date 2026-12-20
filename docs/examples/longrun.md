@@ -11,6 +11,7 @@
 | `tern.kv` | Host | 由单一写入方维护历史记录和阈值 |
 | 带有 `title`、`view`、`key`、`event` 的 `tern.block.define` | Host | Slow Commands 块、其停靠栏和按键 |
 | `tern.timer`, `BlockCx:render` | Host | 实时运行时长，仅在有命令运行时 |
+| `tern.chrome.widget`, `tern.chrome.refresh`, `tern.timer` | Host | 在每个连接到这台主机的窗口中，用“2 slow”这样的小部件显示主机上运行时长已超过阈值的命令数 |
 | `tern.command`, `tern.bind` | Window | “Show slow commands”及其快捷键 |
 | `cx.session:panes()`, `cx.layout:focus`, `cx:new_block` | Window | 聚焦块或打开块 |
 | 窗口事件、`cx.session:focused()`、`cx.session:panes()` | Window | 根据当前快照刷新焦点和命令活动状态 |
@@ -78,7 +79,7 @@ manifest 在该块上设置了 `palette = false`，因此命令面板只显示�
 
 ### 持续更新的状态栏片段
 
-聚焦窗格运行命令时，状态栏会显示程序及其运行时长，例如“cargo · 1m 12s”，并持续递增；点击它会运行 `plugin.longrun.show`，打开该块。
+焦点窗格运行命令时，小部件栏中的 Plugin segments 小部件会显示程序及其运行时长，例如“cargo · 1m 12s”。时长持续递增，点击该片段会运行 `plugin.longrun.show`，打开这个块。
 
 Window 端会根据窗口的 `command_started` 和 `command_finished` 事件维护自己的 `running` 表：记录程序（`common.program`，因此 `FOO=1 cargo build` 会显示 `cargo`）以及开始时的 `tern.now()`。与历史记录一样，交互式程序会被排除。它会在每个相关窗口事件（包括 `command_started`）发生时通过 `cx.session:focused()` 刷新焦点，而不是依赖启动事件。
 
@@ -93,6 +94,14 @@ Window 端会根据窗口的 `command_started` 和 `command_finished` 事件维�
 上下文不会跨回调保留。只有当前聚焦且正在运行的命令才会驱动快照检查：空闲窗口不运行计时器（包括重新加载之后），远程窗格也适用相同的快照机制。
 
 格式化器在命令运行的第一秒不返回内容，因此快速命令不会闪现片段；一分钟内显示整秒（`42s`），之后使用 `common.duration` 的格式 `1m 12s` 和 `2h 5m`。规则见[Chrome 与样式](../guides/chrome.md#刷新)。
+
+### Host 端提供的小部件
+
+**Slow commands** 小部件（从命令面板 › **Edit widgets…** 添加）会统计这台主机上所有窗格中运行时长已超过阈值的命令数，显示为“2 slow”。悬停提示会列出这些命令行，点击小部件则会运行 `plugin.longrun.show`。这个小部件由 `host.luau` 提供，而非 Window 端：
+
+- 它的 `render` 在主机上运行，读取 Host 端的 `running` 表。因此，即便窗口位于另一台机器上，只要连接到这台主机，显示的就是这台主机上的命令。如果小部件由 Window 端提供，它读取的就会是窗口所在机器上的命令。
+- `render` 不接收窗格，也不会逐帧调用。Tern 在插件提供小部件时以及每次调用 `tern.chrome.refresh()` 后运行它，只有视图发生变化时才把视图发给各窗口。
+- `command_started` 会设置一个 `tern.timer`，在该命令的运行时长达到阈值时触发（`watch`）。如果此时命令仍在运行，回调就会刷新小部件。`command_finished`、`pane_exited` 和阈值变化也会触发刷新。这些操作都不需要 `cx`。
 
 ## 限制
 
@@ -109,7 +118,7 @@ schema = 1
 id = "longrun"
 name = "Long-Running Commands"
 version = "0.1.0"
-description = "Toasts when a slow command finishes and lists recent slow commands."
+description = "Toasts when a slow command finishes, lists recent slow commands and counts the running ones in a widget."
 icon = "clock"
 host = "host.luau"
 window = "window.luau"
@@ -265,8 +274,9 @@ return common
 --!strict
 -- longrun, host half: a `command_finished` hook that toasts when a command
 -- took longer than the threshold and keeps the last 50 such commands in
--- `tern.kv`, and the "Slow Commands" block that lists them beside the
--- commands running right now.
+-- `tern.kv`, the "Slow Commands" block that lists them beside the
+-- commands running right now, and a widget-bar widget counting the commands
+-- running past the threshold on this host, in every window attached to it.
 
 local common = require("./common")
 local ui = tern.ui
@@ -368,6 +378,47 @@ local function schedule()
 	end)
 end
 
+-- The widget: how many commands run past the threshold now, on any pane of
+-- this host. It renders here, where the commands run, so a window on another
+-- machine shows this host's count; `tern.chrome.refresh()` renders it again
+-- (from a hook, or from the timer below when a command crosses the
+-- threshold) and windows hear only a changed view.
+tern.chrome.widget("slow", {
+	name = "Slow commands",
+	description = "Commands running past the threshold on this host",
+	icon = "clock",
+	render = function()
+		local now, limit = tern.now(), threshold()
+		local lines: { string } = {}
+		for _, run in running do
+			if now - run.started >= limit and not common.interactive(run.line) then
+				table.insert(lines, common.clip(run.line, 60))
+			end
+		end
+		if #lines == 0 then
+			return nil
+		end
+		table.sort(lines)
+		return {
+			text = `{#lines} slow`,
+			tone = "accent",
+			title = table.concat(lines, "\n"),
+			command = "plugin.longrun.show",
+		}
+	end,
+})
+
+-- Renders the widget again when the command `run` of `pane` reaches the
+-- threshold, if it still runs then: from a timer, no `cx` needed.
+local function watch(pane: number, run: Run)
+	local left = math.max(0, threshold() - (tern.now() - run.started))
+	tern.timer(left, function()
+		if running[pane] == run then
+			tern.chrome.refresh()
+		end
+	end)
+end
+
 local function remember(record: Record)
 	table.insert(slow, 1, record)
 	while #slow > KEEP do
@@ -377,7 +428,9 @@ local function remember(record: Record)
 end
 
 tern.on("command_started", function(ev: CommandStartedEvent, _cx: EffectCx)
-	running[ev.pane] = { line = ev.line, cwd = ev.cwd, started = tern.now() }
+	local run = { line = ev.line, cwd = ev.cwd, started = tern.now() }
+	running[ev.pane] = run
+	watch(ev.pane, run)
 	schedule()
 end)
 
@@ -398,12 +451,14 @@ tern.on("command_finished", function(ev: CommandFinishedEvent, cx: EffectCx)
 		end
 	end
 	refresh()
+	tern.chrome.refresh()
 	schedule()
 end)
 
 tern.on("pane_exited", function(ev: PaneExitedEvent, _cx: EffectCx)
 	running[ev.pane] = nil
 	refresh()
+	tern.chrome.refresh()
 	schedule()
 end)
 
@@ -524,6 +579,11 @@ local function nudge(delta: number)
 	local value = math.max(STEP_MS, threshold() + delta)
 	tern.kv.set("threshold_ms", value)
 	refresh()
+	-- The widget counts against the new threshold, now and as runs reach it.
+	for pane, run in running do
+		watch(pane, run)
+	end
+	tern.chrome.refresh()
 end
 
 tern.block.define("slow", {
@@ -582,8 +642,9 @@ tern.block.define("slow", {
 ```lua
 --!strict
 -- longrun, window half: the "Show slow commands" command and its key, and a
--- status line segment with the focused pane's running command and how long
--- it has been running, ticking once a second.
+-- status segment (the widget bar's Plugin segments widget) with the focused
+-- pane's running command and how long it has been running, ticking once a
+-- second.
 
 local common = require("./common")
 

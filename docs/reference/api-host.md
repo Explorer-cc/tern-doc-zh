@@ -1,6 +1,6 @@
 # Host API
 
-Host 上下文会在每个插件的一个工作线程中运行 `host.luau`，运行位置是机器的窗格所在处：在会话守护进程内，或在没有守护进程为窗格提供服务时的窗口内。它负责插件块、命令 Lens、带有 spawn 过滤器的 Host 事件，以及向窗格写入内容。每次调用的预算为 2 s。关于工作线程所在位置，参见[架构](../concepts/architecture.md)；关于重新加载对运行中块和 Lens 的影响，参见[生命周期与重新加载](../concepts/lifecycle.md)。
+Host 上下文会在每个插件的一个工作线程中运行 `host.luau`，运行位置是机器的窗格所在处：在会话守护进程内，或在没有守护进程为窗格提供服务时的窗口内。它负责插件块、命令 Lens、带有 `spawn` 过滤器的 Host 事件、向窗格写入内容，以及在每个附加窗口中显示主机状态的小部件。每次调用的预算为 2 s（小部件的 `render` 为 4 ms）。关于工作线程所在位置，参见[架构](../concepts/architecture.md)；关于重新加载对运行中块和 Lens 的影响，参见[生命周期与重新加载](../concepts/lifecycle.md)。
 
 处理器通过 `cx` 发出的请求（渲染、保存、退出、帧、blob、提示、打开、复制）以及通过 `tern.pane.write` 发出的请求都会排队，并在处理器返回后应用，因此不会在另一个处理器内部运行。
 
@@ -21,7 +21,9 @@ tern.block.define: (id: string, def: BlockDef<any>) -> ()
 
 - `tern.block.define: block "<id>" is not declared in plugin.toml`；
 - ``tern.block.define: <id>: `init` must be a function``（`view` 也同样如此）；
-- `tern.block.define: <id>: unknown feature "<name>" (edit, undo)`。
+- `tern.block.define: <id>: unknown feature "<name>" (edit, undo, send)`；
+- `tern.block.define: <id>: unknown mode "<x>" (screen, inline)`；
+- ``tern.block.define: <id>: `chat` must be a boolean, not <type>``；
 - `tern.block.define: <id>: unknown font "<x>" (mono, sans)`。
 
 再次使用相同的 `id` 调用会替换定义，之后启动的块会使用新定义。若清单中声明的块在入口结束时仍未定义，插件会失败：`block <id> is declared in plugin.toml but not defined with tern.block.define`。
@@ -35,7 +37,9 @@ type BlockDef<S> = {
 	title: ((state: S) -> string?)?,
 	key: ((state: S, key: Key, cx: BlockCx) -> boolean?)?,
 	event: ((state: S, ev: UiEvent, cx: BlockCx) -> ())?,
-	features: { "edit" | "undo" }?,
+	features: { "edit" | "undo" | "send" }?,
+	mode: ("screen" | "inline")?,
+	chat: boolean?,
 	font: ("sans" | "mono")?,
 	resize: ((state: S, cols: number, rows: number, cx: BlockCx) -> ())?,
 	save: ((state: S) -> any)?,
@@ -58,7 +62,11 @@ type BlockView = {
 | `resize(state, cols, rows, cx)` | 否 | 窗格以单元格数计量的尺寸改变时（即使没有此处理器，块仍会重新渲染） | `<id>.resize` |
 | `save(state)` | 否 | 每个处理器之后（返回 `false` 的 `key` 除外），以及 `cx:save()` 时 | `<id>.save` |
 
-`features` 不是处理器：它列出块使用的 Surface Protocol 功能特性，并由块在 hello 中声明。`"edit"` 会在块的 `editor` 和 `input` 字段中启用[原生编辑（edit 和 undo）](../elements/input.md#原生编辑、edit-与-undo)（同时必须启用 Settings › Terminal › Native composer editing）：点击会放置插入光标，拖动或按住 ⇧ 并使用方向键会进行选择，变更会以 `edit` 事件传给 `event`。`"undo"` 会将 ⌃Z（macOS 上为 ⌘Z）作为 `undo` 事件发送，而不是按键。没有 `features` 时，每个按键都会传给 `key`，点击聚焦字段不会有任何效果。
+`features` 不是处理器：它列出块使用的 Surface Protocol 功能特性，并由块在 hello 中声明。`"edit"` 会在块的 `editor` 和 `input` 字段中启用[原生编辑（edit 和 undo）](../elements/input.md#原生编辑、edit-与-undo)（同时必须启用 Settings › Terminal › Native composer editing）：点击会放置插入光标，拖动或按住 ⇧ 并使用方向键会进行选择，变更会以 `edit` 事件传给 `event`。`"undo"` 会将 ⌃Z（macOS 上为 ⌘Z）作为 `undo` 事件发送，而不是按键。`"send"` 用于接收 Tern 代用户、Carly 或插件（`cx.agents:ask`）提交的提示词：每条提示词都以 `send` 事件传给 `event`，且仅当编辑器的 `sendable` 属性为真时才会传递（参见[发送](../protocol/input.md#原生编辑)）。没有 `features` 时，每个按键都会传给 `key`，点击聚焦字段不会有任何效果，块也收不到提示词。
+
+`mode` 不是处理器，而是 surface 的 [`mode`](../protocol/surfaces.md#打开与关闭)。默认值 `"screen"` 让 surface 填满窗格；`"inline"` 则让它像终端记录一样沿窗格向下延伸，`main` 随窗格的回滚区滚动，`dock` 固定在窗格底部。内联块在清空后的窗格中启动。清空窗格（Clear screen and scrollback）会用完整视图重新打开块的 surface。块结束时，surface 会像程序退出时一样留在窗格中，作为记录保留（不含 `dock`）。
+
+`chat = true` 表示此 surface 是聊天界面（对应 `o` 消息中的 `chat`）：`main` 放聊天记录，`dock` 放输入框，两者的节点分别用 `chatPart` 和 `composerPart` 标记（参见[文档与帧](../protocol/documents.md)）。Tern 按用户的聊天样式绘制界面，并将窗格视为智能体：窗格上会显示 Agent 标记，Agents 小部件、`cx.agents` 和 Carly 都能访问它。还要在功能列表中加入 `"send"`，否则它们无法向该窗格发送提示词。
 
 `font` 也不是处理器：`"sans"` 会使用 UI 字体绘制块的区域（默认的 `"mono"` 则使用终端字体），与 TSP surface 的 [`font`](../protocol/surfaces.md#打开与关闭) 相同。应用应使用它；参见[设计视图](../guides/design.md#字体与排版)。
 
@@ -152,15 +160,18 @@ type UiEvent = {
 
 | `ev` | 发送时机 | 字段 |
 | --- | --- | --- |
-| `action` | 自定义名称的指针操作运行（`p.actions = { click = "inc" }`）、点击 `button`，或选中表格的按钮单元格或行菜单项时 | `id`、`act`、`value`、`item`（表格行）、`mods` |
+| `action` | 自定义名称的指针操作运行（`p.actions = { click = "inc" }`）、点击 `button`、选中表格的按钮单元格或行菜单项，或拖动结束时：`drag` 容器的子节点移到新索引处或落在 `drop` 节点上（参见[拖动子节点](../guides/views.md#拖动子节点)） | `id`、`act`、`value`、`item`（表格行或拖动的子节点）、`mods` |
 | `select` | 节点的 `select` 操作运行时 | `id`、`item` |
 | `activate` | 节点的 `activate` 操作运行时（双击、Enter） | `id`、`item` |
 | `toggle` | 可折叠节点展开或折叠时（Tern 在本地切换） | `id`、`key`、`collapsed` |
 | `focus` | 点击请求将键盘输入交给某个 `editor` 或 `input` 时 | `id` |
 | `edit` | 编辑器中的原生编辑 | `id`、`from`、`to`、`text`、`cursor`、`len` |
 | `undo` | 原生编辑下的 ⌃Z（macOS 上为 ⌘Z） | `id` |
+| `send` | Tern 向 `sendable` 编辑器提交提示词时 | `id`、`text` |
 
-`id` 是工作线程分配的节点 id（`main.0.2`，或子节点键为 `rows` 时的 `main.rows`；参见[视图模型](#视图模型)）。载荷对应 Surface Protocol 的[输入与事件](../protocol/input.md#事件)。Tern 只会向 hello 中列出 `edit` 功能的程序发送 `edit`，只会向列出 `undo` 的程序发送 `undo`：块只有在其 `BlockDef` 中设置 `features = { "edit", "undo" }` 才会收到这些事件。
+只要守护进程知道发送事件的窗口键，每个事件就还会携带 `window` 字段，值为该窗口键。稍后在计时器或 fetch 回调中，可将 `{ window = ev.window }` 传给 [`cx:open`](#副作用上下文-cx)，让操作在该窗口键对应的窗口中执行。
+
+`id` 是工作线程分配的节点 id（`main.0.2`，或子节点键为 `rows` 时的 `main.rows`；参见[视图模型](#视图模型)）。载荷对应 Surface Protocol 的[输入与事件](../protocol/input.md#事件)。Tern 只会向 hello 中列出 `edit` 功能的程序发送 `edit`，只向列出 `undo` 的程序发送 `undo`，也只向列出 `send` 的程序发送 `send`。块只有在其 `BlockDef` 中设置 `features = { "edit", "undo", "send" }` 才会收到这三种事件。
 
 ### 示例
 
@@ -237,11 +248,14 @@ end
 | `cx:exit(code?)` | 以退出状态 `code` 结束块（默认值为 `0`）：其 surface 关闭，窗格程序已退出 |
 | `cx:frame(ops)` | 将 `ops`（原始 Surface Protocol 帧操作列表）作为一帧发送。若出错，会抛出 `cx:frame: ops must be a list` |
 | `cx:blob(bytes, mime)` | 将 `bytes` 作为类型为 `mime` 的 blob 发送，并返回其 ID（`bytes` 的 SHA-256 小写十六进制值），供 `image` 节点的 `blob` 属性使用。只要 Tern 的 blob 缓存仍保留这些字节，此 ID 就能在其他块和重启后继续使用（若保存的状态持有该 ID）；因此块无需重复发送 |
+| `cx:status(state?, opts?)` | 报告块正在做什么，类似于程序通过 [OSC 7501](https://mitchellh.com/writing/program-status-osc7501) 报告状态。块所在的标签页、收件箱和 Agents 小部件都会显示此状态；若块处于 `working` 或 `blocked` 状态，关闭窗格前会要求确认。`state` 可取 `"idle"`、`"working"`、`"blocked"`、`"done"` 或 `"error"`；传入 `nil` 会清除状态。`opts` 接受 `msg`（单行，最多 2048 字节）、`kind`（`blocked` 状态下块等待的事项：`"permission"`、`"question"` 或 `"auth"`）和 `progress`（0–100，四舍五入；若省略，处于 `working` 或 `blocked` 状态的块会显示不定进度指示器）。每次调用都会覆盖上一次报告；报告中的 `app` 为插件 ID。会抛出 `cx:status: unknown state "<x>" (…)`、`cx:status: unknown kind "<x>" (…)`、`cx:status: progress <n> is outside 0-100`、`cx:status: msg is <n> bytes, over 2048` 和 `cx:status: msg must be one line without control characters` |
 | `cx:toast`、`cx:open`、`cx:copy` | 与 [副作用上下文（cx）](#副作用上下文-cx) 中相同，目标为显示此窗格的窗口 |
 
 请求会在当前处理器返回后按顺序应用。在每个处理器中，排队的渲染最多重复 8 轮；超过此次数的剩余请求会被丢弃，并记录日志消息 `plugin keeps re-rendering; requests dropped`。
 
 `cx:frame` 会绕过视图差异比较：下一次渲染仍会与上次 `view` 的结果进行比较，而不是与原始操作所做的变更比较。
+
+块结束时，状态的处理方式与程序退出时相同：`idle`、`working` 或 `blocked` 会清除，`done` 或 `error` 则会保留到用户看到为止。
 
 ```lua
 init = function(cx, _args, _saved)
@@ -396,7 +410,7 @@ match = ["rg TODO*", "grep * TODO *"]
 ```lua
 declare extern type EffectCx with
 	function toast(self, level: ToastLevel, text: string, sub: string?): ()
-	function open(self, target: string): ()
+	function open(self, target: string, opts: { window: string? }?): ()
 	function copy(self, text: string): ()
 end
 ```
@@ -406,7 +420,7 @@ end
 | 方法 | 行为 |
 | --- | --- |
 | `cx:toast(level, text, sub?)` | 显示提示。`"success"` 表示成功；`"error"`、`"warn"` 和 `"warning"` 会显示为错误；其他任何级别都会显示为信息 |
-| `cx:open(target)` | 在每个接收窗口中打开路径或 URL，行为与点击窗格中的链接相同，因此会应用该窗口的 `tern.route.link` 和 `tern.route.open` 处理器 |
+| `cx:open(target, opts?)` | 在每个接收窗口中打开路径或 URL，行为与点击窗格中的链接相同，因此会应用该窗口的 `tern.route.link` 和 `tern.route.open` 处理器。在处理块或 Lens 的事件或按键时调用，只有发出事件或按键的窗口会收到请求，因此在手机客户端上轻点，操作就会在手机上执行。若用 `opts.window` 指定窗口键，请求则会发给该键对应的所有窗口 |
 | `cx:copy(text)` | 将 `text` 放入每个接收窗口的剪贴板 |
 
 这些方法都不会抛出异常。若没有附加窗口，请求会被丢弃。
@@ -422,13 +436,17 @@ tern.on: (name: string, fn: (...any) -> ...any) -> ()
 | 事件 | 处理器 | 载荷 |
 | --- | --- | --- |
 | `spawn` | `(spec: SpawnSpec) -> SpawnSpec?` | 见下文 |
+| `reopen` | `(ev: ReopenEvent) -> string?` | 见下文 |
 | `command_started` | `(ev, cx: EffectCx)` | `{pane, line, cwd?}` |
 | `command_finished` | `(ev, cx: EffectCx)` | `{pane, line, status, took_ms}` |
 | `cwd` | `(ev, cx: EffectCx)` | `{pane, path}` |
 | `title` | `(ev, cx: EffectCx)` | `{pane, title}` |
 | `pane_exited` | `(ev, cx: EffectCx)` | `{pane, status}` |
+| `process_exit` | `(ev, cx: EffectCx)` | `{pid, status, stdout, stderr, timed_out}` |
+| `widget_action` | `(ev, cx: EffectCx)` | `{widget, row, act, window?}`：点击此插件任一小部件卡片上的按钮时触发（参见 [`tern.chrome.widget`](#tern-chrome-widget)） |
+| `unload` | `(cx: EffectCx)` | 无 |
 
-会抛出 `tern.on: unknown host event "<name>" (spawn, command_started, command_finished, cwd, title, pane_exited)`。
+会抛出 `tern.on: unknown host event "<name>" (spawn, reopen, command_started, command_finished, cwd, title, pane_exited, process_exit, widget_action, unload)`。
 
 每个处理器的钩子名称就是事件名称。[事件](events.md#host-事件)介绍了各事件的字段和触发时机。
 
@@ -468,6 +486,47 @@ type SpawnSpec = {
 tern.on("spawn", function(spec)
 	spec.env.EDITOR = "nvim"
 	return spec
+end)
+```
+
+### `reopen` 过滤器
+
+```lua
+type ReopenEvent = {
+	pane: number,
+	cwd: string,
+	shell: string,
+	agent: "omp" | "acp",
+	session: string,
+	how: "resume" | "restore" | "fork",
+	command: string,
+	line: string?,
+}
+```
+
+会话守护进程重新打开智能体聊天会话前，会同步运行 `reopen` 处理器。这适用于两种窗格：守护进程因崩溃、更新或机器重启而结束时正在运行 omp 或 `tern acp` 聊天的窗格，以及聊天中用 `/fork` 打开的窗格。Tern 会执行或键入 `command`，后面依次跟上 `how` 指定的选项和会话。处理器可返回替代命令（Tern 仍会追加选项和会话，并按 `shell` 的语法加上引号），或返回 `nil` 保留原命令。
+
+| 字段 | 含义 |
+| --- | --- |
+| `pane` | 之前运行聊天的窗格：重启时要重新启动的窗格，或创建分支时要复制的窗格 |
+| `cwd` | 打开会话时所在的目录 |
+| `shell` | 窗格的 Shell；返回的命令须按该 Shell 的语法编写 |
+| `agent` | `omp`，或 `tern acp` 聊天对应的 `acp` |
+| `session` | omp 的会话文件，或聊天的 `<agent>:<session>` |
+| `how` | `restore`（`--restore`，适用于支持该选项的 omp）、`resume`（`--resume`）或 `fork`（`--fork`） |
+| `command` | 选项前的命令：在 Shell 中键入的 `omp`、智能体窗格自身的命令或 `tern acp`；若之前有插件修改过命令，则为其返回结果 |
+| `line` | 窗格的 Shell 当时正在执行的命令行（若已知） |
+
+智能体窗格会保存重启时运行的命令，包括你返回的结果，下次再通过 `command` 传回。因此，添加包装命令前要先检查它是否已存在。插件按 ID 顺序运行，每个插件都会收到上一个插件的结果。与 `spawn` 一样，每个插件限时 50 ms（`plugin reopen filter took over 50 ms; skipped`）。若返回值既不是字符串也不是 `nil`，则报错 `reopen must return a command line or nil, got <type>`；若返回空白字符串或含控制字符的字符串，则报错 `reopen must return a non-blank command line without control characters`。这两种情况都会保留原命令，并在显示该窗格的窗口中提示错误。
+
+```lua
+-- Chats run as `sandbox -k omp` or `sandbox -p omp` come back sandboxed.
+tern.on("reopen", function(ev: ReopenEvent): string?
+	local sandbox = ev.line and string.match(ev.line, "^sandbox %-[kp] ")
+	if sandbox and ev.command == "omp" then
+		return sandbox .. ev.command
+	end
+	return nil
 end)
 ```
 
@@ -512,6 +571,52 @@ type PaneInfo = {
 | `program` | 程序名称；插件块则为其块类型 |
 | `title` | 窗格标题 |
 | `busy` | Shell 集成报告是否有命令正在运行；退出后为 `false` |
+
+## `tern.chrome.widget`
+
+```lua
+tern.chrome.widget: (id: string, spec: WidgetSpec?) -> ()
+```
+
+向附加到此主机的每个窗口的小部件栏提供小部件 `id`。这些窗口包括本机窗口，以及其他机器上显示此主机窗格的窗口（远程主机），手机窗口也包括在内。小部件规格、`render` 返回的视图、`<plugin>/<id>` 名称、样式和错误都与 Window 端相同（参见 [`tern.chrome.widget`](api-window.md#tern-chrome-widget)）。区别在于 `render` 的运行位置和时机：
+
+- 它在 Host 端的插件工作线程上运行，因此可以读取 Host 端保存的内容：后台工作线程的状态、进程的结果，以及此主机上的 `tern.kv` 和 `tern.fs`。
+- 它不接收窗格（`nil`）：所有窗口显示同一个视图。
+- 首次提供小部件时会运行一次，之后每次调用 [`tern.chrome.refresh`](#tern-chrome-refresh)，都会在发起刷新请求的调用返回后再次运行。窗口只接收有变化的视图。它与格式化器一样有 4 ms 的预算，失败时每个窗口都会显示提示 `Plugin <name>: widget <id> failed`。
+- 点击卡片任一行的按钮（参见[小部件卡片](api-window.md#widget-cards)）会触发 Host 端的 `widget_action` 处理器（参见 [`tern.on`](#tern-on)），`ev.window` 为发生点击的窗口的窗口键。
+
+如果插件的 Host 端提供小部件，窗口在附加时就会收到这些小部件，之后每逢小部件变化也会收到更新。如果插件的 Window 端提供同一 ID 的小部件，该窗口优先显示 Window 端的版本。若多个主机提供同一小部件，则显示聚焦窗格所在主机的版本，否则显示第一个主机的版本。重新加载插件时，原有小部件会一直显示到新版本渲染出自己的小部件；停用插件则会移除它们。
+
+```lua
+local held = 0
+
+tern.chrome.widget("held", {
+	name = "Held runs",
+	description = "Runs waiting for you",
+	icon = "pause",
+	render = function()
+		if held == 0 then
+			return nil
+		end
+		return { text = `{held} held`, tone = "accent", command = "plugin.kata.show" }
+	end,
+})
+```
+
+### `tern.chrome.refresh`
+
+```lua
+tern.chrome.refresh: () -> ()
+```
+
+当前调用返回后，重新渲染此插件的 Host 端小部件，并将有变化的视图发给每个附加窗口。凡是小部件显示的状态发生变化的地方都可以调用它：`tern.timer` 回调、`tern.process.run` 或 `tern.fetch` 回调、Host 事件、块或 Lens 的处理器。这些调用都不需要 `cx`。从 `render` 中调用会抛出 `tern.chrome.refresh: not from a formatter`。
+
+```lua
+tern.process.run({ "kata", "status", "--json" }, {}, function(result)
+	held = #(tern.json.decode(result.stdout).held or {})
+	tern.chrome.refresh()
+end)
+```
 
 ## 相关页面
 

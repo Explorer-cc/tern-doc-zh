@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vitepress";
 import { withMermaid } from "vitepress-plugin-mermaid";
@@ -8,13 +9,14 @@ const base = process.env.PAGES_BASE ?? (
 
 const pageMap = JSON.parse(readFileSync(new URL("../../upstream-pages.json", import.meta.url), "utf8"));
 const groups = [
+  ["guide", "用户指南"],
   ["concepts", "概念与架构"],
-  ["guides", "插件开发指南"],
-  ["protocol", "Surface Protocol"],
+  ["guides", "开发与使用指南"],
   ["elements", "界面元素"],
   ["styles", "样式参考"],
-  ["scripts", "脚本参考"],
+  ["protocol", "Surface Protocol"],
   ["examples", "示例插件"],
+  ["scripts", "脚本参考"],
   ["reference", "API 参考"],
 ];
 
@@ -43,18 +45,40 @@ const sidebar = Object.fromEntries(groups.map(([prefix, label]) => {
   return [`/${prefix}/`, [{ text: label, items }]];
 }));
 
+const beijingDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
+
 export default withMermaid(defineConfig({
   lang: "zh-CN",
   title: "Tern 中文文档",
-  description: "Tern Plugin SDK 与 Surface Protocol 中文文档",
+  description: "Tern 用户指南、插件 SDK 与 Surface Protocol 的非官方简体中文文档",
   base,
   cleanUrls: true,
+  // Seed the preference before VitePress checks the system theme on first paint.
+  head: [
+    ["script", {}, `{
+      const key = "vitepress-theme-appearance";
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, "light");
+    }`],
+  ],
   lastUpdated: true,
+  transformPageData(page) {
+    let timestamp = page.lastUpdated;
+    if (page.relativePath === "updates/index.md") {
+      // The release archive is generated from version files, not the route template.
+      const seconds = execFileSync("git", ["log", "-1", "--format=%at", "--", "tern-update-logs/versions"], {
+        cwd: new URL("../../", import.meta.url),
+        encoding: "utf8",
+      });
+      timestamp = Number(seconds) * 1000;
+    }
+    if (timestamp) page.frontmatter.updatedDate = beijingDate.format(timestamp);
+    // The date belongs under the heading, not in the default theme's footer.
+    delete page.lastUpdated;
+  },
   themeConfig: {
     siteTitle: "Tern 中文文档",
     docFooter: { prev: "上一页", next: "下一页" },
     outline: { label: "本页目录" },
-    lastUpdated: { text: "最后更新于" },
     returnToTopLabel: "回到顶部",
     sidebarMenuLabel: "菜单",
     darkModeSwitchLabel: "主题",
@@ -68,7 +92,8 @@ export default withMermaid(defineConfig({
       linkText: "返回首页",
     },
     nav: [
-      { text: "指南", link: "/guides/getting-started" },
+      { text: "用户指南", link: "/guide/" },
+      { text: "插件开发", link: "/guides/getting-started" },
       { text: "Surface Protocol", link: "/protocol/" },
       { text: "API 参考", link: "/reference/api" },
       { text: "更新日志", link: "/updates/" },
@@ -104,7 +129,7 @@ export default withMermaid(defineConfig({
       },
     },
     footer: {
-      message: "非官方简体中文翻译 · 上游文档版本未确认 · 来源核对日期：2026-11-24",
+      message: '非官方简体中文翻译 · 上游文档版本未确认 · <a href="https://github.com/Explorer-cc/tern-doc-zh#翻译状态">同步记录</a>',
     },
   },
   mermaid: {
@@ -113,6 +138,14 @@ export default withMermaid(defineConfig({
   markdown: {
     codeCopyButtonTitle: "复制代码",
     config(md) {
+      const closeHeading = md.renderer.rules.heading_close;
+      md.renderer.rules.heading_close = (tokens, index, options, env, renderer) => {
+        const end = closeHeading?.(tokens, index, options, env, renderer)
+          ?? renderer.renderToken(tokens, index, options);
+        if (tokens[index].tag !== "h1") return end;
+        return end + '<div v-if="$frontmatter.updatedDate" class="page-updated">最后更新于 <time :datetime="$frontmatter.updatedDate">{{ $frontmatter.updatedDate }}</time></div>\n';
+      };
+
       const renderInlineCode = md.renderer.rules.code_inline!;
       md.renderer.rules.code_inline = (tokens, index, options, env, renderer) => {
         tokens[index].attrSet("v-pre", "");

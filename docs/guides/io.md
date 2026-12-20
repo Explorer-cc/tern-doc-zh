@@ -97,9 +97,96 @@ tern.process.run(argv, opts?) -> Awaitable<ProcessResult>
 
 在 `tern.process.run` 返回之前，进程会在调用线程上启动；只有等待和读取操作会在其他位置进行。启动通常很快，但 Window 端启动缓慢时（例如环境变量很多，或 Windows 上的杀毒软件扫描），UI 线程会被占用相应时间。这会计入调用的墙钟时间，而非 Lua 预算。
 
-回调会像任意处理器一样在上下文自己的线程上运行，并使用该上下文的预算；它作为 `process` hook 运行（awaitable 的 `:next` 回调则作为 `await` hook 运行）：Window 回调会获得新的 `cx` 和 50 ms；Host 回调不会获得 `cx`，预算为 2 s。重新加载时被丢弃的 VM，其回调不会运行。
+回调会像任意处理器一样在上下文自己的线程上运行，并使用该上下文的预算；它作为 `process` 钩子运行（awaitable 的 `:next` 回调则作为 `await` 钩子运行）：Window 回调会获得新的 `cx` 和 50 ms；Host 回调不会获得 `cx`，预算为 2 s。
+
+重新加载不会终止进程。重新加载时被丢弃的 VM 不再执行回调，但进程会继续运行（`timeout_ms` 也继续计时）。进程结束时，插件的新 VM 会收到 [`process_exit` 事件](../reference/events.md#unload-and-process_exit)，其中包含进程 ID、状态和每个流最后的 64 KiB 数据。在 Unix 上，守护进程原地升级时也是如此：新的守护进程会接管 Host 端的进程。负责管理程序的插件应在 `tern.on("unload")` 处理器中停止该程序，否则每次重新加载后都会再启动一个实例。
 
 iOS 上没有进程：`tern.process.run` 会抛出 `tern.process is not available on iOS`。如果 Window 端也需要在 iPad 上运行，请检查 `tern.runtime.os`。
+
+## 长时间运行的子进程：`tern.process.spawn` {#long-running-children-ternprocessspawn}
+
+```text
+tern.process.spawn(argv, opts?) -> Child
+```
+
+启动程序并立即返回句柄。对于持续运行且在运行过程中不断通信的程序，可以使用此函数，例如语言服务器、智能体、`tail -f`，或需要逐行实时显示输出的构建程序。程序运行时，回调会收到它的输出，你也可以随时向它的 stdin 写入数据。
+
+常见的情况是子进程使用按行分隔的 JSON 通信（双向都是每行一条消息）。`split` 默认按行拆分，因此每次调用 `stdout` 都会收到一条完整消息：
+
+```lua
+local agent
+local waiting = {} -- request id → what to do with the answer
+local next_id = 0
+
+local function start()
+	agent = tern.process.spawn({ "my-agent", "--jsonl" }, {
+		stdout = function(line, cx)
+			local ok, msg = pcall(tern.json.decode, line)
+			if not ok then
+				tern.log.warn("agent said", line)
+				return
+			end
+			local done = waiting[msg.id]
+			waiting[msg.id] = nil
+			if done then
+				done(msg, cx)
+			end
+		end,
+		stderr = function(line)
+			tern.log.debug("agent", line)
+		end,
+		exit = function(r)
+			tern.log.warn("agent ended with " .. r.status)
+			agent = nil
+		end,
+	})
+end
+
+local function ask(question, done)
+	next_id += 1
+	waiting[next_id] = done
+	agent:write(tern.json.encode({ id = next_id, ask = question }) .. "\n")
+end
+
+start()
+ask("status", function(msg, cx)
+	tern.log.info("agent is " .. tostring(msg.state))
+end)
+
+tern.on("unload", function()
+	-- Ask it to finish its input, then end it; the reloaded plugin starts
+	-- a fresh one.
+	if agent then
+		agent:close_stdin()
+		agent:kill()
+	end
+end)
+```
+
+`write` 会立即返回：写入的数据先排队，再按顺序送到子进程，因此即使短时间内大量写入，也不会阻塞上下文所在的线程。每条消息都要以 `"\n"` 结尾，按行读取的子进程会等待这个换行符。
+
+| 选项 | 含义 |
+| --- | --- |
+| `opts.cwd`、`opts.env` | 与 `tern.process.run` 相同；子进程还会获得 `TERN_PLUGIN_DATA`（在 Window 端还会获得 `TERN_WINDOW_KEY`）。 |
+| `opts.split` | `"lines"`（默认值）会将每个完整行去掉末尾的 `\n` 或 `\r\n` 后传给 `stdout` 或 `stderr`，流结束时也会传入最后没有换行符的部分。`"chunks"` 则传入每次读取的字节。超过 16 MiB 的行会按 16 MiB 分段送达。 |
+| `opts.stdout` | `fn(data, cx?)`，标准输出每产生一行或一块数据就调用一次。未提供时，读取后丢弃输出。 |
+| `opts.stderr` | `fn(data, cx?)`，以同样方式处理标准错误。未提供时，`exit` 会收到标准错误最后的 64 KiB 数据。 |
+| `opts.exit` | `fn(result, cx?)`，在最后一批输出送达后调用一次。结果包括 `result.pid`、`result.status`（退出码，信号导致进程结束时为 `-1`）和 `result.stderr`（没有 `stderr` 回调时为标准错误最后的 64 KiB 数据，否则为空）。 |
+
+句柄：
+
+| 成员 | 作用 |
+| --- | --- |
+| `child.pid` | 进程 ID。 |
+| `child:write(data)` | 将 `data` 按顺序加入 stdin 写入队列并立即返回。stdin 已关闭或子进程已结束时抛出异常。 |
+| `child:close_stdin()` | 写完队列中的数据后关闭 stdin，子进程会读到输入结束标志。 |
+| `child:kill(signal?)` | 可选 `"terminate"`（SIGTERM，默认值）、`"interrupt"`（SIGINT，⌃C）或 `"kill"`（SIGKILL）。在 Windows 上，三者都会立即结束进程。进程已结束时无效。 |
+
+与 `run` 一样，回调在上下文所在的线程上作为 `process` 钩子运行，顺序与输出到达的顺序一致。最多可有 16 MiB 的输出等待回调处理；达到上限后，Tern 会停止读取，子进程的写入也会阻塞，直到回调跟上。`process` 钩子暂停时，输出也会以相同方式积压。stdin 会一直保持打开，直到调用 `close_stdin` 或 VM 结束。因此，需要读到输入末尾的子进程（如 `cat`、`sort`）只有在调用 `close_stdin` 后才会结束。
+
+VM 销毁时（重新加载、停用插件或守护进程原地升级），子进程的 stdin 会在写完队列中的数据后关闭，回调随 VM 一起销毁，但子进程会继续运行。Tern 会读取并丢弃其输出，并在子进程结束时向插件的新 VM 发送 [`process_exit` 事件](../reference/events.md#unload-and-process_exit)。读到输入末尾就退出的子进程此时会自行停止；其他子进程会继续运行，与重新加载后的插件启动的新实例并存。请像上例一样，在 `tern.on("unload")` 处理器中用 `child:kill()` 停止你管理的子进程。守护进程原地升级时不会运行 `unload`：新的守护进程会接管子进程，新 VM 只会收到子进程结束的通知。
+
+凡是 `run` 会抛出异常的情况（`argv` 为空、程序无法启动、在 iOS 上运行），`tern.process.spawn` 也会抛出异常。此外，`split` 或 `kill` 信号无效，或在 Carly 的 `lua` 工具中调用时，也会抛出异常。
 
 ## 网络：`tern.fetch`
 
@@ -149,6 +236,30 @@ end)
 
 回调与进程回调一样，作为 `fetch` hook 运行：Window 回调会获得新的 `cx` 和 50 ms；Host 回调不会获得 `cx`，预算为 2 s。重新加载时被丢弃的 VM，其回调不会运行；请求本身仍会继续，直到结束。
 
+### 流式响应 {#streaming-responses}
+
+如果响应不会一次完整返回（例如服务器发送事件、实时追加的日志、模型逐个 token 生成的回答），请传入 `opts.stream`。响应正文每到达一块数据，就会调用 `stream(chunk, head, cx?)`。`head` 包含响应状态和标头（每次调用都是同一张表），最终结果的 `body` 为空。每块数据就是一次读取的内容，可能在一行或一个 UTF-8 字符中间截断，因此要保留末尾不完整的部分，等下一块到达后再处理。回调返回 `false` 即可停止请求（此后不会再调用该回调，结果的 `error` 为 `"stopped"`）。请调大 `timeout_ms`，它限制的仍是整个请求和响应过程的时长。
+
+```lua
+tern.fetch("https://llm.example.com/v1/answer", {
+	method = "POST",
+	body = tern.json.encode({ prompt = "hi", stream = true }),
+	timeout_ms = 5 * 60 * 1000,
+	stream = function(chunk, head, cx)
+		if head.status ~= 200 then
+			return false
+		end
+		-- append `chunk` to what the user sees
+	end,
+}, function(r, cx)
+	if r.error and r.error ~= "stopped" then
+		tern.log.warn("answer failed", r.error)
+	end
+end)
+```
+
+最多可有 16 MiB 的正文等待 `stream` 处理；达到上限后，请求会暂停读取，直到回调跟上。流式请求在结束前会一直占用 16 个请求线程中的一个，重新加载会停止请求。Carly 的 `lua` 工具不支持 `stream`。参见[流式接收响应](../reference/api-shared.md#流式接收响应)。
+
 ## 计时器与时间
 
 `tern.timer(ms, fn)` 会在从现在起 `ms` 毫秒后调用 `fn` 一次（负数按 0 处理），并返回一个调用 `cancel()` 后可丢弃计时器的句柄；计时器触发后再取消则没有效果。在 Window 端，`fn` 会收到一个新的 `cx`。要创建重复计时器，请在回调中重新安排：
@@ -163,7 +274,7 @@ end
 tern.timer(60000, tick)
 ```
 
-插件的所有计时器回调都作为 `timer` hook 运行，所有进程回调都作为 `process` hook 运行，所有 fetch 回调都作为 `fetch` hook 运行。超出预算的 hook 会暂停（5 s；反复超限时暂停更久），因此一个运行缓慢的计时器回调会让该插件的所有计时器回调都暂停，直到暂停结束；这期间到期的计时器随后会各运行一次。VM 重新加载时，计时器会终止。
+插件的所有计时器回调都作为 `timer` 钩子运行，所有进程回调（包括 `spawn` 的输出和退出回调）都作为 `process` 钩子运行，所有 fetch 回调都作为 `fetch` 钩子运行。超出预算的钩子会暂停（5 s；反复超限时暂停更久），因此一个运行缓慢的计时器回调会让该插件的所有计时器回调都暂停，直到暂停结束；这期间到期的计时器随后会各运行一次。`process` 钩子暂停时，`spawn` 启动的子进程的输出会按顺序排队等待。VM 重新加载时，计时器会终止。
 
 `tern.now()` 返回单调递增的毫秒数，带小数部分，从进程中第一次调用时开始计数。用它测量时长；它不是墙上时钟，而且 Host 端与 Window 端（通常是独立进程）不共享起点。
 
@@ -202,7 +313,7 @@ tern.json.encode(doc) --> {"tags":[]}
 
 Window 处理器运行在 UI 线程上，只有它返回后窗口才会绘制。50 ms 预算会阻止处理器失控，但如果某个处理器在每次紧邻按键的事件中都耗时 30 ms，用户已经能明显感觉到卡顿。
 
-- 使用 `tern.process.run` 运行程序；绝不要循环等待文件出现。
+- 使用 `tern.process.run` 运行程序；如果程序持续输出数据，则使用 `tern.process.spawn`。绝不要循环等待文件出现。
 - Window 处理器中的 `tern.fs` 调用应限于小型本地文件；网络挂载上的路径可能会卡住数秒。
 - 将工作分散到多个 `tern.timer` 回调中，或移至 Host 端；其工作线程只会让自身停滞。
 - 缓存格式化器所需的数据：格式化器会在窗口绘制时运行，时间预算不到 4 ms。

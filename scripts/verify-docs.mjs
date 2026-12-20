@@ -13,10 +13,30 @@ const errors = [];
 const pages = new Map();
 let codeBlocks = 0;
 
-function inspect(text) {
+// A blank line can strand a run of upstream table rows in a paragraph.
+// Recover only those continuations; the translation must render as a real table.
+function sourceTokens(body, tokens) {
+  const gaps = [];
+  for (let i = 1; i < tokens.length; i++) {
+    if (tokens[i - 1].type !== "table_close" || tokens[i].type !== "paragraph_open") continue;
+    const lines = tokens[i + 1].content.split("\n");
+    if (lines.every((line) => line.startsWith("|") && line.endsWith("|"))) {
+      gaps.push(tokens[i].map[0] - 1);
+    }
+  }
+  if (!gaps.length) return tokens;
+  const lines = body.split(/\r?\n/);
+  for (const gap of gaps.reverse()) {
+    if (!lines[gap].trim()) lines.splice(gap, 1);
+  }
+  return markdown.parse(lines.join("\n"), {});
+}
+
+function inspect(text, upstream = false) {
   const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, (frontmatter) =>
     frontmatter.replace(/[^\r\n]/g, ""));
-  const tokens = markdown.parse(body, {});
+  const parsed = markdown.parse(body, {});
+  const tokens = upstream ? sourceTokens(body, parsed) : parsed;
   const headings = tokens.filter((token) => token.type === "heading_open");
   const code = tokens
     .filter((token) => token.type === "fence" || token.type === "code_block")
@@ -76,7 +96,7 @@ for (const [page, entry] of Object.entries(pageMap)) {
   if (source === null) errors.push(`Missing upstream snapshot: ${page}`);
   if (target === null) errors.push(`Missing Chinese page: ${page}`);
   if (source === null || target === null) continue;
-  const original = inspect(source);
+  const original = inspect(source, true);
   const translated = inspect(target);
   pages.set(page, translated);
   codeBlocks += original.code.length;

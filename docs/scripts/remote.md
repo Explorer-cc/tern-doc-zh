@@ -12,18 +12,19 @@
 | `remote state <name> failed [<message>...]` | 将连接状态设为失败。 |
 | `remote state <name> verify <fingerprint>` | 将主机设为等待验证主机密钥的状态。 |
 | `remote identity <name> <principal> local\|ssh-key\|tailscale <from> <user>` | 将主机的身份链替换为一个跃点：主体、认证方法、来源机器和当前操作用户。 |
-| `remote service <name> <version>\|old [system]` | 预设主机的 Tern 服务版本及更新能力。 |
+| `remote service <name> <version>\|old [system\|system-sudo]` | 预设主机的 Tern 服务版本及更新能力。 |
 | `remote switch <name>` | 切换到指定主机。 |
 | `remote disconnect <name>` | 断开指定主机。 |
 | `remote pair-refused <address>` | 添加一个主机，效果如同扫描 Connect from mobile 连接码；随后将其设为失败，模拟电脑拒绝该连接码，并显示拒绝提示。 |
+| `remote wait` | 等到没有主机正在连接，即所有进行中的连接尝试都已成功或失败。 |
 
 主机名匹配时不区分 ASCII 大小写；未知名称会失败。设置状态前，先使用 `remote loopback` 或 `remote stage` 创建主机。无效地址会失败。像 `can@devbox` 这样的环回地址会创建名为 `devbox` 的主机。
 
-环回命令最多等待三秒以获取守护进程响应，然后等待 Shell 就绪，整个过程受脚本 20 秒的实际时间超时限制。本组其他命令等待 450 ms 后即结束；仅设置 `connected` 本身并不会建立可用连接。
+环回命令先等待守护进程响应，最多等 3 秒，再等第一个 Shell 执行 `cd`，切换到先前焦点窗格所在的目录并在那里显示提示符。整个过程受脚本 20 秒的实际时间超时限制。本组其他命令等待 450 ms 后即结束；仅设置 `connected` 并不会建立可用连接。
 
 默认的正在重连消息为 `the network went away`；默认的失败消息为 `the connection timed out`。只有这两种状态接受消息。消息取剩余的单词，并以空格连接。脚本解析后，远程参数会再次按空白字符拆分，因此引号无法让主机名或身份参数包含空格。
 
-`service` 接受版本字符串而不验证其格式。普通版本会预设一个可通过链路接受更新的用户服务；`system` 会预设一个不具备此能力的系统服务。`old` 表示尚不支持版本报告的旧服务，并会忽略 `system`。较旧的服务可在“偏好设置 › 主机”中显示“更新”选项。
+`service` 接受版本字符串，不验证其格式。普通版本会预设一个能通过链路接收更新的用户服务；`system` 预设的系统服务会自行通过链路获取更新；`system-sudo` 则预设更早的系统服务，选择 Update 时会在该主机的标签页中运行 `sudo tern remote update`。`old` 表示尚不支持报告版本的旧服务，会忽略服务类型。旧版服务在 Preferences › Hosts 中会显示 Update 选项；在开发构建（包括无头运行）中，所有可更新的服务都会显示该选项。
 
 在 `tern ctl state` 中检查 `hosts.current` 和 `hosts.hosts[]`。每个主机条目都包含 `name`、`address`、`state`、`sessions`、`identity`、`tern`（报告的版本）和 `update`（提供的更新或其进度）。
 
@@ -78,13 +79,13 @@ shot remote-setup-install
 | --- | --- |
 | `remote rtt <name> <ms>\|off` | 覆盖链路的往返时间估计，或恢复为其自身估计值。 |
 | `remote hold <name>` | 让正在传输的输出送达，然后暂停后续主机输出。 |
-| `remote release <name>` | 释放暂存的输出，并应用等待期间收到的内容。 |
+| `remote release <name>` | 释放暂存的输出，等到各屏幕都已接收暂停期间传来的内容。 |
 | `remote peer-join <name> <identity>` | 在当前主机上预设来自 `<name>` 机器的另一个客户端。 |
 | `remote peer-leave <name>` | 从当前主机移除来自该机器的预设客户端。 |
 
 `rtt` 接受以毫秒为单位的非负整数。预测回显会在超过 30 ms 时开始猜测，并对超过 80 ms 的猜测加下划线。此命令会改变窗格所见的估计值，不会改变网络的实际延迟。
 
-`hold` 会留出 300 ms 实际时间让在途输出送达，然后暂停其余输出。待暂停生效后，它会再等待 100 ms；通常的 20 秒实际时间等待超时仍适用。`release`、`rtt` 和在线状态命令等待 450 ms 后结束。
+`hold` 会留出 300 ms 实际时间让在途输出送达，然后暂停其余输出。待暂停生效后，它会再等待 100 ms；通常的 20 秒实际时间等待超时仍适用。`release` 按实际时间等待每个窗格解析完暂存的输出，再等 450 ms；`rtt` 和在线状态命令等待 450 ms 后结束。
 
 在线状态命令中的 `<name>` 指另一客户端的来源机器，而非要查找的主机。预设身份使用 tailnet 认证和当前主机的当前操作用户；如果主机没有身份链，则使用 `<identity>` 中 `@` 之前的部分。若该机器没有任何客户端连接，`peer-leave` 会失败。
 
@@ -98,11 +99,13 @@ block agent
 zoom
 ready
 remote rtt devbox 400
-type "e"
+type "echo"
+expect "echo"
 remote hold devbox
-type "cho hello"
+type " hello"
 shot remote-echo
 remote release devbox
+expect "echo hello"
 shot remote-echo-landed
 ```
 

@@ -8,15 +8,21 @@
 | --- | --- |
 | `tabs [horizontal\|vertical\|toggle]` | 设置标签页方向；省略时切换方向。 |
 | `tabs autohide on\|off` | 隐藏或保留窗口边缘的垂直标签栏。 |
+| `tabs global-numbers on\|off` | 为垂直标签列表中所有会话的标签页连续编号（这样 `goto_tab:N` 就能跳转到任意会话的标签页），或只为当前会话的标签页编号。 |
 | `filter ["<query>"]` | 设置垂直标签列表的筛选条件；省略查询可清除筛选。 |
-| `status-bar [on\|off]` | 显示或隐藏状态栏；省略时切换显示状态。 |
+| `widgets classic` | 在小部件栏中放入旧状态栏的小部件（目录、分支、上一条命令、回滚区、网格尺寸、插件状态栏片段）。 |
+| `widgets set [ID[@STYLE]...]` | 在小部件栏中放入指定的小部件，各自使用指定样式（`text`、`bar`、`ring`、`graph`）或默认样式；不提供 ID 则清空小部件栏。 |
+| `widgets edit [on\|off]` | 打开或关闭小部件栏编辑器；省略参数时打开。 |
+| `widgets fixture` | 向仪表、用量和时钟小部件提供固定数据，确保每次截图一致。 |
+| `widgets look plain\|pills\|outline\|divided` | 设置小部件栏如何区分各个小部件：均匀留白、柔和的胶囊形底色、细线边框或细分隔线。 |
+| `widgets card [ID]` | 固定栏中第一个匹配 `ID` 的小部件的卡片（与单击效果相同），等到卡片在后台读取的数据到达后才结束；省略参数时隐藏卡片。 |
 | `pane-headers never\|split\|always` | 不显示窗格标题、仅在拆分标签页中显示标题，或在每个窗格中显示标题。 |
 | `style rail\|float\|tiles\|studio\|glass\|clear\|solid\|islands\|compact` | 固定布局、材质或密度选项。 |
 | `cross-session-click switch\|stay` | 在其他会话的标签页上单击一次时，切换到该会话或留在当前会话。 |
 
 `tabs` 会等待 900 ms，包括标签页移动所需时间。其他命令会等待 450 ms。`style` 选项不区分大小写，且只更改所选类别。使用 `cross-session-click stay` 时，双击或明确选择仍会切换会话。
 
-状态会公开 `tab_orientation`、`status_bar`、`pane_headers`、`layout`、`material` 和 `density`。`pane_headers` 使用标签 `Never`、`When split` 和 `Always`。筛选器、自动隐藏或跨会话单击设置没有专用状态字段；请使用 `tree` 或 `dump` 检查可见列表，并使用 `sessions` 检查会话选择。
+状态会公开 `tab_orientation`、`pane_headers`、`layout`、`material` 和 `density`。`pane_headers` 使用标签 `Never`、`When split` 和 `Always`。`widgets` 包含小部件栏的 `ids`（格式与 `widgets set` 接受的参数相同）、是否显示（`shown`）以及编辑器是否打开（`editing`）。筛选器、自动隐藏、全局编号和跨会话单击设置没有专用状态字段；请使用 `tree` 或 `dump` 检查可见列表，并使用 `sessions` 检查会话选择。
 
 ## 选择器与路径
 
