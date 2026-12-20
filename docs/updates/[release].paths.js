@@ -44,13 +44,12 @@ export default {
       const build = source.match(/^> Build (`[^`]+`) · commit (`[^`]+`)/m)
       if (!date || !build) throw new Error(`Missing release metadata in ${name}`)
       const anchor = `v${release.replaceAll('.', '-')}`
+      // Keep existing #pending links at the newest release that contained those entries.
+      if (release === '0.9.41') notes.push('<span id="pending"></span>')
       notes.push(`## ${release} {#${anchor}}`, `${date} · 构建 ${build[1]} · 提交 ${build[2]}`, chineseBody(source))
       return oldBookmark(release, anchor)
     })
-    const pending = readFileSync(new URL('../pending.md', versions), 'utf8')
-    notes.push('<section id="pending" aria-label="待核实版本的条目">', '<h2>待核实版本的条目</h2>',
-      '以下条目来自软件内的更新说明，目前无法从逐版公告中确认所属版本。', chineseBody(pending), '</section>')
-    pages.push(oldBookmark('pending', 'pending'), { params: { release: 'index' }, content: notes.join('\n\n') })
+    pages.push(oldBookmark('pending', 'v0-9-41'), { params: { release: 'index' }, content: notes.join('\n\n') })
     return pages
   },
 }
