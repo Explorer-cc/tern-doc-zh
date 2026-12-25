@@ -47,6 +47,28 @@ const sidebar = Object.fromEntries(groups.map(([prefix, label]) => {
 
 const beijingDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
 
+const keyNames: Record<string, string> = {
+  "⌃": "Control", "⌥": "Option", "⇧": "Shift", "⌘": "Command",
+  "↩": "Return", "⏎": "Enter", "⎋": "Escape", "⌫": "Backspace", "⌦": "Delete",
+};
+const key = String.raw`(?:Backspace|Delete|Del|Enter|Esc|Tab|Space|Home|End|PgUp|PgDn|Insert|F\d{1,2}|[A-Za-z0-9←↑→↓↩⏎⎋⌫⌦,.;=/\[\]\\\x60-])`;
+const macChord = String.raw`[⌃⌥⇧⌘]+${key}?`;
+const pcChord = String.raw`\b(?:(?:Ctrl|Alt|Shift)\+)+(?:Ctrl|Alt|Shift|⇧?${key})`;
+// Keep adjacent parentheses on the same line as the shortcut.
+const shortcut = new RegExp(
+  String.raw`([(（]?)((?:${macChord}|${pcChord})(?:[/…]${key})*)(?![A-Za-z0-9⌄])([)）]?)`,
+  "g",
+);
+
+function renderShortcut(_match: string, open: string, chord: string, close: string) {
+  // Keep separators as text; a trailing slash is itself a key (e.g. Ctrl+/).
+  const caps = chord.replace(/[A-Za-z0-9]+|\/$|[^+…/]/g, (label) => {
+    const name = keyNames[label];
+    return name ? `<kbd title="${name}" aria-label="${name}">${label}</kbd>` : `<kbd>${label}</kbd>`;
+  });
+  return `<span class="tn-shortcut">${open}${caps}${close}</span>`;
+}
+
 export default withMermaid(defineConfig({
   lang: "zh-CN",
   title: "Tern 中文文档",
@@ -145,6 +167,10 @@ export default withMermaid(defineConfig({
         if (tokens[index].tag !== "h1") return end;
         return end + '<div v-if="$frontmatter.updatedDate" class="page-updated">最后更新于 <time :datetime="$frontmatter.updatedDate">{{ $frontmatter.updatedDate }}</time></div>\n';
       };
+
+      // Only decorate rendered prose. Code, HTML attributes and link URLs have separate tokens.
+      const renderText = md.renderer.rules.text!;
+      md.renderer.rules.text = (...args) => renderText(...args).replace(shortcut, renderShortcut);
 
       const renderInlineCode = md.renderer.rules.code_inline!;
       md.renderer.rules.code_inline = (tokens, index, options, env, renderer) => {

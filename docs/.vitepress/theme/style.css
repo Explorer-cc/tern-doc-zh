@@ -30,6 +30,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+.vp-doc .tn-shortcut {
+  white-space: nowrap;
+  color: var(--vp-c-text-2);
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.vp-doc .tn-shortcut kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-inline: 0.1em;
+  padding: 0 0.32em;
+  border: 1px solid var(--vp-c-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--vp-c-bg-alt);
+  color: var(--vp-c-text-1);
+  font-family: var(--vp-font-family-base);
+  font-weight: 500;
+  line-height: 1.42;
+  text-align: center;
+}
+
 .vp-doc .tn-figure {
   margin: 24px 0;
 }
