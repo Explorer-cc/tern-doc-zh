@@ -1,12 +1,12 @@
-# Agent、聊天与任务类
+# 智能体、聊天与任务类型 {#agent、聊天与任务类}
 
-这些 kind 将代理的工作、对话和设置绘制为实时数据。它们是为两个程序设计的：omp（编码代理）使用 `tool`、`agent`、`checklist` 和 `prefs` 绘制其工具调用、子代理、待办列表和 `/settings` 页面；Tern 自身则在 `block` 中绘制 shell 命令的 Lens 输出。聊天类绘制围绕这些工作的对话：消息（`message`）、答案背后的步骤和推理（`trace`）、带堆栈的错误（`stacktrace`）、下一步可询问的内容（`suggestions`）以及代理反问的问题（`questions`）。每种 kind 在插件视图中也都能渲染，本页说明了它们在那里如何工作。当插件展示相同形态时可以使用它们：带状态和输出正文的运行步骤（`tool`）、带实时统计的工作者（`agent`）、分阶段任务列表（`checklist`）、聊天或设置页面（`prefs`）。你不需要自行构建 `block`：Tern 会将 Lens 视图包装在其中。
+这类元素实时显示智能体（agent）的工作、对话和设置。它们是为两个程序设计的：omp（编码智能体）使用 `tool`、`agent`、`checklist` 和 `prefs` 绘制其工具调用（tool call）、子智能体（subagent）、待办列表和 `/settings` 页面；Tern 自身则在 `block` 中绘制 Shell 命令的 Lens 输出。聊天类元素展示围绕这些工作的对话：消息（`message`）、答案背后的步骤和推理（`trace`）、带堆栈的错误（`stacktrace`）、下一步可询问的内容（`suggestions`）以及智能体反问的问题（`questions`）。插件视图也能渲染这些元素，本页介绍它们在插件中的用法。你的插件也可以用它们展示同类内容：带状态和输出正文的运行步骤（`tool`）、任务执行者（worker）及其实时统计数据（`agent`）、分阶段任务列表（`checklist`）、聊天或设置页面（`prefs`）。你不需要自行构建 `block`：Tern 会将 Lens 视图包装在其中。
 
 | 种类 | 构建方式 | 绘制内容 |
 | --- | --- | --- |
 | [`tool`](#tool) | `tern.ui.node("tool", …)` | 一个步骤：数据化标题（图标、动词、目标、元信息、状态、计时器），下方是带边框且可折叠的正文，或者等待批准的步骤 |
-| [`agent`](#agent) | `tern.ui.node("agent", …)` | 一行工作者状态及实时统计，并可展开内容 |
-| [`trace`](#trace) | `tern.ui.node("trace", …)` | 代理步骤、思路链、带来源的推理块 |
+| [`agent`](#agent) | `tern.ui.node("agent", …)` | 用一行显示任务执行者的状态和实时统计，可展开查看详情 |
+| [`trace`](#trace) | `tern.ui.node("trace", …)` | 智能体步骤、思维链、带来源的推理块 |
 | [`stacktrace`](#stacktrace) | `tern.ui.node("stacktrace", …)` | 错误及其堆栈帧：高亮应用帧、折叠库帧、帧中的代码 |
 | [`checklist`](#checklist) | `tern.ui.node("checklist", …)` | 分阶段待办列表、带弹出层的停靠胶囊，或“仍未完成”提醒 |
 | [`message`](#message) | `tern.ui.node("message", …)` | 一条聊天消息：作者、时间、头像、正文、回应、悬停操作和状态行 |
@@ -62,7 +62,7 @@ ui.node("col", { gap = "sm" }, {
 
 | `targetKind` | 绘制方式 |
 | --- | --- |
-| `command` | 一行 shell 命令拆分为若干片段：`.cmd`（程序词）、`.flag`（`-x`）、`.str`（带引号字符串）、`.var`（`$X`）、`.op`（`\|`、`&&`、`;`、`>` 等），其余为普通文本。折叠时显示省略号，展开时换行。 |
+| `command` | 一行 Shell 命令拆分为若干片段：`.cmd`（程序词）、`.flag`（`-x`）、`.str`（带引号字符串）、`.var`（`$X`）、`.op`（`\|`、`&&`、`;`、`>` 等），其余为普通文本。折叠时显示省略号，展开时换行。 |
 | `path` | `.dir`（目录，弱化）、`.name`（文件，突出）、`.ln`（`:12` / `:13-36` 后缀，弱化） |
 | `pattern`, `query` | 文本显示在一对 `.q` 弯引号之间 |
 | `text`（默认） | 按给定内容绘制文本或片段 |
@@ -288,7 +288,7 @@ end
 
 ## `agent`
 
-一个工作者行：状态字形、名称、徽标、单行任务，以及右对齐的统计信息（模型、工具调用、请求、进度、上下文计量条或 token、费用、计时器）。第二行显示当前运行的内容（工具图标、工具名称、带闪烁效果的意图和工具自己的计时器）或重试倒计时。子节点是展开后的内容。omp 为每个子代理发送一个；在插件中可用于任意任务或工作者池，例如 CI runner、爬虫、同步工作者。
+每行显示一个任务执行者的信息：状态字形、名称、徽标、单行任务，以及右对齐的统计信息（模型、工具调用、请求、进度、上下文计量条或 token、费用、计时器）。第二行显示当前运行的内容（工具图标、工具名称、带闪烁效果的意图和工具自己的计时器）或重试倒计时。子节点是展开后的内容。omp 为每个子智能体发送一个这样的节点；插件也可以用它展示任意任务或一组任务执行者，例如 CI 执行器、爬虫和负责同步的任务执行者。
 
 **状态。** `status` 可取 `pending`、`running`、`done`、`failed`、`aborted`、`idle`、`parked` 之一（其他值按 `pending` 处理）。字形分别为实时脉动（`running`）、勾号（`done`）、三角形（`failed`）、正方形（`aborted`）或空心环（其余状态）。
 
@@ -313,7 +313,7 @@ end
 
 **展开。** 设置 `open: true` 后，智能体以会话线程的形式显示在一张按状态着色的卡片中。卡片行位于子节点上方，行首用文字显示状态（`running`、`failed` 等）。具有以下角色的子节点采用线程样式：`omp.agent.tail`（由 `omp.agent.ev` 行组成，每行的 `state` 为 `ok`、`err` 或 `run`，先显示工具名，再显示目标）、`omp.agent.out`（凹陷区域中的输出行）和 `omp.agent.acts`（按钮）。点击操作为 `agent.fold=…` 的按钮位于标题中，点击操作为 `tray.kill=…` 的按钮位于末尾，后者只有在 3 s 内再次按下才会发送操作（“Kill? press again”）。增大 `reveal`（数值）会请求主机滚动到该行，并将键盘焦点移到该行。此时按 Escape 会执行 Fold 按钮的操作并交还键盘焦点。首次绘制时即使设置了 `reveal`，也不会滚动或移动焦点。
 
-**深度。** `depth`（0–6）会在节点上设置 `--sf-depth`；样式表以 `depth × 22px` 缩进该行，适用于以同级节点绘制的工作者树。
+**深度。** `depth`（0–6）会在节点上设置 `--sf-depth`；样式表以 `depth × 22px` 缩进该行，这样就能用同级节点画出任务执行者的树状层级。
 
 ```lua
 ui.node("col", { gap = "xs" }, {
@@ -334,8 +334,8 @@ ui.node("col", { gap = "xs" }, {
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-work-agent.light.png" srcset="../assets/figures/elements-work-agent.light.png 2x" alt="五行代理记录：运行中的 runner 带脉动效果、模型标签、工具计数、40% 环形进度、琥珀色上下文计量条、费用和计时器，下一行显示其正在运行的 bash 步骤；已完成的 runner 带勾号、token 数和费用；失败的 runner 带叉号和 flaky 徽标；缩进的 crawler 正在倒计时重试；空闲的 runner 带空心环">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-work-agent.dark.png" srcset="../assets/figures/elements-work-agent.dark.png 2x" alt="五行代理记录：运行中的 runner 带脉动效果、模型标签、工具计数、40% 环形进度、琥珀色上下文计量条、费用和计时器，下一行显示其正在运行的 bash 步骤；已完成的 runner 带勾号、token 数和费用；失败的 runner 带叉号和 flaky 徽标；缩进的 crawler 正在倒计时重试；空闲的 runner 带空心环">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-work-agent.light.png" srcset="../assets/figures/elements-work-agent.light.png 2x" alt="五行智能体记录：运行中的 runner 带脉动效果、模型标签、工具计数、40% 环形进度、琥珀色上下文计量条、费用和计时器，下一行显示其正在运行的 bash 步骤；已完成的 runner 带勾号、token 数和费用；失败的 runner 带叉号和 flaky 徽标；缩进的 crawler 正在倒计时重试；空闲的 runner 带空心环">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-work-agent.dark.png" srcset="../assets/figures/elements-work-agent.dark.png 2x" alt="五行智能体记录：运行中的 runner 带脉动效果、模型标签、工具计数、40% 环形进度、琥珀色上下文计量条、费用和计时器，下一行显示其正在运行的 bash 步骤；已完成的 runner 带勾号、token 数和费用；失败的 runner 带叉号和 flaky 徽标；缩进的 crawler 正在倒计时重试；空闲的 runner 带空心环">
 <figcaption>上下文计量条在 75% 时变为琥珀色。</figcaption>
 </figure>
 
@@ -346,7 +346,7 @@ ui.node("col", { gap = "xs" }, {
 | `name` | string | `""` | 显示名称；与状态一起构成该行的可访问名称。 |
 | `agent` | string | 无 | 类型，显示为第一个 `.sf-badge`（无色调）。 |
 | `badges` | 数组，元素为 `{ text, tone? }` | `[]` | 其他 `.sf-badge` 标签。 |
-| `task` | 文本 | 无 | 单行任务；超出部分以省略号显示，完整文本作为工具提示，除非代理有 `hovercard`。 |
+| `task` | 文本 | 无 | 单行任务；超出部分以省略号显示，完整文本作为工具提示，除非智能体有 `hovercard`。 |
 | `status` | 见上文 | `"pending"` | 类 `st-<status>`、字形和计时器模式。 |
 | `model` | string | 无 | 模型标签。 |
 | `thinking` | string | 无 | 模型标签圆点的 token。 |
@@ -360,7 +360,7 @@ ui.node("col", { gap = "xs" }, {
 
 **子节点：** 按顺序绘制在 `.sf-agent-kids` 中（无子节点或折叠时隐藏）。
 
-**悬停卡片：** 通用 `hovercard` 仅覆盖该行，不覆盖子节点。omp 会将子代理的完整任务作为 `md` 卡片发送，该行的 `task` 是其单行摘要。
+**悬停卡片：** 通用 `hovercard` 仅覆盖该行，不覆盖子节点。omp 会将子智能体的完整任务作为 `md` 卡片发送，该行的 `task` 是其单行摘要。
 
 **事件：** 用户切换可折叠行时发送 `toggle { id, collapsed, key? }`。此外还有通用的 `actions`。
 
@@ -428,7 +428,7 @@ end
 
 ## `trace`
 
-将智能体的步骤作为数据呈现：每行是一个步骤（带状态色调的图标、标题、命令或路径等目标、可选详情行、耗时及读取的来源），任意一行都可以就地展开，显示其产出。适用于智能体轨迹或思维链、带来源的推理块、任务队列；单次工具调用及其正文使用 [`tool`](#tool)，工作线程行使用 [`agent`](#agent)，计划使用 [`checklist`](#checklist)。
+将智能体的步骤作为数据呈现：每行是一个步骤（带状态色调的图标、标题、命令或路径等目标、可选详情行、耗时及读取的来源），任意一行都可以就地展开，显示其产出。适用于智能体轨迹或思维链、带来源的推理块、任务队列；单次工具调用及其正文使用 [`tool`](#tool)，展示单个任务执行者时使用 [`agent`](#agent)，计划使用 [`checklist`](#checklist)。
 
 **变体。** `variant` 选择外观：
 
@@ -543,7 +543,7 @@ ui.node("trace", {
 
 **子节点：** `key`（若无则 id）与某行 `id` 相同的子节点会放在该行下方；其余子节点按顺序构成正文（`.sf-trace-prose`，为空时隐藏）。
 
-**事件：** 用户切换行或标题时发送 `toggle { id, item?, open }`（行的 `item` 为其 id；标题不带 `item`）。来源标签会请求 host 打开其 `href`（不发送事件）。此外还有节点通用的 `actions`。
+**事件：** 用户切换行或标题时发送 `toggle { id, item?, open }`（行的 `item` 为其 id；标题不带 `item`）。来源标签会请求宿主打开其 `href`（不发送事件）。此外还有节点通用的 `actions`。
 
 **样式：**
 
@@ -597,7 +597,7 @@ ui.node("trace", {
 
 ## `stacktrace`
 
-以数据形式绘制错误及抛出错误的堆栈。发送错误类型和消息，以及按最内层优先排列的堆栈帧；Tern 会高亮你代码中的帧，折叠其中的库帧，并在双击帧时打开对应文件和行。凡是运行、测试或代理工具调用因异常失败，都可以使用它，例如测试 runner 的失败、崩溃报告或服务器日志条目。纯文本日志请使用 `ansi` 或 `code`。
+以数据形式绘制错误及抛出错误的堆栈。发送错误类型和消息，以及按最内层优先排列的堆栈帧；Tern 会高亮你代码中的帧，折叠其中的库帧，并在双击帧时打开对应文件和行。凡是运行、测试或智能体工具调用因异常失败，都可以使用它，例如测试 runner 的失败、崩溃报告或服务器日志条目。纯文本日志请使用 `ansi` 或 `code`。
 
 **变体。** `variant` 选择外观：
 
@@ -611,7 +611,7 @@ ui.node("trace", {
 | `split` | 错误行位于帧列表上方，旁边是选中帧的高亮代码，错误行有标记 | 有源代码时的调试器式视图 |
 | `mono` | `at fn (file:line:col)` 等宽区域，选中帧高亮，底部有 Copy | 用户会复制到其他位置的紧凑日志条目 |
 
-**选择。** 点击帧会立即选中它（在 `split` 中同时显示其代码），并发送 `select`；双击会发送 `activate` 并打开该帧所在行和列的文件，方式与链接的 `path` span 相同（`src/a.ts#L42C13`；host 会根据窗格目录解析相对路径）。设置 `selected` 之前，默认选中第一个应用帧。`selected` 更改时优先于本地选择。
+**选择。** 点击帧会立即选中它（在 `split` 中同时显示其代码），并发送 `select`；双击会发送 `activate` 并打开该帧所在行和列的文件，方式与链接的 `path` 文本片段（span）相同（`src/a.ts#L42C13`；宿主会根据窗格目录解析相对路径）。设置 `selected` 之前，默认选中第一个应用帧。`selected` 更改时优先于本地选择。
 
 **复制。** Copy 按钮或节点上的 `copy` action 会将完整堆栈作为文本复制到剪贴板：
 
@@ -708,7 +708,7 @@ tern.ui.node("stacktrace", {
 
 **事件：** 点击帧 `item`（索引）时发送 `select { id, item }`，并立即显示选中状态；双击时发送 `activate { id, item }`，Tern 会在其所在行打开文件。库帧折叠和 Copy 都是本地操作，不发送事件。surface 以 `listen: false` 打开（或已关闭）时，点击不会选择，也不会发送事件；折叠、复制和打开文件仍然有效。此外还有节点通用的 `actions`。
 
-**键盘：** 堆栈不会获取焦点。通过设置 `selected` 让按键控制选择（↑↓切换帧），并在 Enter 时自行打开帧（发送 host 的 open，或复用 `activate` 的处理方式）。
+**键盘：** 堆栈不会获取焦点。通过设置 `selected` 让按键控制选择（↑↓切换帧），并在 Enter 时自行打开帧（发送宿主的 open，或复用 `activate` 的处理方式）。
 
 **样式：**
 
@@ -881,11 +881,11 @@ ui.node("col", { gap = "md" }, {
 
 一条对话中的单条消息。节点绘制聊天消息的框架（作者及时间、头像、收到的回应、悬停操作行和状态行），其子节点构成正文：可以是用于文字的 `md`、`code` 块、图片、`tool` 卡片等。一个 kind 通过 `variant` 覆盖三种聊天外观：
 
-- **`auto`**（默认）是 omp Reader 使用的代理聊天外观：本地用户的消息（`side = "end"`）靠右显示为强调色调气泡；其他消息在小头像、名称和时间下方，以普通正文铺满内容宽度。
+- **`auto`**（默认）是 omp Reader 使用的智能体聊天（agent chat）外观：本地用户的消息（`side = "end"`）靠右显示为强调色调气泡；其他消息在小头像、名称和时间下方，以普通正文铺满内容宽度。
 - **`bubble`** 是即时消息外观：两侧都是气泡，起始侧消息旁有头像，气泡下方显示回应标签，本地用户消息下方显示状态。
 - **`flat`** 是团队讨论串（Slack、Linear 评论）：每行从左侧开始，显示 32px 头像、名称和时间，正文在下方；指针悬停时整行着色，操作按钮浮动在右上角。
 
-一侧为代理时使用 `auto`，用户彼此交谈时使用 `flat`，类似手机即时消息时使用 `bubble`。将消息放在无间隔的 `col` 中：每条消息会自行控制与上一条的距离（通常为 12px，`continued` 时为 2px）。
+一侧为智能体时使用 `auto`，用户彼此交谈时使用 `flat`，类似手机即时消息时使用 `bubble`。将消息放在无间隔的 `col` 中：每条消息会自行控制与上一条的距离（通常为 12px，`continued` 时为 2px）。
 
 | 变体 | 外观 | 适用场景 |
 | --- | --- | --- |
@@ -901,7 +901,7 @@ ui.node("col", { gap = "md" }, {
 
 **回应。** `reactions` 列出正文下方的标签：`text`（表情符号或字形，也是回应的标识）、`count`（回应人数，包含本地用户）以及 `on`（本地用户是否参与）。点击会立即切换标签，并将用户计入或移出，然后发送 `change { value = text, on }`。切换状态按节点的 `key` 和标签文字记忆，因此使用新 id 重建节点时也会保留；直到下一帧更改该回应的 `on` 值时，由程序发送的值会重新优先。请将事件同步回 `on` 和 `count`。
 
-**操作。** `actions` 是此 kind 自有的页脚图标按钮列表（在 `flat` 中是浮动在行右上角的小型工具栏），并非通用的 `{ click, menu }` 对象。指针悬停于消息时显示；设置 `reveal = "always"` 后始终显示（适用于代理聊天中的最新答案）。点击会像 click action 一样执行（见 [元素](index.md)）：`copy` 会复制消息文本（对于 `md`，复制子节点的 Markdown 源码）并显示 Copied；内置项（`open`、`toggle`、`zoom`、`select`、`activate`）与其他位置行为相同；其他 act 会发送 `action { act }`。未提供 `icon` 时，使用该 act 的默认图标（`copy`、`retry`/`regenerate`/`refresh` 使用 ↻、`edit`、`share`、`rewind`，其他使用 `more` ⋯）；未提供 `title` 时，工具提示使用首字母大写的 act。
+**操作。** `actions` 是此 kind 自有的页脚图标按钮列表（在 `flat` 中是浮动在行右上角的小型工具栏），并非通用的 `{ click, menu }` 对象。指针悬停于消息时显示；设置 `reveal = "always"` 后始终显示（适用于智能体聊天中的最新答案）。点击会像 click action 一样执行（见 [元素](index.md)）：`copy` 会复制消息文本（对于 `md`，复制子节点的 Markdown 源码）并显示 Copied；内置项（`open`、`toggle`、`zoom`、`select`、`activate`）与其他位置行为相同；其他 act 会发送 `action { act }`。未提供 `icon` 时，使用该 act 的默认图标（`copy`、`retry`/`regenerate`/`refresh` 使用 ↻、`edit`、`share`、`rewind`，其他使用 `more` ⋯）；未提供 `title` 时，工具提示使用首字母大写的 act。
 
 **状态。** `status` 是消息下方弱化显示的一行短文本，采用等宽数字（“Read 14:03”、“Delivered”、“Edited”）。`pending = true` 会使其闪烁；若为结束侧消息，气泡也会变暗，表示消息仍在发送中。
 
@@ -942,9 +942,9 @@ end
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-work-message.light.png" srcset="../assets/figures/elements-work-message.light.png 2x" alt="代理聊天：用户的问题以强调色调气泡显示在右侧；omp 的回答以纯文本显示在小型标志、名称和时间下方；连续回答带 shell 代码块及 Copy、Regenerate 和更多按钮；随后用户回复显示为气泡，下方有闪烁的 Sending… 状态">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-work-message.dark.png" srcset="../assets/figures/elements-work-message.dark.png 2x" alt="代理聊天：用户的问题以强调色调气泡显示在右侧；omp 的回答以纯文本显示在小型标志、名称和时间下方；连续回答带 shell 代码块及 Copy、Regenerate 和更多按钮；随后用户回复显示为气泡，下方有闪烁的 Sending… 状态">
-<figcaption><code>auto</code>：用户消息在右侧显示为气泡，代理消息以纯文本显示并带操作按钮。</figcaption>
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-work-message.light.png" srcset="../assets/figures/elements-work-message.light.png 2x" alt="智能体聊天：用户的问题以强调色调气泡显示在右侧；omp 的回答以纯文本显示在小型标志、名称和时间下方；连续回答带 shell 代码块及 Copy、Regenerate 和更多按钮；随后用户回复显示为气泡，下方有闪烁的 Sending… 状态">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-work-message.dark.png" srcset="../assets/figures/elements-work-message.dark.png 2x" alt="智能体聊天：用户的问题以强调色调气泡显示在右侧；omp 的回答以纯文本显示在小型标志、名称和时间下方；连续回答带 shell 代码块及 Copy、Regenerate 和更多按钮；随后用户回复显示为气泡，下方有闪烁的 Sending… 状态">
+<figcaption><code>auto</code>：用户消息在右侧显示为气泡，智能体消息以纯文本显示并带操作按钮。</figcaption>
 </figure>
 
 <figure class="tn-figure">
@@ -960,8 +960,8 @@ end
 </figure>
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-work-message-mono.light.png" srcset="../assets/figures/elements-work-message-mono.light.png 2x" alt="终端等宽字体中的代理聊天：右侧气泡显示问题，随后是 omp 的回答，包含项目符号列表以及 Copy 和 Regenerate 按钮">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-work-message-mono.dark.png" srcset="../assets/figures/elements-work-message-mono.dark.png 2x" alt="终端等宽字体中的代理聊天：右侧气泡显示问题，随后是 omp 的回答，包含项目符号列表以及 Copy 和 Regenerate 按钮">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-work-message-mono.light.png" srcset="../assets/figures/elements-work-message-mono.light.png 2x" alt="终端等宽字体中的智能体聊天：右侧气泡显示问题，随后是 omp 的回答，包含项目符号列表以及 Copy 和 Regenerate 按钮">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-work-message-mono.dark.png" srcset="../assets/figures/elements-work-message-mono.dark.png 2x" alt="终端等宽字体中的智能体聊天：右侧气泡显示问题，随后是 omp 的回答，包含项目符号列表以及 Copy 和 Regenerate 按钮">
 <figcaption>在等宽字体区域中，消息仍保持原有形状，并使用终端字体。</figcaption>
 </figure>
 
@@ -1032,7 +1032,7 @@ end
 
 ## `suggestions`
 
-用户接下来可以提出的问题，每项都可点击一次发送：可显示在代理回答下方、空聊天中或错误之后。节点绘制建议项并报告点击的是哪一项；程序负责将文本放入输入框或直接发送。
+用户接下来可以提出的问题，每项都可点击一次发送：可显示在智能体回答下方、空聊天中或错误之后。节点绘制建议项并报告点击的是哪一项；程序负责将文本放入消息输入框或直接发送。
 
 **变体。** `variant` 选择外观：
 
@@ -1119,7 +1119,7 @@ end
 
 ## `questions`
 
-问卷：包含多个可选答案的问题，每次回答一个步骤。适用于程序或代理继续执行前需要用户作出决定的场景，例如接下来构建什么、应包含哪些部分或截止时间。在对话记录中向用户提出一个带少量选项的问题时，使用 `variant = "inline"`；简短调查使用 `steps`（默认）或 `list`。自由填写的表单请使用 `el` 控件；只有一个是/否问题时使用两个按钮。
+问卷：包含多个可选答案的问题，每次回答一个步骤。适用于程序或智能体继续执行前需要用户作出决定的场景，例如接下来构建什么、应包含哪些部分或截止时间。在对话记录中向用户提出一个带少量选项的问题时，使用 `variant = "inline"`；简短调查使用 `steps`（默认）或 `list`。自由填写的表单请使用 `el` 控件；只有一个是/否问题时使用两个按钮。
 
 **项目。** 每个问题有 `id`、`prompt`、可选的 `description`、`choices`（`{ value, label, detail? }`，或直接使用一个字符串作为 value 和 label），以及三个标志：`multi`（可多选：使用复选框而非单选按钮）、`required`（不显示 Skip；Next 和 Submit 等待答案）和 `other`（`{ placeholder }`：允许自由文本作答）。前九个选项会显示数字键帽，因此程序可以接收键盘上的 `1`–`9`。
 
@@ -1130,7 +1130,7 @@ end
 | 变体 | 外观 | 适用场景 |
 | --- | --- | --- |
 | `steps` | 每个问题一张卡片，带进度、选项卡片、Back / Skip / Next | 用户专注于回答的简短调查 |
-| `inline` | 流程中的提示、带快捷键的标签和提示文字 | 代理在对话中途提出的一个快速问题 |
+| `inline` | 流程中的提示、带快捷键的标签和提示文字 | 智能体在对话中途提出的一个快速问题 |
 | `list` | 显示所有问题；已回答的问题折叠为“✓ prompt · answer” | 用户可按任意顺序回答的多个问题 |
 
 - **`steps`**（默认）：每个问题一张卡片。显示分段进度和“2 of 4”、问题提示（必答问题带红色 `*`）及描述、选项卡片（单选或复选标记、标签、详情、键帽）、Other 输入框，然后是 Back、Skip（仅非必答问题）和 Next；最后一步的 Next 会变为 Submit（或使用 `submit` 标签）。
@@ -1259,7 +1259,7 @@ ui.node("questions", {
 
 ## `block`
 
-Tern 的命令 Lens 块：从终端网格中分离出来、由 Lens 读取的单条 shell 命令输出。该块由 Tern 创建，面向终端而非插件视图。你为 [Lens](../reference/api-host.md) 编写的内容就是其中的视图：Tern 会将你的视图包装在 id 为 `native` 的 `col` 中，并将其插入为该块的第一个子节点，位于 `raw`（包含捕获字节的 `ansi` 节点）之前。
+Tern 的命令 Lens（command lens）块：从终端网格中分离出来、由 Lens 读取的单条 Shell 命令输出。该块由 Tern 创建，面向终端而非插件视图。你为 [Lens](../reference/api-host.md) 编写的内容就是其中的视图：Tern 会将你的视图包装在 id 为 `native` 的 `col` 中，并将其插入为该块的第一个子节点，位于 `raw`（包含捕获字节的 `ansi` 节点）之前。
 
 如果 Settings › Terminal › **Native command output** 已启用且存在 `native`，块会显示 `native`，否则显示 `raw`；切换该设置会更新已经显示的块。对单个块切换 Native/Raw 会覆盖该块的全局设置：这是本地的逐块选择，按同级节点中的 `key` 记忆（若无则按 id），而不是整个 surface 共用。删除块后，在同一父节点下添加一个具有新 id 和相同 key 的块会保留该选择；相同 key 位于另一个父节点时状态相互独立。只有显示的子节点会挂载，因此切换会重绘该块。框架保持低调，使其看起来像命令输出：
 
@@ -1342,7 +1342,7 @@ Copy 会执行 `copy` action：将原始输出作为纯文本复制，格式与�
 
 根据你的数据绘制的 kit Preferences 设置页面。omp 会将其用于 `/settings`。这是此处功能最丰富的 kind：程序拥有所有设置和按键；页面会将每个指针操作作为事件发送回来，你再通过新 props 响应。
 
-**绘制位置。** 在 `main` 中，它会填满区域 host，作为完整页面显示：包含导航栏（品牌标识、搜索、页面分组）、可滚动文档和右上角的 Close 按钮。宽度低于 760px 时，导航栏会折叠成图标栏（`.pf.rail`）。在 `layer` 中，它是 kit 的侧边面板（`.pf.sheet`）：停靠在右侧，宽度为 `--tv-aside`（host 未预留宽度时为 440px），Close 按钮位于品牌行，页面则显示为图标条。在终端的 inline surface 中，host 会收窄面板旁的对话记录（形成“aside”）；插件块是 screen surface，因此旁边内容不会收窄：面板覆盖在块内容之上。
+**绘制位置。** 在 `main` 中，它会填满区域容器，作为完整页面显示：包含导航栏（品牌标识、搜索、页面分组）、可滚动文档和右上角的 Close 按钮。宽度低于 760px 时，导航栏会折叠成图标栏（`.pf.rail`）。在 `layer` 中，它是 kit 的侧边面板（`.pf.sheet`）：停靠在右侧，宽度为 `--tv-aside`（宿主未预留宽度时为 440px），Close 按钮位于品牌行，页面则显示为图标条。在终端的 inline surface 中，宿主会收窄面板旁的对话记录（形成“aside”）；插件块是 screen surface，因此旁边内容不会收窄：面板覆盖在块内容之上。
 
 **数据模型。** 页面由导航 `pages`、当前的 `page` 以及包含若干行的 `sections` 组成。每一行都有一个 `control`，其 `k` 是七种类型之一。
 
@@ -1381,7 +1381,7 @@ Copy 会执行 `copy` action：将原始输出作为纯文本复制，格式与�
 | `choice` | `value`、`options`（`{ value, label?, detail? }`）、`style`（`"auto"` \| `"segmented"` \| `"menu"`）、`mono` | `segmented` 时显示 `.pf-seg` 分段选项；`auto` 且有 2–4 个选项、标签总长度不超过 28 个字符时也如此；否则显示 `.pf-pick` 弹出按钮，其中展示当前标签。`detail` 是分段选项的工具提示或菜单选项的第二行。 | 点击分段选项：立即选中，发送 `change { value = string }`。点击弹出按钮：发送 `activate`；你为该行设置 `editing` 后会显示菜单；选择选项时发送 `change { value }`。 |
 | `number` | `value`、`min`、`max`、`step`（默认 1）、`unit`、`labels`（`{ ["<n>"] = label }`） | `.pf-step`：− 数值 + | 发送包含下一个值的 `change { value = number }`：若有 `labels`，取其中的下一个键；否则使用 `value ± step` 并限制在 `min`/`max` 范围内。无法继续变化的按钮会禁用。数值显示对应的 `labels` 条目，否则显示数值及 `unit`。 |
 | `text` | `value`、`placeholder`（默认“Not set”）、`secret`、`mono` | `.pf-in`：字段外观，并非输入框 | 发送 `activate`；编辑时显示 `editing.draft`，光标位于 `editing.cursor`。`secret` 会将内容显示为圆点。 |
-| `keys` | `keys`（快捷键组合数组，每个组合是按键名称数组） | 键帽组合（`.pf-chord > .kbd`）；该行添加 `.pf-key` | 无（不执行控件操作） |
+| `keys` | `keys` 是按键组合（chord）数组，每个组合都是一个按键名称数组 | 键帽组合（`.pf-chord > .kbd`）；该行添加 `.pf-key` | 无（不执行控件操作） |
 | `multi` | `values`、`options`、`ordered` | 切换标签（`.pf-chips > .pf-chip`）；设置 `ordered` 时显示可排序列表（`.pf-order > .pf-oi`：拖动柄、位置、标签、开关），已启用项排在前面，并按照 `values` 的顺序排列 | 发送 `change { value = { …enabled values in order } }`。在有序列表中，将拖动柄拖到另一项上会把该项移到目标项之前（若放在目标项下半部则移到其后），并启用它，同时发送新顺序。 |
 | `action` | `act`（默认 `"edit"`）、`label`（默认“Edit…”） | 小按钮 | 发送 `action { act, value = row }` |
 
@@ -1451,7 +1451,7 @@ Copy 会执行 `copy` action：将原始输出作为纯文本复制，格式与�
 | 行 | `.pf-row[data-row='<id>']`，及 `.changed`、`.warn`、`.off`、`.editing`、`.stack`（multi）、`.focus`、`.pf-key`（keys）；`.pf-dot`、`.pf-lbl .t`、`.pf-lbl .h`、`.pf-warn`、`.pf-why`、`.pf-ctl`、`.pf-reset`、`mark`（内部实现，可能改变） |
 | 控件 | `.pf-sw`（`.on`、`.sm`、`.knob`）；`.pf-seg > button.on`；`.pf-pop`、`.pf-pick`、`.pf-menu`（`.still`）、`.mi`（`.cur`、`.sel`、`.two`）、`.pf-check`、`.pf-ml .t`、`.pf-ml .d`；`.pf-step`、`.pf-step .v`；`.pf-in`（`.mono`、`.editing`、`.v`、`.ph`、`.secret`）；`.pf-chord .kbd`；`.pf-chips`、`.pf-chip`（`.on`、`.sel`）；`.pf-order`、`.pf-oi`（`.on`、`.sel`、`.drag`）、`.pf-grip`、`.pf-oi .n`（内部实现，可能改变） |
 
-变量：`--tv-aside`（面板宽度）、`--sf-zoom`、`--pf-room`（在打开的菜单上内联设置：菜单可用宽度预算，因此较长的选项会在行内换行），以及 kit 的 `--accent`、`--accent-ink`、`--accent-fill`。页面会将自身高度设为与 host 相同。
+变量：`--tv-aside`（面板宽度）、`--sf-zoom`、`--pf-room`（在打开的菜单上内联设置：菜单可用宽度预算，因此较长的选项会在行内换行），以及 kit 的 `--accent`、`--accent-ink`、`--accent-fill`。页面会将自身高度设为与容器相同。
 
 ```lua
 local ui = tern.ui
@@ -1501,7 +1501,7 @@ end
 <figure class="tn-figure">
 <img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-work-prefs.light.png" srcset="../assets/figures/elements-work-prefs.light.png 2x" alt="设置页面的局部裁切：左侧图标栏显示品牌标记、一个完整页面图标和部分下一图标；右侧聚焦的 Environment 行带蓝色外框和更改圆点，显示 Reset 按钮及 Dev、Staging、Prod 分段选项，其中 Prod 已选；右上可见 esc 键帽和 Close；下方仅露出 Parallel jobs 行及值为 4 的步进器的一部分">
 <img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-work-prefs.dark.png" srcset="../assets/figures/elements-work-prefs.dark.png 2x" alt="设置页面的局部裁切：左侧图标栏显示品牌标记、一个完整页面图标和部分下一图标；右侧聚焦的 Environment 行带蓝色外框和更改圆点，显示 Reset 按钮及 Dev、Staging、Prod 分段选项，其中 Prod 已选；右上可见 esc 键帽和 Close；下方仅露出 Parallel jobs 行及值为 4 的步进器的一部分">
-<figcaption>设置为 <code>page = "general"</code>、<code>focus = "env"</code>、<code>env = "prod"</code>、<code>changed = 2</code>。宽度为 560px 时，导航显示为图标栏；此图仅显示聚焦的 Environment 行和下方 Parallel jobs 行的一部分，实际页面会填满 host。</figcaption>
+<figcaption>设置为 <code>page = "general"</code>、<code>focus = "env"</code>、<code>env = "prod"</code>、<code>changed = 2</code>。宽度为 560px 时，导航显示为图标栏；此图仅显示聚焦的 Environment 行和下方 Parallel jobs 行的一部分，实际页面会填满容器。</figcaption>
 </figure>
 
 

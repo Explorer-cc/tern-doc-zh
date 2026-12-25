@@ -1,6 +1,6 @@
-# Notebook 块
+# 笔记本块 {#notebook-块}
 
-`notebook` 命令可打开和编辑 Jupyter 笔记本，使用真实内核运行其中的单元格，并操作搜索、补全和笔记本面板。使用这些命令来测试笔记本编辑，或捕获实际执行结果。它们仅在桌面版中可用，iOS 和 Web 版不可用。
+`notebook` 命令可打开和编辑 Jupyter 笔记本（notebook），使用真实内核（kernel）运行其中的单元格（cell），并操作搜索、补全和笔记本面板。使用这些命令来测试笔记本编辑，或捕获实际执行结果。它们仅在桌面版中可用，iOS 和 Web 版不可用。
 
 ## 打开与选择
 
@@ -123,5 +123,5 @@ shot notebook-find-markdown
 
 - [脚本](index.md)：语法、测试夹具和时序。
 - [测试框架命令](harness.md)：键盘输入和截图。
-- [会话与块](sessions.md)：聚焦和排列块。
+- [会话和块](sessions.md)：聚焦和排列块。
 - [调试](../guides/debugging.md#通过脚本驱动-window)：驱动运行中的窗口。

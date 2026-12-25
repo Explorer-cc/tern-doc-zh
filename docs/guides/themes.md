@@ -1,6 +1,6 @@
 # 自定义主题
 
-Tern 使用 omp 的主题，你也可以用 CSS 编写自己的主题。每个主题要么是浅色，要么是深色；Tern 会各选一个：窗口为深色时使用深色主题，为浅色时使用浅色主题（Settings › Appearance › Appearance）。添加主题后，可通过 **Change theme…**（macOS 上按 ⌃⌘T，其他平台按 Ctrl+Shift+M）或在 Settings › Appearance › Theme 中选择。
+Tern 使用 omp 的主题（theme），你也可以用 CSS 编写自己的主题。每个主题要么是浅色，要么是深色；Tern 会各选一个：窗口为深色时使用深色主题，为浅色时使用浅色主题（Settings › Appearance › Appearance）。添加主题后，可通过 **Change theme…**（macOS 上按 ⌃⌘T，其他平台按 Ctrl+Shift+M）或在 Settings › Appearance › Theme 中选择。
 
 ```css
 @import "dark-gruvbox";
@@ -20,7 +20,7 @@ Tern 使用 omp 的主题，你也可以用 CSS 编写自己的主题。每个�
 
 ## CSS 主题
 
-CSS 主题以另一个主题为基础，并在其上叠加自己的规则。
+CSS 主题（CSS theme）以另一个主题为基础，并在其上叠加自己的规则。
 
 - **基础主题。** 开头的 `@import "<theme>";` 指定其基础主题：可以是内置主题、omp 的主题，也可以是另一个 CSS 主题，名称使用选择器中显示的名称。如果没有指定，主题将以对应外观的 omp 默认主题为基础（深色为 `titanium`，浅色为 `light`）。
 - **浅色或深色。** 在 `:root` 规则中设置 `color-scheme: light` 或 `color-scheme: dark`，即可指定主题外观；如果未设置，则沿用基础主题的外观；若两者都没有，则使用深色外观。`light-dark(<light>, <dark>)` 值会根据当前外观选择对应一侧。
@@ -54,12 +54,12 @@ omp 主题是采用 omp 格式的 JSON 对象，Tern 会将其中所有部分都
 | 键 | 内容 |
 | --- | --- |
 | `vars` | 其他区段可引用的命名颜色。 |
-| `colors` | omp 的颜色 token（`accent`、`success`、`muted`、`syntaxString`，…）。 |
+| `colors` | omp 的颜色标记（token），如 `accent`、`success`、`muted`、`syntaxString` 等。 |
 | `export` | omp HTML 导出的颜色：`pageBg`、`cardBg`。 |
 | `terminal` | 该主题适用的终端：`background`、`foreground`、`chrome`、`widget` 和包含 16 种颜色的 `ansi` 列表。 |
 | `$schema` | Tern 会忽略此项；编辑器会用它提供补全。 |
 
-omp 只会加载 `colors` 包含其全部 token 的主题；Tern 只读取其中少数几个，并自行推导其余颜色。若要在编辑器中根据 omp 的主题格式要求验证主题，请添加
+omp 只会加载 `colors` 包含其全部标记的主题；Tern 只读取其中少数几个，并自行推导其余颜色。若要在编辑器中根据 omp 的主题格式要求验证主题，请添加
 `"$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/theme-schema.json"`。
 
 ### 颜色值
@@ -70,7 +70,7 @@ omp 只会加载 `colors` 包含其全部 token 的主题；Tern 只读取其中
 | --- | --- |
 | `"#rrggbb"` 或 `"#rgb"` | 对应颜色。Alpha 数字（`#rrggbbaa`）会被忽略。 |
 | 数字，`0`–`255` | xterm 256 色表中对应的条目。 |
-| `"name"` 或 `"$name"` | 名为 `name` 的 var，或同名的 `colors` token。最多会沿链解析 8 个名称。 |
+| `"name"` 或 `"$name"` | 名为 `name` 的 var，或同名的 `colors` 标记。最多会沿链解析 8 个名称。 |
 | `""` | 未设置：Tern 使用自己的颜色，效果与省略该键相同。 |
 
 Tern 无法解析的值（例如拼写错误的名称）会视为未设置。
@@ -88,11 +88,11 @@ Tern 无法解析的值（例如拼写错误的名称）会视为未设置。
 | `colors.borderAccent`、`colors.border` | 强调色渐变中的第二种颜色。 | 使用强调色。 |
 | `colors.success`、`colors.error`、`colors.warning` | 完成、失败和警告标记；没有 `ansi` 列表时，也分别用作 ANSI 绿色、红色和黄色。 | 使用文本颜色。 |
 | `colors.muted`、`colors.dim` | 次要和弱化的界面文本；`dim` 也用作 ANSI 亮黑色。 | 使用文本与背景的混合色。 |
-| `colors` 中的所有其他文本 token（`mdHeading`、`mdLink`、`mdCode`、`mdQuote`、`syntaxKeyword`、`toolDiffAdded`、`toolTitle`、`thinkingText`、`statusLineModel`，…） | omp 在窗格中的聊天和其他原生视图里为其着色的内容：标题、链接、引用、高亮代码、差异、工具标题。使用 Reader 和 Spine 聊天样式时，标题、行内代码和列表项目符号沿用正文颜色，除非将 Settings › Appearance › Markdown colors 设为 Theme。 | 使用 Tern 为相应类型文本指定的颜色。 |
+| `colors` 中的所有其他文本标记（`mdHeading`、`mdLink`、`mdCode`、`mdQuote`、`syntaxKeyword`、`toolDiffAdded`、`toolTitle`、`thinkingText`、`statusLineModel`，…） | omp 在窗格中的聊天和其他原生视图里为其着色的内容：标题、链接、引用、高亮代码、差异、工具标题。使用 Reader 和 Spine 聊天样式时，标题、行内代码和列表项目符号沿用正文颜色，除非将 Settings › Appearance › Markdown colors 设为 Theme。 | 使用 Tern 为相应类型文本指定的颜色。 |
 
-其他以 `Bg` 结尾的 token（`userMessageBg`、`toolErrorBg`，…）会被忽略：卡片和选中项仍使用 Tern 的填充色。
+其他以 `Bg` 结尾的标记（`userMessageBg`、`toolErrorBg`，…）会被忽略：卡片和选中项仍使用 Tern 的填充色。
 
-除非 `ansi` 列表的全部 16 个条目都是可解析的颜色，否则 Tern 会忽略该列表。若没有列表，Tern 会自行构建颜色表：当色相合适时，红色、绿色和黄色分别取自 `error`、`success` 和 `warning`；蓝色、品红色和青色则取自主题中最接近这些色相的颜色。亮色是普通颜色的较亮版本。Tern 会在 `vars` 和 `colors` 中的所有颜色里查找这些色相，但会排除以 `Bg` 结尾的 token。同样的颜色还会用于主题的橙色，该颜色表示正在运行的工作。
+除非 `ansi` 列表的全部 16 个条目都是可解析的颜色，否则 Tern 会忽略该列表。若没有列表，Tern 会自行构建颜色表：当色相合适时，红色、绿色和黄色分别取自 `error`、`success` 和 `warning`；蓝色、品红色和青色则取自主题中最接近这些色相的颜色。亮色是普通颜色的较亮版本。Tern 会在 `vars` 和 `colors` 中的所有颜色里查找这些色相，但会排除以 `Bg` 结尾的标记。同样的颜色还会用于主题的橙色，该颜色表示正在运行的工作。
 
 程序也能看到主题：程序向终端查询颜色（OSC 4、10、11 和 12）时，会获取主题的 ANSI 颜色、背景色、前景色和光标颜色。
 
@@ -103,7 +103,7 @@ Tern 会调整 omp 主题中在背景上难以阅读的颜色：
 - 终端文本的对比度至少为 4.5:1。
 - ANSI 颜色的对比度至少为 3:1。深色主题中的黑色和浅色主题中的白色保持不变，因为程序会将它们用作填充色。
 - 强调色和次要界面文本在各自显示的每个表面上，对比度分别至少为 3:1 和 4.5:1。
-- omp 聊天使用的 token 颜色在背景、代码块和弹出层上的对比度至少为 4.5:1；注释、边框、分隔线、`muted` 和 `dim` 的对比度至少为 3:1。
+- omp 聊天使用的标记颜色在背景、代码块和弹出层上的对比度至少为 4.5:1；注释、边框、分隔线、`muted` 和 `dim` 的对比度至少为 3:1。
 
 已经足够清晰的颜色会保持你设置的样子。不够清晰的颜色会在自身色相内变亮或变暗，直到文本可读为止，因此文件中非常暗淡的颜色在 Tern 中可能会显得更亮。
 
@@ -156,4 +156,4 @@ Tern 会调整 omp 主题中在背景上难以阅读的颜色：
 ## 另请参阅
 
 - [CSS 变量](../styles/variables.md)：主题可以设置的所有变量。
-- [Chrome 与样式](chrome.md)：通过插件中的 CSS 重新设置 Tern 窗口的样式。
+- [窗口外观与样式](chrome.md)：通过插件中的 CSS 重新设置 Tern 窗口的样式。

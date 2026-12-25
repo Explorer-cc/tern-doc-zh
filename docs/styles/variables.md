@@ -1,14 +1,14 @@
 # CSS 变量
 
-插件的样式表使用与 Tern 相同的配色。所有颜色、线条、圆角、字体和网格长度都应使用 CSS 自定义属性，而不是硬编码值。这样视图就能自动跟随用户的主题、浅色和深色外观、对比度与透明度设置以及字体大小。
+插件的样式表（stylesheet）使用与 Tern 相同的配色。所有颜色、线条、圆角、字体和网格长度都应使用 CSS 自定义属性（custom property），而不是硬编码值。这样视图就能自动跟随用户的主题（theme）、浅色和深色外观、对比度与透明度设置以及字体大小。
 
-本页按类别列出插件样式表可读取的所有自定义属性。每个属性都标明定义它的作用域以及可依赖程度。有关样式表的加载和层叠方式，请参阅[设置视图样式](index.md)。有关 Tern 支持的 CSS 语法（`var()`、`light-dark()`、相对颜色、`color-mix()`），请参阅[支持的 CSS](css.md)。
+本页按类别列出插件样式表可读取的所有自定义属性。每个属性都标明定义它的作用域以及可依赖程度。有关样式表的加载和层叠方式，请参阅[为视图设置样式](index.md)。有关 Tern 支持的 CSS 语法（`var()`、`light-dark()`、相对颜色、`color-mix()`），请参阅[支持的 CSS](css.md)。
 
 ## 值的来源
 
 变量由三个层级设置，每一层都会覆盖前一层：
 
-1. **Kit 默认值。** `theme.css` 样式表在 `:root` 上定义设计令牌。`highlight.css` 添加 `--tk-*` 语法高亮颜色。`termview.css` 添加终端的 `--tv-*` 和 `--ansi*` 颜色。`surface.css` 添加 surface 色调和 span 颜色（`--sf-*`）。
+1. **Kit 默认值。** `theme.css` 样式表在 `:root` 上定义设计令牌。`highlight.css` 添加 `--tk-*` 语法高亮颜色。`termview.css` 添加终端的 `--tv-*` 和 `--ansi*` 颜色。`surface.css` 添加 surface 色调和文本片段（span）的颜色（`--sf-*`）。
 2. **Tern 应用的主题。** 对于所选主题变体，Tern 会在根元素上以内联方式写入这些属性：`--ink`、`--t1`…`--t4`、`--accent`、`--accent-ink`、`--accent-fill`、`--a1`、`--a2`、`--grad-ink`、`--ok`、`--ok-fill`、`--bad`、`--bad-fill`、`--warn`、`--live`、`--live-fill`、`--card`、`--raise`、`--code-bg`、`--tbl-head`、`--tv-bg`、`--tv-fg`、`--tv-cur`、`--tv-cur-ink`、`--tv-sel-a`、`--tv-sel-b`、`--ansi0`…`--ansi15`、主题的 `--omp-<token>` 颜色，以及内部的 `--tn-*` 通道。随后，`html.tn-themed`（`themes.css`）会从这些值派生出 `--page`、`--panel`、`--l1`…`--l4`、`--ink2`…`--ink4`、`--chip-bg`、`--well-line`、`--pop-bg`、`--topbar-bg`、`--sf-neutral` 和 `--tv-sel`。用户的 [CSS 主题](../guides/themes.md#css-主题)会在所有这些规则之上叠加样式，每条主题声明都带有 `!important`，其顺序也排在插件添加的所有样式表之后。
 3. **surface 视图。** 视图会在每个区域元素（`.sf-main`、`.sf-dock`、`.sf-layer`）上设置网格度量值 `--sf-zoom`、`--sf-fs`、`--sf-lh` 和 `--sf-cw`，以及制表符宽度 `--sf-tab`。
 
@@ -331,9 +331,9 @@ Tern 控制节点之间的间距，程序不会发送此值。若要更改你所
 
 `--tc` 可以稳定读取。只有在没有 `data-tone` 的元素上才自行设置它，否则色调规则的特异性更高，会优先生效。
 
-## Span 令牌颜色
+## 文本片段标记颜色 {#span-令牌颜色}
 
-在 `surface.css` 的 `:root` 上定义。Span 的样式令牌会转换为 `.sf-t-<token>` 类。每个有颜色的令牌都会读取一个 `--sf-c-<token>` 变量：它优先采用最近的 omp 令牌颜色（[主题令牌颜色](#主题令牌颜色)），若主题没有该颜色，则使用 Tern 自身的颜色：
+在 `surface.css` 的 `:root` 上定义。文本片段的样式标记会转换为 `.sf-t-<token>` 类。每个有颜色的标记都会读取一个 `--sf-c-<token>` 变量：它优先采用最近的 omp 令牌颜色（[主题令牌颜色](#主题令牌颜色)），若主题没有该颜色，则使用 Tern 自身的颜色：
 
 | 变量 | 类 | 默认值 | 稳定性 |
 | --- | --- | --- | --- |
@@ -352,7 +352,7 @@ Tern 控制节点之间的间距，程序不会发送此值。若要更改你所
 | `--sf-c-del` | `.sf-t-del` | `--omp-toolDiffRemoved`、`--omp-error`，否则为 `var(--t3)` | 稳定 |
 | `--sf-c-code` | `.sf-t-code` | `--omp-mdCode`，否则为 `currentColor` | 稳定 |
 
-其他 span 令牌不使用颜色变量。`strong` 使用 `color: var(--t1)` 和字重 600。`em`、`mono`、`icon` 和 `hide` 只设置样式、等宽数字、字体或可见性。`mark` 使用 `--sf-mark-bg`，回退值为 `rgb(from var(--accent) r g b/16%)`。`typo` 使用 `--spelling-error-color` 绘制拼写错误点（回退值为 `#ff3b30`）。`code` 和 `key` 会添加 `--chip-bg`/`--l1` 填充。
+其他文本片段标记不使用颜色变量。`strong` 使用 `color: var(--t1)` 和字重 600。`em`、`mono`、`icon` 和 `hide` 只设置样式、等宽数字、字体或可见性。`mark` 使用 `--sf-mark-bg`，回退值为 `rgb(from var(--accent) r g b/16%)`。`typo` 使用 `--spelling-error-color` 绘制拼写错误点（回退值为 `#ff3b30`）。`code` 和 `key` 会添加 `--chip-bg`/`--l1` 填充。
 
 <figure class="tn-figure">
 <img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/styles-variables-surface.light.png" srcset="../assets/figures/styles-variables-surface.light.png 2x" alt="九种色调的 --tc 色板，以及十四种 --sf-c- span 令牌颜色的色板">
@@ -369,13 +369,13 @@ Tern 控制节点之间的间距，程序不会发送此值。若要更改你所
 }
 ```
 
-完整的 span 令牌类列表见[设置视图样式](index.md)。
+完整的文本片段标记类列表见[为视图设置样式](index.md)。
 
 ### 主题令牌颜色
 
 Tern 的主题是 omp 主题（[自定义主题](../guides/themes.md)），Tern 会在根元素上将 omp 的每个文字令牌对应的主题颜色设为 `--omp-<token>`：`--omp-mdHeading`、`--omp-syntaxKeyword`、`--omp-toolDiffAdded` 以及[文字与代码](../elements/text.md#程序-主题-token)中列出的其他名称，`…Bg` 填充色除外。每种颜色都已调整明度，以确保在终端背景、代码块和弹出层上清晰可读。主题中未包含的令牌不会定义，因此读取时始终要提供回退值。
 
-这些颜色的用途与 omp 配色相同：使用 omp 令牌（`toolTitle`、`statusLineModel`）设置样式的 span 会优先读取自身变量，而非其语义类的变量；高亮代码会优先读取 `syntax*` 变量，而非 `--tk-*` 颜色；Markdown 则会读取 `mdHeading`、`mdLink`、`mdCode`、`mdQuote`、`mdQuoteBorder`、`mdListBullet`、`mdHr` 和 `mdCodeBlock`。
+这些颜色的用途与 omp 配色相同：使用 omp 令牌（`toolTitle`、`statusLineModel`）设置样式的文本片段会优先读取自身变量，而非其语义类的变量；高亮代码会优先读取 `syntax*` 变量，而非 `--tk-*` 颜色；Markdown 则会读取 `mdHeading`、`mdLink`、`mdCode`、`mdQuote`、`mdQuoteBorder`、`mdListBullet`、`mdHr` 和 `mdCodeBlock`。
 
 ```css
 /* a plugin's section titles in the theme's heading color */
@@ -398,7 +398,7 @@ Tern 的主题是 omp 主题（[自定义主题](../guides/themes.md)），Tern 
 | `--sf-tint-neutral` | 其他卡片的填充色。 | 上下文相关 |
 | `--sf-tint-info` | `info` 卡片填充色。 | 上下文相关 |
 | `--sf-sel` | 选中列表项的填充色（回退值：强调色的 10% / 16%）。 | 上下文相关 |
-| `--sf-mark-bg` | `mark` span 的填充色。 | 上下文相关 |
+| `--sf-mark-bg` | `mark` 文本片段的填充色。 | 上下文相关 |
 | `--sf-status-bg` | 状态栏背景（回退值 `var(--page)`）。 | 上下文相关 |
 
 例如：

@@ -6,10 +6,10 @@ tmux 和其他程序一样在 Tern 窗格中运行，Tern 能识别它显示的�
 
 | 功能 | 工作方式 |
 | --- | --- |
-| 状态行 | Tern 沿用窗格标题栏的样式，自行绘制一条状态行，列出 tmux 会话中的各个窗口。单击即可切换窗口。可在 Settings › Appearance › Panes › **tmux status line**（`tmux_status`，默认开启）中关闭。 |
+| 状态行 | Tern 沿用窗格标题栏的样式，自行绘制一条状态行（status line），列出 tmux 会话中的各个窗口。单击即可切换窗口。可在 Settings › Appearance › Panes › **tmux status line**（`tmux_status`，默认开启）中关闭。 |
 | 窗格的目录 | tmux 不会转发内部 Shell 发出的 OSC 7，因此 Tern 会直接询问 tmux。运行 tmux 的窗格使用的是 tmux 客户端当前显示的窗格所在的目录（`pane_current_path`），而不是启动 tmux 时所在的目录。 |
 | tmux 窗格中的 TSP 程序 | 和在 tmux 外一样，Tern 会绘制 tmux 窗格中使用 TSP 的程序，绘制位置在 tmux 客户端的网格上方。按键仍会发送给 tmux；在这类程序上单击或滚动时，事件会发送给该程序。程序通过会话选项 `@tern-tsp` 检测这一点（见[握手](../protocol/handshake.md#在-tmux-中)）。 |
-| 用 tmux 快捷键操作 Tern 自己的窗格 | 在 Settings › Keyboard › Preset › **Shortcuts** › tmux（`"keymap": "tmux"`）中，可以把 tmux 前缀键表中的快捷键绑定到 Tern 的分屏、标签页和布局操作。**Prefix**（`keymap_prefix`，默认为 `ctrl+b`）用于设置前缀键。连按两次会将前缀键发送给程序，因此窗格中运行的 tmux 仍能收到它。 |
+| 用 tmux 快捷键操作 Tern 自己的窗格 | 在 Settings › Keyboard › Preset › **Shortcuts** › tmux（`"keymap": "tmux"`）中，可以把 tmux 前缀键表中的快捷键绑定到 Tern 的分屏、标签页和布局操作。**Prefix**（`keymap_prefix`，默认为 `ctrl+b`）用于设置前缀键（prefix key）。连按两次会将前缀键发送给程序，因此窗格中运行的 tmux 仍能收到它。 |
 
 为了监看会话，Tern 的守护进程会另行连接一个控制模式客户端（`tmux -C attach-session -f ignore-size`），使用与窗格中客户端相同的 tmux 可执行文件、套接字和 `TMUX_TMPDIR`。它不会调整会话大小，因此其他已连接的客户端不会把它视为尺寸较小的客户端。
 

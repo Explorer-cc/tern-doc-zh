@@ -1,6 +1,6 @@
 # SQLite 块
 
-`sqlite` 用于打开数据库并操作其 Structure、Browse、Execute 和 Pragmas 区域、单元格与绘图面板，以及数据库对话框和工具。使用它可以复现数据库工作流、检查查询结果，或在不通过窗口点击操作的情况下捕获 SQLite 块。
+`sqlite` 用于打开数据库并操作其 Structure、Browse、Execute 和 Pragmas 区域、单元格与绘图面板，以及数据库对话框和工具。使用它可以复现数据库工作流、检查查询结果，或在不通过窗口点击操作的情况下截取 SQLite 块（SQLite block）的画面。
 
 ## 数据库和视图
 
@@ -259,7 +259,7 @@ shot sqlite-execute-log-find
 - `synchronous`：`0`/`Off`、`1`/`Normal`、`2`/`Full`、`3`/`Extra`。
 - `temp_store`：`0`/`Default`、`1`/`File`、`2`/`Memory`。
 
-复选框值只有在文本恰好为 `1`、`on` 或 `true` 时才表示开启；其他任何值均表示关闭。数字表单值会传给表单进行验证。`fullfsync` 和 `checkpoint_fullfsync` 会影响 macOS 同步。检查 `block.pragmas.values`、`.edits`、`.read`、`.reading` 和 `.error`。
+复选框值只有在文本恰好为 `1`、`on` 或 `true` 时才表示开启；其他任何值均表示关闭。数字表单值会传给表单进行验证。`fullfsync` 和 `checkpoint_fullfsync` 会影响 macOS 上的数据同步。检查 `block.pragmas.values`、`.edits`、`.read`、`.reading` 和 `.error`。
 
 ## 单元格
 

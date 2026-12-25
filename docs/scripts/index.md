@@ -1,6 +1,6 @@
 # 脚本
 
-Tern 可以由脚本驱动：脚本是纯文本命令文件，可用于打开窗格、在 shell 中输入内容、单击、按键、将功能置于指定状态并截屏。相同命令也可以逐条通过控制端点发送到正在运行的窗口。Tern 自己的屏幕截图和回归场景（`crates/tern/goldens/*.txt`）也是脚本。
+你可以用脚本（script）驱动 Tern。脚本是纯文本命令文件，可用于打开窗格、在 Shell 中输入内容、单击、按键、将功能置于指定状态并截屏。相同命令也可以逐条通过控制端点（control endpoint）发送到正在运行的窗口。Tern 自己的屏幕截图和回归场景（`crates/tern/goldens/*.txt`）也是脚本。
 
 ```text
 # A split with git status beside a listing.
@@ -33,17 +33,17 @@ shot split-status
 - 每行一条命令。`#` 开始注释；空行会跳过。
 - 参数以空格分隔。双引号字符串可以包含空格，并支持转义符 `\"`、`\\`、`\n` 和 `\t`。
 - 脚本选择器（`click`、`a11y`、`webview` 等）是单个参数；包含空格的选择器要加引号。
-- `ctl` 会将输入的单词拼接成一行命令，因此如果脚本解析器需要带引号的文本，必须在 shell 引号内提供这些引号：`tern ctl expect '"On branch"'`。
+- `ctl` 会将输入的单词拼接成一行命令，因此如果脚本解析器需要带引号的文本，必须在 Shell 引号内提供这些引号：`tern ctl expect '"On branch"'`。
 
 ## 计时
 
-每条命令都会在下一条运行前完成稳定处理：动画会结束，或命令会等待其启动的工作（shell 提示符、git 读取、数据库查询）。依赖实际工作的等待最多持续 20 秒，超时后脚本失败。无头运行（`tern shot`、`serve`）时，命令等待实际工作完成期间，模拟时间会暂停。因此无论工作耗时多久，同一脚本都能截取相同的画面；录制视频时则按实际速度记录这些等待过程。`wait MS` 手动推进时间；`freeze-anims` 和 `motion-at MS` 会停止时间，以便在动画过程中截取画面。
+每条命令都会在下一条运行前完成稳定处理：动画会结束，或命令会等待其启动的工作（Shell 提示符、Git 读取、数据库查询）。依赖实际工作的等待最多持续 20 秒，超时后脚本失败。无头运行（`tern shot`、`serve`）时，命令等待实际工作完成期间，模拟时间会暂停。因此无论工作耗时多久，同一脚本都能截取相同的画面；录制视频时则按实际速度记录这些等待过程。`wait MS` 手动推进时间；`freeze-anims` 和 `motion-at MS` 会停止时间，以便在动画过程中截取画面。
 
 当前平台无法运行的命令会附带警告并跳过。如果前置条件不成立，有些命令会停止脚本剩余部分，但不会令脚本失败。
 
 ## 测试夹具
 
-打开测试夹具的命令（`file fixture`、`sqlite fixture`、`board fixture`、`run` 中的 `{fixtures}` 等）会从 Tern 源码树读取：开发构建中的 `crates/tern/goldens/fixtures`。已发布的 Tern 必须设置 `STENCIL_FIXTURE_ROOT`，指向某个检出目录中的 `crates/tern`，才能使用这些测试夹具；使用你自己的路径的命令不需要此设置。
+打开测试夹具（fixture）的命令（`file fixture`、`sqlite fixture`、`board fixture`、`run` 中的 `{fixtures}` 等）会从 Tern 源码树读取：开发构建中的 `crates/tern/goldens/fixtures`。已发布的 Tern 必须设置 `STENCIL_FIXTURE_ROOT`，指向某个检出目录中的 `crates/tern`，才能使用这些测试夹具；使用你自己的路径的命令不需要此设置。
 
 ## 状态
 
@@ -57,8 +57,8 @@ shot split-status
 | --- | --- | --- |
 | 测试框架 | `size`、`wait`、`move`、`down`、`up`、`click`、`dblclick`、`hover`、`key`、`type`、`wheel`、`swipe`、`touch`、`drop`、`shot`、`record`、`freeze-anims`、`motion-at`、`appearance`、`menu`、`a11y`、`dialog`、`webview`、`spelling`、… | [测试框架命令](harness.md) |
 | 控制 | `dump`、`tree`、`pick`、`state`、`stats`、`layers`、`a11y`、`menus`、`system`、`css`、`perf`、`trace`、`resize`、`quit`、`webcall`、`webreports` | [控制命令](control.md) |
-| 终端和窗格 | `ready`、`git-read`、`link-read`、`run`、`expect`、`expect-gone`、`expect-cursor`、`finished`、`exited`、`completing`、`split`、`close`、`zoom`、`equalize`、`focus`、`resize`、`tab`、`rename`、`palette`、`find`、`context`、`font`、`ui-font-size`、`font-family`、`font-weight`、`adjust-cell-height`、`adjust-cell-width`、`font-thicken`、`padding`、`ui-font`、`code-font`、`program-icon`、`decorations`、`layout`、`theme`、`themes`、`scroll`、`copy`、`alert`、`inbox`、`peek`、`power-off`、`feed`、`surface-play`、`plugins` | [终端和窗格](terminal.md) |
-| 标签页和导航 | `tabs`、`filter`、`widgets`、`pane-headers`、`style`、`interface-style`、`picker`、`goto`、`insert-path`、`running`、`drag-pane`、`move-pane`、`tidy`、`previous-tab`、`cross-session-click` | [标签页和导航](navigation.md) |
+| 终端与窗格 | `ready`、`git-read`、`link-read`、`run`、`expect`、`expect-gone`、`expect-cursor`、`finished`、`exited`、`completing`、`split`、`close`、`zoom`、`equalize`、`focus`、`resize`、`tab`、`rename`、`palette`、`find`、`context`、`font`、`ui-font-size`、`font-family`、`font-weight`、`adjust-cell-height`、`adjust-cell-width`、`font-thicken`、`padding`、`ui-font`、`code-font`、`program-icon`、`decorations`、`layout`、`theme`、`themes`、`scroll`、`copy`、`alert`、`inbox`、`peek`、`power-off`、`feed`、`surface-play`、`plugins` | [终端与窗格](terminal.md) |
+| 标签页与导航 | `tabs`、`filter`、`widgets`、`pane-headers`、`style`、`interface-style`、`picker`、`goto`、`insert-path`、`running`、`drag-pane`、`move-pane`、`tidy`、`previous-tab`、`cross-session-click` | [标签页与导航](navigation.md) |
 | 会话和块 | `session`、`sessions`、`block`、`agent-command`、`new-blocks`、`confirm-close` | [会话和块](sessions.md) |
 | 远程主机 | `remote` | [远程主机](remote.md) |
 | 偏好设置 | `prefs` | [偏好设置](prefs.md) |
@@ -70,12 +70,12 @@ shot split-status
 | 屏幕块 | `screen` | [屏幕块](screen.md) |
 | Git 块 | `git` | [Git 块](git.md) |
 | SQLite 块 | `sqlite` | [SQLite 块](sqlite.md) |
-| Notebook 块 | `notebook` | [Notebook 块](notebook.md) |
-| Board 块 | `board` | [Board 块](board.md) |
-| Canvas 块 | `canvas` | [Canvas 块](canvas.md) |
+| 笔记本块 | `notebook` | [笔记本块](notebook.md) |
+| 看板块 | `board` | [看板块](board.md) |
+| 画布块 | `canvas` | [画布块](canvas.md) |
 | 工作平面 | `workplane` | [工作平面](workplane.md) |
-| Profile 块 | `profile` | [Profile 块](profile.md) |
-| 账户、更新和云端 | `account`、`update`、`kickoff` | [账户、更新和 Kickoff](status.md) |
+| 性能分析块 | `profile` | [性能分析块](profile.md) |
+| 账户、更新和云端启动 | `account`、`update`、`kickoff` | [账户、更新和云端启动](status.md) |
 | Carly | `carly` | [Carly](carly.md) |
 
 Git、notebook、Carly 和 kickoff 命令仅在桌面版运行。

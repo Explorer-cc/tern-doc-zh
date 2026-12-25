@@ -1,6 +1,6 @@
 # 内置操作
 
-窗口插件可传给 [`tern.override`](api-window.md#tern-override)、[`cx:command`](api-window.md#window-上下文-cx) 和 [`tern.bind`](api-window.md#tern-bind) 的所有名称。命令是命令面板中的行；操作是按键映射可运行的更广泛名称集合，其中包含所有命令。
+本页列出插件的 Window 端可传给 [`tern.override`](api-window.md#tern-override)、[`cx:command`](api-window.md#window-上下文-cx) 和 [`tern.bind`](api-window.md#tern-bind) 的所有名称。命令（command）是命令面板中的一行。操作（action）是按键映射可运行的名称，范围更广，包含所有命令。
 
 ## 名称一览
 
@@ -16,7 +16,7 @@
 
 `cx:action(name)` 会立即运行上述所有形式的操作名称，而不只是命令。
 视图操作应用于当前聚焦的视图。未知插件操作会引发错误，而不是
-静默无操作。Carly 拥有与已加载窗口插件相同的操作能力：内置命令、
+静默无操作。Carly 拥有与已加载插件的 Window 端相同的操作能力：内置命令、
 仅限按键映射的操作、聚焦视图操作，以及所有已加载插件的命令。
 
 ## 命令
@@ -47,8 +47,8 @@ end)
 | `rename_session` | Rename session…（重命名会话…） | | | |
 | `lock_session` | Lock session（锁定会话） | | | 会话锁定期间，此命令显示为当前选中状态 |
 | `close_session` | Close session（关闭会话） | | | 有破坏性 |
-| `move_session_up` | Move session up（上移会话） | | | 在所属 Host 的会话间循环移动；在垂直标签列表的会话名称上按 ⌥↑ |
-| `move_session_down` | Move session down（下移会话） | | | 在所属 Host 的会话间循环移动；在垂直标签列表的会话名称上按 ⌥↓ |
+| `move_session_up` | Move session up（上移会话） | | | 在所属主机的会话间循环移动；在垂直标签列表的会话名称上按 ⌥↑ |
+| `move_session_down` | Move session down（下移会话） | | | 在所属主机的会话间循环移动；在垂直标签列表的会话名称上按 ⌥↓ |
 | `collapse_all_sessions` | Collapse all sessions（折叠全部会话） | | | 折叠垂直标签列表中的所有会话；折叠状态与窗口一同保存 |
 | `expand_all_sessions` | Expand all sessions（展开全部会话） | | | 展开垂直标签列表中的所有会话 |
 | `close_tab` | Close tab（关闭标签页） | ⌥⌘W | Ctrl+Shift+Q, Ctrl+Alt+Shift+W | 有破坏性 |
@@ -77,12 +77,12 @@ end)
 | Id | 命令面板标签 | Apple | PC | 说明 |
 | --- | --- | --- | --- | --- |
 | `new_shell_block` | New shell block（新建 Shell 块） | ⇧⌘T | ``Ctrl+Shift+` `` | |
-| `new_agent_block` | New agent block（新建代理块） | ⇧⌘A | Ctrl+Shift+A | |
+| `new_agent_block` | New agent block（新建智能体块） | ⇧⌘A | Ctrl+Shift+A | |
 | `new_browser_block` | New browser block…（新建浏览器块…） | ⇧⌘B | Ctrl+Shift+B | |
 | `new_task_manager_block` | New task-manager block（新建任务管理器块） | | | |
 | `profile_process` | Profile process（分析进程性能） | | | |
 | `new_screen_block` | New screen block（新建屏幕块） | | | |
-| `release_screen` | Stop controlling the screen（停止控制屏幕） | ⌃⌥Esc | Ctrl+Alt+Esc | 当前聚焦的屏幕块切换为仅查看模式（⌃⌥⎋，PC 上为 Ctrl+Alt+Esc）。半秒内再次按下此按键组合，会重新启用控制，并将该按键组合发送到屏幕所在的 Host |
+| `release_screen` | Stop controlling the screen（停止控制屏幕） | ⌃⌥Esc | Ctrl+Alt+Esc | 当前聚焦的屏幕块切换为仅查看模式（⌃⌥⎋，PC 上为 Ctrl+Alt+Esc）。半秒内再次按下此按键组合，会重新启用控制，并将该按键组合发送到屏幕所在的主机 |
 | `screen_full_screen` | Screen full screen（全屏显示屏幕） | ⌃⌥F | Ctrl+Alt+Shift+Enter | 让聚焦的屏幕块占满整个窗口，并将窗口切换到全屏模式；再次按下可还原。屏幕块处于仅查看模式时，按 Escape 也可退出全屏 |
 | `screen_grab` | Grab the screen's pointer（捕获屏幕指针） | ⌃⌥G | Ctrl+Alt+G | 聚焦的屏幕块在控制主机时可捕获指针：本地指针会隐藏并限制在窗口内，移动它会带动主机上的指针；除 ⌃⌥⎋（Ctrl+Alt+Esc）外，所有按键都发往主机。再次按下可释放指针 |
 | `new_git_block` | New git block（新建 Git 块） | ⌥⌘G | Ctrl+Alt+Shift+G | |
@@ -165,7 +165,7 @@ end)
 | `carly_tasks` | Carly: Scheduled tasks（Carly：计划任务） | | | 打开 Settings › Carly › Scheduled |
 | `new_carly_block` | New Carly block（新建 Carly 块） | | | 在聚焦块旁以聊天方式打开与 Carly 的对话 |
 
-### 数据库和 Notebook
+### 数据库和笔记本 {#数据库和-notebook}
 
 | Id | 命令面板标签 | Apple | PC | 说明 |
 | --- | --- | --- | --- | --- |
@@ -329,8 +329,8 @@ end)
 ### 覆盖的运行方式
 
 1. 命令启动。如果没有已加载的插件为该 id 注册覆盖处理器，就运行内置命令。
-2. 否则，按插件顺序（插件按 id 排序加载）运行每个插件针对该 id 的覆盖处理器；每个处理器都会收到新的窗口 `cx`，钩子为 `override <id>`。
-3. 第一个返回真值的覆盖处理器会阻止其余处理器运行，并跳过内置命令。引发错误或超出预算的处理器视为 `false`；失败会以 toast 提示。
+2. 否则，按插件顺序（插件按 id 排序加载）运行每个插件针对该 id 的覆盖处理器；每个处理器都会收到新的 Window 上下文 `cx`，钩子为 `override <id>`。
+3. 第一个返回真值的覆盖处理器会阻止其余处理器运行，并跳过内置命令。引发错误或超出预算的处理器视为 `false`；失败时会显示提示。
 4. 如果没有处理器返回真值，就运行内置命令。
 
 任何插件处理器运行期间，窗口中的插件都会暂时移出窗口，因此处理器内的 `cx:command(id)` 会直接运行内置命令：不会再次运行覆盖处理器，也不会递归。
@@ -687,7 +687,7 @@ tern.bind("ctrl+a>%", "split_right")
 | sqlite.tools.recent_flipped_8 | Open recent database 8, read-only inverted（打开最近使用的数据库 8，并反转其只读状态） |
 | sqlite.tools.recent_flipped_9 | Open recent database 9, read-only inverted（打开最近使用的数据库 9，并反转其只读状态） |
 
-### Notebook 块：`notebook.*`
+### 笔记本块：`notebook.*` {#notebook-块-notebook}
 
 在当前聚焦的笔记本块中运行。
 
@@ -888,7 +888,7 @@ tern.bind("ctrl+a>%", "split_right")
 
 ## 插件操作
 
-窗口插件中 id 为 `say_hi`、属于插件 `hello` 的 [`tern.command`](api-window.md#tern-command) 会成为操作 `plugin.hello.say_hi`。命令面板会在其 `group`（默认值为插件名称）中显示它的 `title`。任何插件都可以用 `tern.bind` 绑定此操作名称，也可以在 `settings.json` 的 `keybinds` 中绑定，或将其指定为状态栏片段的 `command`。它不是内置命令，因此 `tern.override` 和 `cx:command` 会拒绝它。
+如果插件 `hello` 的 Window 端用 [`tern.command`](api-window.md#tern-command) 注册 ID 为 `say_hi` 的命令，对应的操作就是 `plugin.hello.say_hi`。命令面板会在其 `group`（默认值为插件名称）中显示它的 `title`。任何插件都可以用 `tern.bind` 绑定此操作名称，也可以在 `settings.json` 的 `keybinds` 中绑定，或将其指定为状态栏片段的 `command`。它不是内置命令，因此 `tern.override` 和 `cx:command` 会拒绝它。
 
 传给 `tern.bind` 的函数会获得操作名称 `plugin.<plugin>.bind.<n>`，其中 `n` 从 0 开始统计该插件的函数绑定。这就是不允许将 `bind` 用作命令 id 的原因。
 
@@ -905,11 +905,11 @@ tern.command({
 tern.bind("ctrl+alt+shift+h", "plugin." .. tern.plugin.id .. ".say_hi")
 ```
 
-请参阅[命令、按键和覆盖](../guides/commands.md)了解完整演练。
+请参阅[命令、按键与覆盖](../guides/commands.md)了解完整演练。
 
 ## 按键组合
 
-`tern.bind` 的按键组合写法与 `settings.json` 中 `keybinds` 的写法相同：
+`tern.bind` 的按键组合（chord）写法与 `settings.json` 中 `keybinds` 的写法相同：
 
 - 用 `+` 连接修饰键 `ctrl`、`alt`（或 `opt`）、`shift`、`cmd`（或 `super`），后接一个按键。
 - 按键可以是键盘布局输入的字符（`ctrl+shift+2`、`cmd+plus`）、命名按键、`f1`–`f20`，或物理按键（`cmd+digit_1`、`ctrl+key_a`、`alt+bracket_left`）。

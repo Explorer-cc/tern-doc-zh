@@ -1,6 +1,6 @@
 # 共享 API
 
-这些成员同时存在于 host 和 window 上下文中。除非说明指出涉及哪个上下文的机器、线程或 `cx`，否则它们在两者中的行为相同。视图构建器（`tern.ui`）和解析器（`tern.parse`）也为共享 API，详见其独立页面[界面构建器](ui.md)。
+这些成员同时存在于 Host 上下文和 Window 上下文中。除非说明指出涉及哪个上下文的机器、线程或 `cx`，否则它们在两者中的行为相同。视图构建器（`tern.ui`）和解析器（`tern.parse`）也为共享 API，详见其独立页面[UI 构建器](ui.md)。
 
 ## 身份
 
@@ -27,12 +27,12 @@ type PluginInfo = {
 
 | 字段 | 值 |
 | --- | --- |
-| `id` | manifest 的 `id` |
-| `name` | manifest 的 `name` |
+| `id` | 清单的 `id` |
+| `name` | 清单的 `name` |
 | `dir` | 包目录的绝对路径（链接包的链接目标） |
-| `data` | 插件数据目录的绝对路径 `<state>/plugin-data/<id>`，会在入口运行前创建 |
+| `data` | 插件数据文件夹（data directory）的绝对路径 `<state>/plugin-data/<id>`，会在入口运行前创建 |
 
-数据目录归插件所有；`tern.kv` 会将 `kv.json` 保存在那里，由 `tern.process.run` 或 `tern.process.spawn` 启动的进程可通过 `TERN_PLUGIN_DATA` 获取此目录。
+数据文件夹归插件所有；`tern.kv` 会将 `kv.json` 保存在那里，由 `tern.process.run` 或 `tern.process.spawn` 启动的进程可通过 `TERN_PLUGIN_DATA` 获取此目录。
 
 ### `tern.runtime`
 
@@ -214,7 +214,7 @@ local ok = tern.sha256(tern.fs.read(path, 64 * 1024 * 1024)) == expected_hex
 tern.now: () -> number
 ```
 
-单调时钟上的毫秒数，带小数部分。起点是进程中的首次调用，因此只有差值有意义。无头运行（`tern shot`、`tern serve`）时，host 上下文读取本次运行的虚拟时间。虚拟时间只在执行 `wait` 和等待状态稳定时推进，因此在这里用 `tern.now` 循环忙等永远不会结束。
+单调时钟上的毫秒数，带小数部分。起点是进程中的首次调用，因此只有差值有意义。无头运行（`tern shot`、`tern serve`）时，Host 上下文读取本次运行的虚拟时间。虚拟时间只在执行 `wait` 和等待状态稳定时推进，因此在这里用 `tern.now` 循环忙等永远不会结束。
 
 ### `tern.getenv`
 
@@ -222,7 +222,7 @@ tern.now: () -> number
 tern.getenv: (name: string) -> string?
 ```
 
-此上下文进程中环境变量 `name` 的值；若未设置或不是有效 Unicode，则为 `nil`。host 上下文读取会话守护进程的环境（没有守护进程运行时则读取窗口的环境）；window 上下文读取 Tern 应用的环境。
+此上下文进程中环境变量 `name` 的值；若未设置或不是有效 Unicode，则为 `nil`。Host 上下文读取会话守护进程的环境（没有守护进程运行时则读取窗口的环境）；Window 上下文读取 Tern 应用的环境。
 
 ### `tern.timer`
 
@@ -239,11 +239,11 @@ end
 | `ms` | `number` | 延迟毫秒数；负数按 0 处理 |
 | `fn` | 函数 | 延迟结束后调用一次 |
 
-返回一个句柄；`handle:cancel()` 会移除计时器，而在计时器已触发或 VM 不存在时不执行任何操作。
+返回一个句柄；`handle:cancel()` 会移除定时器（timer），而在定时器已触发或 VM 不存在时不执行任何操作。
 
-回调在拥有 VM 的线程上运行，不会与同一插件及上下文的其他处理器并发；它使用上下文的常规预算，钩子名为 `timer`。在 window 上下文中会收到一个新的 window `cx`；在 host 上下文中不接收参数。Host 端计时器回调失败时，会向每个窗口显示提示。
+回调（callback）在拥有 VM 的线程上运行，不会与同一插件及上下文的其他处理器并发；它使用上下文的常规预算，钩子（hook）名为 `timer`。在 Window 上下文中会收到一个新的 Window `cx`；在 Host 上下文中不接收参数。Host 端定时器回调失败时，会向每个窗口显示提示。
 
-无头运行时，Host 端计时器和 `tern.sleep` 都按虚拟时间到期，因此场景中的 `wait` 会触发它们。
+无头运行时，Host 端定时器和 `tern.sleep` 都按虚拟时间到期，因此场景中的 `wait` 会触发它们。
 
 传入 `inf` 或 `nan` 会抛出 `tern.timer: ms must be finite`；延迟超出系统时钟可调度的范围会抛出 `tern.timer: ms is too large`；在 VM 被丢弃后调用（例如从重新加载后仍存活的回调中调用）会抛出 `the plugin is gone`。
 
@@ -255,7 +255,7 @@ end
 tern.timer(60000, tick)
 ```
 
-计时器不会重复；要重复执行，请在回调中重新安排。VM 重载时，其所有待处理计时器都会被丢弃。
+定时器不会重复；要重复执行，请在回调中重新安排。VM 重新加载时，其所有待处理定时器都会被丢弃。
 
 ### Awaitable 与 `tern.sleep`
 
@@ -270,7 +270,7 @@ tern.sleep: (ms: number) -> Awaitable<nil>
 
 awaitable 保存异步操作在 VM 本地的身份和结果。`a:next(fn)` 会将 `fn(result, err, cx?)` 作为钩子 `await` 排入 VM 所属线程，并遵循常规回调预算。成功时 `err` 为 nil；失败时 `result` 为 nil 且 `err` 是字符串。Window 端回调会收到新的 `cx`。完成后注册的回调仍会排入队列，而不会当场直接调用。多个回调可以观察同一结果。
 
-`tern.sleep(ms)` 会在有限且非负的毫秒数后以 nil 解析。所属 VM 会将其与普通计时器一起调度，不会阻塞 VM。
+`tern.sleep(ms)` 会在有限且非负的毫秒数后以 nil 解析。所属 VM 会将其与普通定时器一起调度，不会阻塞 VM。
 
 ```lua
 tern.sleep(100):next(function(_, err, cx)
@@ -332,7 +332,7 @@ tern.fs.remove: (path: string) -> ()
 
 对不可信的小文件，使用 `tern.fs.read(path, 64 * 1024)`。指定上限时，会拒绝目录、FIFO、设备，以及最终路径组件为符号链接/重解析点的情况。检查的是已打开的句柄，而不仅是之前的路径状态：替换竞争无法将读取重定向到会阻塞的 FIFO 或设备。超大文件会在分配或读取其内容前被拒绝；检查后文件变大时，会通过最多 `max_bytes` 的缓冲字节和一次单字节探测检测到。Unix 和 Windows 上均已实现此行为。祖先目录中的符号链接仍会照常解析。不指定上限时，`read` 保持普通文件系统读取语义，包括跟随符号链接和无上限分配。上限不是墙钟期限：在较慢磁盘或网络文件系统上读取常规文件仍可能阻塞。
 
-每次调用都会阻塞上下文线程。在 window 上下文中，这是受 50 ms 预算限制的 UI 线程：请保持读取量较小，并将大规模或耗时的工作移至 `tern.process.run`。
+每次调用都会阻塞上下文线程。在 Window 上下文中，这是受 50 ms 预算限制的 UI 线程：请保持读取量较小，并将大规模或耗时的工作移至 `tern.process.run`。
 
 ```lua
 local notes = tern.plugin.data .. "/notes"
@@ -372,7 +372,7 @@ type ProcessResult = {
 | --- | --- | --- |
 | `argv` | `{ string }` | 程序和参数；程序通过 `PATH` 查找（见下文） |
 | `opts` | `ProcessOptions?` | 可完全省略：`run(argv, cb)` |
-| `cb` | 函数 | 接收结果；在 window 上下文中还会收到新的 window `cx` |
+| `cb` | 函数 | 接收结果；在 Window 上下文中还会收到新的 Window `cx` |
 
 | 选项 | 默认值 | 含义 |
 | --- | --- | --- |
@@ -388,7 +388,7 @@ type ProcessResult = {
 | `stderr` | 捕获的标准错误，最多 16 MiB |
 | `timed_out` | 当 `timeout_ms` 已到且进程被终止时为 `true` |
 
-每个进程还会将 `TERN_PLUGIN_DATA` 设置为 `tern.plugin.data`。在 window 上下文中，还会将 `TERN_WINDOW_KEY` 设置为该窗口的窗口键（[`cx:window_key()`](api-window.md#window-上下文-cx)），因此运行的 `tern …` 命令会作用于该窗口的会话；`opts.env` 可以覆盖任一变量。
+每个进程还会将 `TERN_PLUGIN_DATA` 设置为 `tern.plugin.data`。在 Window 上下文中，还会将 `TERN_WINDOW_KEY` 设置为该窗口的窗口键（[`cx:window_key()`](api-window.md#window-上下文-cx)），因此运行的 `tern …` 命令会作用于该窗口的会话；`opts.env` 可以覆盖任一变量。
 
 在 macOS 和 Linux 上，进程使用用户的登录 Shell 构建的 `PATH`，也从中查找程序，与在终端提示符下查找程序的方式一致。否则，从 Dock 或桌面启动器启动的 Tern 就只有系统的 `PATH`。`opts.env` 中的 `PATH` 会替换该值；若登录 Shell 没有返回结果，进程会沿用 Tern 自身的 `PATH`。`tern.process.spawn` 也遵循相同规则。
 
@@ -410,7 +410,7 @@ tern.process.run({ "git", "rev-parse", "--abbrev-ref", "HEAD" }, { cwd = repo, t
 end)
 ```
 
-（此示例来自 window 入口；在 host 入口中，`cx` 为 `nil`。）
+（此示例来自 Window 端入口；在 Host 端入口中，`cx` 为 `nil`。）
 
 ### `tern.process.spawn`
 
@@ -464,7 +464,7 @@ end
 | `close_stdin()` | 写完已排队的数据后关闭标准输入 |
 | `kill(signal?)` | 可选 `"terminate"`（SIGTERM，默认）、`"interrupt"`（SIGINT）或 `"kill"`（SIGKILL）；在 Windows 上三者都会终止进程。进程结束后调用无效 |
 
-子进程的环境与 `run` 启动的进程相同（有 `TERN_PLUGIN_DATA`，在 window 上下文中还有 `TERN_WINDOW_KEY`）。标准输入会保持打开，直到调用 `close_stdin` 或 VM 结束。
+子进程的环境与 `run` 启动的进程相同（有 `TERN_PLUGIN_DATA`，在 Window 上下文中还有 `TERN_WINDOW_KEY`）。标准输入会保持打开，直到调用 `close_stdin` 或 VM 结束。
 
 等待回调处理的输出最多为 16 MiB（每行或每个数据块额外计入 64 字节）。超过上限后，Tern 会停止读取，子进程下次写入时会阻塞，直到持有 VM 的线程取走待处理的输出。`process` 钩子暂停期间，输出也按同样的方式等待。
 
@@ -524,7 +524,7 @@ type FetchResult = {
 }
 ```
 
-在此上下文所在的机器上，从 VM 线程以外的线程发送一个 HTTP/1.1 请求，并立即返回（使用回调时不返回内容，否则返回 awaitable）。在 host 上下文中，机器是会话守护进程所在的机器，因此远程主机上的插件会从该主机发起请求；在 window 上下文中，机器是显示该窗口的机器。收到完整响应或请求失败时，`cb` 会在 VM 线程上作为钩子 `fetch` 运行。与 `tern.process.run` 不同，此 API 可在 iOS 上使用。同一进程内的所有插件合计最多同时执行 16 个请求，其余请求排队等候，开始执行时才开始计算超时时间。
+在此上下文所在的机器上，从 VM 线程以外的线程发送一个 HTTP/1.1 请求，并立即返回（使用回调时不返回内容，否则返回 awaitable）。在 Host 上下文中，机器是会话守护进程所在的机器，因此远程主机上的插件会从该主机发起请求；在 Window 上下文中，机器是显示该窗口的机器。收到完整响应或请求失败时，`cb` 会在 VM 线程上作为钩子 `fetch` 运行。与 `tern.process.run` 不同，此 API 可在 iOS 上使用。同一进程内的所有插件合计最多同时执行 16 个请求，其余请求排队等候，开始执行时才开始计算超时时间。
 
 不提供 `cb` 时，`fetch(url, opts?)` 会返回 `Awaitable<FetchResult>`。网络错误仍会设置 `result.error`；参数格式错误仍会在调用时抛出异常。回调形式保留其现有签名和钩子。
 
@@ -532,7 +532,7 @@ type FetchResult = {
 | --- | --- | --- |
 | `url` | `string` | 绝对的 `http://` 或 `https://` URL，且已进行百分号编码（不会为你编码任何内容） |
 | `opts` | `FetchOptions?` | 可完全省略：`fetch(url, cb)` |
-| `cb` | 函数 | 接收结果；在 window 上下文中还会收到新的 window `cx` |
+| `cb` | 函数 | 接收结果；在 Window 上下文中还会收到新的 Window `cx` |
 
 | 选项 | 默认值 | 含义 |
 | --- | --- | --- |
@@ -616,7 +616,7 @@ tern.fetch("https://api.github.com/repos/neovim/neovim/releases/latest", {
 end)
 ```
 
-（此示例来自 window 入口；在 host 入口中，`cx` 为 `nil`。）
+（此示例来自 Window 端入口；在 Host 端入口中，`cx` 为 `nil`。）
 
 ```lua
 tern.fetch("https://hooks.example.com/build", {
@@ -632,6 +632,6 @@ end)
 
 ## 相关页面
 
-- [`tern.ui` 和 `tern.parse` 的界面构建器](ui.md)。
+- [`tern.ui` 和 `tern.parse` 的 UI 构建器](ui.md)。
 - [文件、进程与存储](../guides/io.md)：基于这些成员的使用模式，包括 `tern.fetch`。
 - [限制](limits.md)：此处提到的所有上限。

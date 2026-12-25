@@ -1,12 +1,12 @@
-# 状态栏、Toast 与浮层
+# 栏、提示与覆盖层 {#状态栏、toast-与浮层}
 
-Chrome 类用于框定视图，而非承载视图内容：沿边缘排列的 `status` 条及其 `seg` 段、短暂显示的 `toast` 通知，以及悬浮在视图上方的玻璃质感 `overlay` 面板（弹出菜单、选择器、对话框、抽屉）。
+这类元素构成视图外围的窗口外观（chrome），不承载视图内容。它们包括沿边缘排列的状态栏 `status` 及其状态栏片段（status segment）`seg`、短暂显示的提示 `toast`，以及悬浮在视图上方的玻璃质感覆盖层 `overlay`（弹出菜单、选择器、对话框、抽屉）。
 
 | 种类 | 构造方式 | 绘制内容 |
 | --- | --- | --- |
-| [`status`](#status) | `tern.ui.node("status", …)` | 高 24 px 的条带，包含左右两组段；空间狭窄时会移除低优先级段 |
-| [`seg`](#seg) | `tern.ui.node("seg", …)` | 一个状态段：图标、文本片段、色调，可选点击操作 |
-| [`toast`](#toast) | `tern.ui.node("toast", …)` | 窗口 toast 图层中的通知；节点本身不绘制内容 |
+| [`status`](#status) | `tern.ui.node("status", …)` | 高 24 px 的条带，包含左右两组状态栏片段；空间狭窄时会移除低优先级片段 |
+| [`seg`](#seg) | `tern.ui.node("seg", …)` | 一个状态栏片段：图标、文本片段、色调，可选点击操作 |
+| [`toast`](#toast) | `tern.ui.node("toast", …)` | 窗口提示图层中的提示消息；节点本身不绘制内容 |
 | [`overlay`](#overlay) | `tern.ui.node("overlay", …)` | 视图上的玻璃卡片，可居中或锚定，也可设为模态 |
 
 这些 kind 都没有专用构造器；请使用 [`tern.ui.node`](../reference/ui.md#node)。
@@ -54,7 +54,7 @@ Chrome 类用于框定视图，而非承载视图内容：沿边缘排列的 `st
 
 ## `seg`
 
-一个状态段：包含图标、文本片段和色调，高 20 px，两侧内边距为 6 px，圆角为 5 px。设置 `actions.click`（或 `dblclick`）后会添加 `.sf-act`，悬停时显示填充色（`--l1`，文本为 `--t1`）。子节点（例如小型 `meter`）显示在图标和文本之间；没有子节点时，其容器会隐藏。位于 `status` 之外的 `seg` 会独立绘制为一个段。
+一个状态栏片段：包含图标、文本片段和色调，高 20 px，两侧内边距为 6 px，圆角为 5 px。设置 `actions.click`（或 `dblclick`）后会添加 `.sf-act`，悬停时显示填充色（`--l1`，文本为 `--t1`）。子节点（例如小型 `meter`）显示在图标和文本之间；没有子节点时，其容器会隐藏。位于 `status` 之外的 `seg` 会独立绘制为一个片段。
 
 **构造方式：** `tern.ui.node("seg", { text = "main", icon = "branch" })`。
 
@@ -134,20 +134,20 @@ return { dock = ui.col({ bar(state) }) }
 
 ## `toast`
 
-短暂显示的通知。节点自身的元素为空且隐藏（`.sf-toast { display: none }`、`aria-hidden`）；Tern 通过工具包的 toast 图层显示通知：玻璃质感通知，圆角 12 px，固定在窗口底部中央（距底部 28 px），宽度适配文本，并在超过 560 px（或窗口宽度减去 32 px）时换行。它位于 `<body>` 下，而不是你的 surface 中。当 dock 中有内容显示在屏幕上（例如编辑器）时，toast 会改为显示在其上方 12 px 处，因此不会遮挡输入区。在手机上，toast 会改为显示在顶部栏下方。节点首次绘制时会显示通知；每当其 `text`、`sub`、`tone` 或 `ttl` 改变时也会再次显示。其他属性变化不会让通知重新显示；节点滚出长记录再滚回来也不会。提示只用于告知新消息，因此以下几类提示在内容或上述属性改变前都不会显示：窗口连接时树中已有的提示（Tern 启动、手机端打开或重新连接时）；窗格不可见时收到的提示（窗格在另一个标签页中、缩略图中或手机端的监看卡片中）；窗格绘制时已过显示期限的提示（例如一分钟后才重新显示其标签页）。每个窗口按自己收到提示的时间独立判断。整个窗口同一时间只显示一个提示，因此新提示（无论来自你还是 Tern）都会就地替换当前提示：快速连续更新的提示会直接更改文本，不会再次播放进入动画。成功提示停留 2.2 秒，信息和错误提示停留 5.2 秒，带 `action` 的提示停留 6 秒，然后用 260 ms 淡出；`ttl` 可以让提示更早消失（用 200 ms 淡出）。移除节点会同时移除仍在显示的提示，无论它是否已滚出记录；稍后以相同 id 添加的节点属于新提示，即使属性相同也会显示。
+提示（toast）只显示片刻。节点自身的元素为空且隐藏（`.sf-toast { display: none }`、`aria-hidden`）；Tern 通过工具包的提示图层显示这条玻璃质感的提示，圆角 12 px，固定在窗口底部中央（距底部 28 px），宽度适配文本，并在超过 560 px（或窗口宽度减去 32 px）时换行。它位于 `<body>` 下，而不是你的 surface 中。当 dock 中有内容显示在屏幕上（例如消息输入框）时，提示会改为显示在其上方 12 px 处，因此不会遮挡输入区。在手机上，提示会改为显示在顶部栏下方。节点首次绘制时会显示提示；每当其 `text`、`sub`、`tone` 或 `ttl` 改变时也会再次显示。其他属性变化不会让提示重新显示；节点滚出长记录再滚回来也不会。提示只用于告知新消息，因此以下几类提示在内容或上述属性改变前都不会显示：窗口连接时树中已有的提示（Tern 启动、手机端打开或重新连接时）；窗格不可见时收到的提示（窗格在另一个标签页中、缩略图中或手机端的监看卡片中）；窗格绘制时已过显示期限的提示（例如一分钟后才重新显示其标签页）。每个窗口按自己收到提示的时间独立判断。整个窗口同一时间只显示一个提示，因此新提示（无论来自你还是 Tern）都会就地替换当前提示：快速连续更新的提示会直接更改文本，不会再次播放进入动画。成功提示停留 2.2 秒，信息和错误提示停留 5.2 秒，带 `action` 的提示停留 6 秒，然后用 260 ms 淡出；`ttl` 可以让提示更早消失（用 200 ms 淡出）。移除节点会同时移除仍在显示的提示，无论它是否已滚出记录；稍后以相同 id 添加的节点属于新提示，即使属性相同也会显示。
 
 设置 `action` 后，提示会在文本后显示一个按钮（工具包的操作提示）。按钮文字取自 `label`；未设置时，按菜单字符串的规则把操作名转为标签（`undo` 显示为 Undo）。点击按钮会关闭提示，并为提示节点发送 `action` 事件。仅更改 `action` 或 `label` 不会让提示重新显示。
 
-若要在不保留节点的情况下从处理器显示通知，请使用 `cx:toast`（参见 [Host API](../reference/api-host.md)）。
+若要在不保留节点的情况下从处理器显示提示，请使用 `cx:toast`（参见 [Host API](../reference/api-host.md)）。
 
 **构造方式：** `tern.ui.node("toast", { text = "Saved", tone = "success" })`。
 
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
-| `text` | string | `""` | 通知内容 |
+| `text` | string | `""` | 提示内容 |
 | `sub` | string | `""` | 文本后的详情：仅显示第一行，最多 120 个字符；为空时隐藏 |
-| `tone` | string | success | `error` → 错误通知（警告图标、`--bad` 边框、`role="alert"`）；`info` 或 `accent` → 信息通知（信息图标、强调色）；其他值 → 成功通知（勾号图标） |
-| `ttl` | number (ms) | none | 在此毫秒数后关闭（截断小数；忽略负数）。只能缩短显示时间；超过 2.2 秒 / 5.2 秒后通知已经消失 |
+| `tone` | string | success | `error` → 错误提示（警告图标、`--bad` 边框、`role="alert"`）；`info` 或 `accent` → 信息提示（信息图标、强调色）；其他值 → 成功提示（勾号图标） |
+| `ttl` | number (ms) | none | 在此毫秒数后关闭（截断小数；忽略负数）。只能缩短显示时间；超过 2.2 秒 / 5.2 秒后提示已经消失 |
 | `action` | string | 无 | 操作名称（允许 `name=value`）：文本后显示一个按钮，提示停留 6 秒 |
 | `label` | string | 由操作名称生成的标签 | 按钮文字 |
 
@@ -169,9 +169,9 @@ return { dock = ui.col({ bar(state) }) }
 | 目标 | 选择器 |
 | --- | --- |
 | 节点（始终隐藏） | `.sf-toast` |
-| 显示的通知 | 工具包的 `.toast`、`.toast.info`、`.toast.err`（位于你的 surface 之外） |
+| 显示的提示 | 工具包的 `.toast`、`.toast.info`、`.toast.err`（位于你的 surface 之外） |
 
-通知位于你的区域之外，因此作用域限定为 `[data-surface='plugin.<plugin>.<block>']` 的样式表无法作用于它。请将其外观视为 Tern 的样式。
+提示位于你的区域之外，因此作用域限定为 `[data-surface='plugin.<plugin>.<block>']` 的样式表无法作用于它。请将其外观视为 Tern 的样式。
 
 ```lua
 local ui = tern.ui
@@ -190,21 +190,21 @@ end
 return { main = ui.col(main) }
 ```
 
-当 `state.notice = "Save failed"`、`state.failed = true` 且 `state.detail = "disk full: /Users/me/notes"` 时，通知会显示在窗口底部：
+当 `state.notice = "Save failed"`、`state.failed = true` 且 `state.detail = "disk full: /Users/me/notes"` 时，提示会显示在窗口底部：
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-toast.light.png" srcset="../assets/figures/elements-chrome-toast.light.png 2x" alt="窗口底部中央显示一条错误提示：玻璃质感通知带有红色边框，包含警告图标、Save failed，以及详情 disk full: /Users/me/notes">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-toast.dark.png" srcset="../assets/figures/elements-chrome-toast.dark.png 2x" alt="窗口底部中央显示一条错误提示：玻璃质感通知带有红色边框，包含警告图标、Save failed，以及详情 disk full: /Users/me/notes">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-toast.light.png" srcset="../assets/figures/elements-chrome-toast.light.png 2x" alt="窗口底部中央显示一条错误提示：玻璃质感提示带有红色边框，包含警告图标、Save failed，以及详情 disk full: /Users/me/notes">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-toast.dark.png" srcset="../assets/figures/elements-chrome-toast.dark.png 2x" alt="窗口底部中央显示一条错误提示：玻璃质感提示带有红色边框，包含警告图标、Save failed，以及详情 disk full: /Users/me/notes">
 </figure>
 
 
 
 ## `overlay`
 
-位于 `layer` 区域中的悬浮玻璃卡片：弹出菜单、选择器、对话框、全屏抽屉，或停靠在 layer 边缘的抽屉或侧边面板（[侧边面板与抽屉](#侧边面板与抽屉)）。节点元素覆盖整个 layer，但允许指针事件穿过；其中可放置可选的暗色背景遮罩（设置 `modal` 时显示）和卡片。
+覆盖层（overlay）是悬浮在 `layer` 区域中的玻璃质感卡片：弹出菜单、选择器、对话框、全屏抽屉，或停靠在 layer 边缘的抽屉或侧边面板（[侧边面板与抽屉](#侧边面板与抽屉)）。节点元素覆盖整个 layer，但允许指针事件穿过；其中可放置可选的暗色背景遮罩（设置 `modal` 时显示）和卡片。
 卡片可带标题行（`head`，可包含 `icon`、弱化显示的 `meta` 和 `end` 控件，与 [`card`](layout.md#card) 的标题行类似）、可滚动并承载子节点的主体，以及可选的页脚栏（`foot`），用于放置抽屉中的按钮。卡片会以短暂的弹出动画出现（缩放和淡入，220 ms）；停靠的卡片则从边缘滑入，同时背景遮罩淡入。
 
-将 overlay 放入视图的 `layer`：
+将覆盖层放入视图的 `layer`：
 
 ```lua
 return { main = …, layer = ui.col({ ui.node("overlay", { … }, { … }) }) }
@@ -224,11 +224,11 @@ return { main = …, layer = ui.col({ ui.node("overlay", { … }, { … }) }) }
 
 每次更新后都会重新放置节点和插入光标锚点（锚点可能移动）：若首选侧有足够空间，或该侧空间不少于另一侧，卡片就放在首选侧；否则会翻转（最终显示在上方时添加 `.above`），并限制在 layer 内侧 8 px 的范围内；空间不足时会设置 `max-height`（主体可滚动）。锚点尚未绘制时，卡片会隐藏（`.lost`）；若插入光标锚点指定的节点不是 `editor` 或 `input`，也视为未绘制。`id` 是完整节点 id（`main.draft`）。
 
-**尺寸（`size`）。** `sm` 为宽 320 px，`md` 为宽 480 px，`lg` 为宽 720 px（均不会宽于 layer）；`full` 则填满 layer，四周留 8 px 内缩，并使用 `--r-panel` 圆角。默认值：节点和插入光标锚点使用 `sm`，其他情况使用 `md`。未知值回退到默认值。对于停靠的 overlay，`size` 表示侧边面板宽度或抽屉高度，也可以使用 layer 的比例（见[侧边面板与抽屉](#侧边面板与抽屉)）。
+**尺寸（`size`）。** `sm` 为宽 320 px，`md` 为宽 480 px，`lg` 为宽 720 px（均不会宽于 layer）；`full` 则填满 layer，四周留 8 px 内缩，并使用 `--r-panel` 圆角。默认值：节点和插入光标锚点使用 `sm`，其他情况使用 `md`。未知值回退到默认值。对于停靠的覆盖层，`size` 表示侧边面板宽度或抽屉高度，也可以使用 layer 的比例（见[侧边面板与抽屉](#侧边面板与抽屉)）。
 
-**覆盖视图。** 当 layer 中有 `modal` 或 `full` overlay（或 `picker`）时，Tern 会为 `main` 和 `dock` 区域添加 `.sf-covered`：其中的所有动画都会暂停（`animation-play-state: paused`），使暗色及模糊背景下方的画面保持原样。面板关闭后会移除该类。
+**覆盖视图。** 当 layer 中有 `modal` 或 `full` 覆盖层（或 `picker`）时，Tern 会为 `main` 和 `dock` 区域添加 `.sf-covered`：其中的所有动画都会暂停（`animation-play-state: paused`），使暗色及模糊背景下方的画面保持原样。面板关闭后会移除该类。
 
-**按键。** Overlay 不会接收键盘输入。按键会继续传给块的 `key` 处理器，因此要根据自己的状态路由按键（例如，状态中存在打开的对话框时，让 ↑/↓/Enter/Escape 操作该对话框）。`modal` 背景遮罩会拦截指针：点击遮罩不会触及下方内容。要在卡片外按下时关闭浮层，请为浮层设置 `actions = { outside = "close" }`。在背景遮罩上按下会发送该 `action`；在卡片内按下时，浮层中位于按下位置之外的节点也会触发各自的外部按下操作。`main` 和 dock 中的节点都收不到这次按下事件。也应允许用户通过 Escape 和浮层内的按钮关闭浮层。omp 的只读面板抽屉（`role` 为 `omp.overlay.report`、`.context`、`.usage`、`.sessionInfo`、`.jobs`、`.hotkeys`、`.btwHistory`、`.spotlight`）是例外：按下其背景遮罩会为程序输入 Escape，从而关闭面板，效果与点击 Tern 自有弹出菜单之外的区域相同。
+**按键。** Overlay 不会接收键盘输入。按键会继续传给块的 `key` 处理器，因此要根据自己的状态路由按键（例如，状态中存在打开的对话框时，让 ↑/↓/Enter/Escape 操作该对话框）。`modal` 背景遮罩会拦截指针：点击遮罩不会触及下方内容。要在卡片外按下时关闭覆盖层，请为覆盖层设置 `actions = { outside = "close" }`。在背景遮罩上按下会发送该 `action`；在卡片内按下时，覆盖层中位于按下位置之外的节点也会触发各自的外部按下操作。`main` 和 dock 中的节点都收不到这次按下事件。也应允许用户通过 Escape 和覆盖层内的按钮关闭覆盖层。omp 的只读面板抽屉（`role` 为 `omp.overlay.report`、`.context`、`.usage`、`.sessionInfo`、`.jobs`、`.hotkeys`、`.btwHistory`、`.spotlight`）是例外：按下其背景遮罩会为程序输入 Escape，从而关闭面板，效果与点击 Tern 自有弹出菜单之外的区域相同。
 
 **构造方式：** `tern.ui.node("overlay", { head = …, anchor = …, size = …, modal = … }, children)`。
 
@@ -248,7 +248,7 @@ return { main = …, layer = ui.col({ ui.node("overlay", { … }, { … }) }) }
 
 `role` 为 `omp.overlay.<name>` 时，会为 omp 面板抽屉添加标题图标；其他 role 不会显示图标，除非你设置 `icon`。与 card 一样，`end` 是 Luau 关键字（需写作 `["end"] = …`）；SDK 中 `end` 和 `foot` 接收节点，并将其作为键为 `end` 或 `foot` 的子节点添加。
 
-**侧边面板尺寸。** 居中、顶部、底部、全屏或停靠的 overlay 都属于面板：标题行至少高 52 px，使用 `padding: 0 18px`；标题采用无衬线字体，字重、字号和行高为 `550 14px/1.3`，字距为 `-0.012em`；主体为一列，间距 16 px，使用 `padding: 16px 18px`。锚定到节点或插入光标的 overlay 属于弹出菜单，采用紧凑尺寸：主体为一列，间距 4 px、内边距 4 px。页脚栏（卡片上的 `foot` 类）固定在卡片底边，位于可滚动主体下方：使用 `padding: 9px 12px`，顶部有一条 `--l1` 细线，并以磨砂效果覆盖下方滚动内容，同时保留卡片底部圆角。omp 自有 overlay 保留其原有外观。
+**侧边面板尺寸。** 居中、顶部、底部、全屏或停靠的覆盖层都属于面板：标题行至少高 52 px，使用 `padding: 0 18px`；标题采用无衬线字体，字重、字号和行高为 `550 14px/1.3`，字距为 `-0.012em`；主体为一列，间距 16 px，使用 `padding: 16px 18px`。锚定到节点或插入光标的覆盖层属于弹出菜单，采用紧凑尺寸：主体为一列，间距 4 px、内边距 4 px。页脚栏（卡片上的 `foot` 类）固定在卡片底边，位于可滚动主体下方：使用 `padding: 9px 12px`，顶部有一条 `--l1` 细线，并以磨砂效果覆盖下方滚动内容，同时保留卡片底部圆角。omp 自有覆盖层保留其原有外观。
 
 **子节点：** 按顺序绘制在卡片主体中，`end` 和 `foot` 子节点除外。卡片中的 `list` 会采用弹出菜单的行样式。
 
@@ -277,7 +277,7 @@ return { main = …, layer = ui.col({ ui.node("overlay", { … }, { … }) }) }
 | 节点（覆盖整个 layer） | `.sf-overlay` |
 | 锚点 | `.sf-overlay.at-center`、`.at-top`、`.at-bottom`、`.at-node`、`.at-caret` |
 | 尺寸 | `.sf-overlay.sz-sm`、`.sz-md`、`.sz-lg`、`.sz-full`；比例值不对应类名 |
-| 停靠 overlay 及其边缘 | `.sf-overlay.at-side`、`.side-right`、`.side-left`、`.side-bottom` |
+| 停靠覆盖层及其边缘 | `.sf-overlay.at-side`、`.side-right`、`.side-left`、`.side-bottom` |
 | 内缩（停靠时） | `.sf-overlay.inset` |
 | 模态 | `.sf-overlay.modal` |
 | 背景遮罩 | `.sf-ov-dim`（内部实现，可能变化） |
@@ -334,7 +334,7 @@ end
 <figure class="tn-figure">
 <img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-overlay-modal.light.png" srcset="../assets/figures/elements-chrome-overlay-modal.light.png 2x" alt="一个小型玻璃质感对话框，带垃圾桶图标，标题为 Delete 3 notes?，居中显示在变暗的视图上方；正文为 This can't be undone，页脚栏中有带 esc 键帽的安静样式 Cancel 按钮，以及带回车键帽的红色 Delete 按钮">
 <img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-overlay-modal.dark.png" srcset="../assets/figures/elements-chrome-overlay-modal.dark.png 2x" alt="一个小型玻璃质感对话框，带垃圾桶图标，标题为 Delete 3 notes?，居中显示在变暗的视图上方；正文为 This can't be undone，页脚栏中有带 esc 键帽的安静样式 Cancel 按钮，以及带回车键帽的红色 Delete 按钮">
-<figcaption>一个带有 <code>head</code>、<code>icon</code> 和 <code>foot</code> 的 <code>modal</code>、<code>sm</code> overlay：背景遮罩会使下方视图变暗。</figcaption>
+<figcaption>一个带有 <code>head</code>、<code>icon</code> 和 <code>foot</code> 的 <code>modal</code>、<code>sm</code> 覆盖层：背景遮罩会使下方视图变暗。</figcaption>
 </figure>
 
 编辑器的插入光标处有一个补全弹出菜单；编辑器在 dock 中，键为 `draft`（`dock.draft`）。未设置 `size` 时使用 `sm`；没有 `head`，所以卡片只显示列表：
@@ -357,11 +357,11 @@ layer = ui.col({
 <figcaption>dock 中的编辑器上方比下方空间更大，因此卡片翻转到插入光标上方（<code>.above</code>）。</figcaption>
 </figure>
 
-`list` 和 `item` 见[列表](lists.md)，编辑器见[文本输入](input.md)，如何将样式表限定在你的块中见[视图样式](../styles/index.md)。
+`list` 和 `item` 见[列表](lists.md)，编辑器见[文本输入](input.md)，如何将样式表限定在你的块中见[为视图设置样式](../styles/index.md)。
 
 ### 侧边面板与抽屉
 
-`side` 会将 overlay 停靠到 layer 边缘，而不是让它悬浮。停靠在 `right` 或 `left` 的**侧边面板**是全高面板：顶部是带标题和 `end` 控件的标题行，主体在其下方滚动，底部是 `foot` 栏。适合用于与内容相邻的检查器、大纲或设置面板，这样视图内容仍然可见。停靠在 `bottom` 的**抽屉**附着于底边，顶部有圆角和拖柄：可用于日志、终端、预览，或从下方滑入的简短确认面板。Overlay 的其他行为保持不变：`head`、`icon`、`meta`、`end`、`foot`、`modal` 和 `aria` 的用法与居中抽屉相同，标题行和主体也采用抽屉尺寸。
+`side` 会将覆盖层停靠到 layer 边缘，而不是让它悬浮。停靠在 `right` 或 `left` 的**侧边面板**是全高面板：顶部是带标题和 `end` 控件的标题行，主体在其下方滚动，底部是 `foot` 栏。适合用于与内容相邻的检查器、大纲或设置面板，这样视图内容仍然可见。停靠在 `bottom` 的**抽屉**附着于底边，顶部有圆角和拖柄：可用于日志、终端、预览，或从下方滑入的简短确认面板。覆盖层的其他行为保持不变：`head`、`icon`、`meta`、`end`、`foot`、`modal` 和 `aria` 的用法与居中抽屉相同，标题行和主体也采用抽屉尺寸。
 
 卡片会从所在边缘滑入（320 ms，使用 `--out`）；设置 `modal` 时，背景遮罩会在其下方淡入、使视图变暗并拦截指针。未设置 `modal` 时，layer 的其他部分仍允许指针事件通过，因此侧边视图仍可操作。
 
@@ -370,7 +370,7 @@ layer = ui.col({
 | `variant` | 类名 | 外观 |
 | --- | --- | --- |
 | `"edge"`（默认） | 无 | 与边缘齐平：侧边面板为直角，抽屉顶部使用 `--r-panel` 圆角；开放侧边有一条 `--l2` 细线，并向内容投下柔和阴影 |
-| `"inset"` | `.inset` | 与每个停靠边缘相距 8 px，四角均为 `--r-panel`（16 px）圆角，并带有 overlay 的边框、边缘光和阴影。内缩抽屉仍保留拖柄 |
+| `"inset"` | `.inset` | 与每个停靠边缘相距 8 px，四角均为 `--r-panel`（16 px）圆角，并带有覆盖层的边框、边缘光和阴影。内缩抽屉仍保留拖柄 |
 
 `side` 优先于 `anchor`；未知的 `side` 不会停靠，卡片仍按 `anchor` 放置。移除 `side` 后，卡片会回到锚点位置。
 
@@ -385,7 +385,7 @@ layer = ui.col({
 
 侧边面板不会比 layer 更宽。`"full"`、`0`、大于 1 的数字和未知值都会按 `"md"` 处理。
 
-**按键。** 与所有 overlay 一样，它不会接收键盘输入。请在状态中记录打开的侧边面板或抽屉，通过 Escape 或其关闭按钮（`end` 子节点）将其关闭，并通过属性驱动其内容。其子节点会像其他 overlay 中的子节点一样发送事件。
+**按键。** 与所有覆盖层一样，它不会接收键盘输入。请在状态中记录打开的侧边面板或抽屉，通过 Escape 或其关闭按钮（`end` 子节点）将其关闭，并通过属性驱动其内容。其子节点会像其他覆盖层中的子节点一样发送事件。
 
 所选服务的检查器侧边面板，以及日志抽屉：
 
@@ -482,7 +482,7 @@ function Layer({ s }: { s: State }) {
 <figure class="tn-figure">
 <img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-overlay-sheet-inset.light.png" srcset="../assets/figures/elements-chrome-overlay-sheet-inset.light.png 2x" alt="一个圆角玻璃质感检查器侧边面板，悬浮在变暗的部署列表上方，与右、上、下边缘相距 8 px；带关闭按钮、服务详情，页脚中有蓝色 Apply 按钮">
 <img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-chrome-overlay-sheet-inset.dark.png" srcset="../assets/figures/elements-chrome-overlay-sheet-inset.dark.png 2x" alt="一个圆角玻璃质感检查器侧边面板，悬浮在变暗的部署列表上方，与右、上、下边缘相距 8 px；带关闭按钮、服务详情，页脚中有蓝色 Apply 按钮">
-<figcaption>右侧面板设置了 <code>variant: "inset"</code>：它与边缘留有间距，并带有 overlay 的边缘光和阴影。</figcaption>
+<figcaption>右侧面板设置了 <code>variant: "inset"</code>：它与边缘留有间距，并带有覆盖层的边缘光和阴影。</figcaption>
 </figure>
 
 <figure class="tn-figure">
@@ -491,7 +491,7 @@ function Layer({ s }: { s: State }) {
 <figcaption>一个内缩的 <code>modal</code> 抽屉：确认面板从下方滑入。</figcaption>
 </figure>
 
-停靠 overlay 的标记结构与 overlay 本身相同，边缘信息由节点指定：
+停靠覆盖层的标记结构与覆盖层本身相同，边缘信息由节点指定：
 
 ```html
 <div class="sf sf-overlay sz-md at-side side-right modal" data-id="layer.inspect">

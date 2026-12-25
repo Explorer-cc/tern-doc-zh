@@ -1,17 +1,17 @@
 # Terraform 计划
 
-`terraform` 会将 `terraform plan` 和 `tofu plan` 的人类可读输出转换为原生视图：摘要徽标、带有源代码摘录的诊断信息，以及按操作分组的计划资源（破坏性分组优先）。点击资源会复制其地址。这是一个带有自有样式表的命令 Lens 示例。
+`terraform` 会将 `terraform plan` 和 `tofu plan` 的人类可读输出转换为原生视图：摘要徽标（badge）、带有源代码摘录的诊断信息，以及按操作分组的计划资源（破坏性分组优先）。点击资源会复制其地址。这是一个带有自有样式表的命令 Lens（command lens）示例。
 
 ## 演示内容
 
 | 接口 | 端 | 用途 |
 | --- | --- | --- |
-| `[[lenses]]` `match` glob | Manifest | 声明 `terraform plan`、`tofu plan` 及其 `-chdir=` 形式 |
+| `[[lenses]]` `match` glob | 清单（manifest） | 声明 `terraform plan`、`tofu plan` 及其 `-chdir=` 形式 |
 | 带有 `open`、`line`、`finish`、`view` 的 `tern.lens.define` | Host | 逐行解析计划并绘制视图 |
 | `ui.badge`、`ui.section`、`ui.diagnostic`、`ui.overflow` | Host | 摘要、分组、错误与警告、长分组 |
 | 节点上的 `actions = { click = … }`、Lens `event` | Host | 点击时复制资源地址 |
 | `EffectCx:copy`、`EffectCx:toast` | Host | 剪贴板与确认提示 |
-| `role` 属性与 manifest 中的 `styles` | 两端 | 按操作为行着色，标记破坏性计划 |
+| `role` 属性与清单中的 `styles` | 两端 | 按操作为行着色，标记破坏性计划 |
 
 插件没有 Window 端：Lens 视图及其 CSS 已满足全部需求。每个窗口仍会加载样式表，因为 CSS 属于 Window 端。
 
@@ -34,7 +34,7 @@ Lens 需要 Shell 集成（它会报告每条命令行）和 `command_lenses` �
 
 ### 声明处理范围，以及不处理的内容
 
-Lens 通过声明式规则认领命令。窗格的每个副本（守护进程、每个窗口、iOS、Web 客户端）都必须对哪些命令会变成 Lens 块达成一致，但只有 Host 会运行 Lua，因此该决策依据 manifest 中的 `match` glob，对程序名及其参数以单个空格连接后的字符串进行匹配。`open` 无法拒绝 glob 已匹配的命令；要排除命令，只能收窄 glob（参见[命令 Lens](../guides/lenses.md)）。
+Lens 通过声明式规则认领（claim）命令。守护进程、每个窗口、iOS 和 Web 客户端各有一份窗格副本（replica），所有副本都必须对哪些命令会变成 Lens 块达成一致，但只有 Host 端会运行 Lua，因此该决策依据清单中的 `match` glob，对程序名及其参数以单个空格连接后的字符串进行匹配。`open` 无法拒绝 glob 已匹配的命令；要排除命令，只能收窄 glob（参见[命令 Lens](../guides/lenses.md)）。
 
 | 模式 | 匹配内容 |
 | --- | --- |
@@ -87,7 +87,7 @@ Lens 通过声明式规则认领命令。窗格的每个副本（守护进程、
 
 ### 复制地址
 
-每个资源行都是一个文本节点，其 props 中包含点击操作：
+每个资源行都是一个文本节点，其属性（props）中包含点击操作：
 
 ```lua
 local p: { [string]: any } = node.p or {}
@@ -104,7 +104,7 @@ if ev.ev == "action" and ev.act == "copy-address" and type(ev.value) == "string"
 end
 ```
 
-事件的 `EffectCx` 会将复制操作和 toast 提示发送给显示该窗格的窗口。Lens 状态保存在 Host 工作线程上，每个插件最多保留最近 256 次捕获；点击较早的块时，会先基于保存的输出重新运行 `open`、`line` 和 `finish`，因此即使守护进程重启后，点击操作仍然有效。
+事件的 `EffectCx` 会将复制操作和提示（toast）发送给显示该窗格的窗口。Lens 状态保存在 Host 端的工作线程（worker）上，每个插件最多保留最近 256 次捕获；点击较早的块时，会先基于保存的输出重新运行 `open`、`line` 和 `finish`，因此即使守护进程重启后，点击操作仍然有效。
 
 ### 通过角色设置样式
 
@@ -116,7 +116,7 @@ end
 | `terraform.plan.danger` | 根节点，当有资源将被销毁或替换时 | 左边缘的红色竖线 |
 | `terraform.<action>` | 每个资源行 | 将 `--tc` 设为对应操作的色调，用于悬停高亮 |
 
-颜色来自 Tern 的色调变量（`--sf-ok`、`--sf-warn`、`--sf-bad`、`--sf-info`、`--sf-muted`），因此浅色和深色主题都会相应适配。该文件在 manifest 的 `styles` 中列出，并作为全局样式表 `plugin:local:terraform:styles` 安装；参见[Chrome 与样式](../guides/chrome.md)。
+颜色来自 Tern 的色调变量（`--sf-ok`、`--sf-warn`、`--sf-bad`、`--sf-info`、`--sf-muted`），因此浅色和深色主题都会相应适配。该文件在清单的 `styles` 中列出，并作为全局样式表 `plugin:local:terraform:styles` 安装；参见[窗口外观与样式](../guides/chrome.md)。
 
 ## 限制
 

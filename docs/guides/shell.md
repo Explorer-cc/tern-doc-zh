@@ -1,6 +1,6 @@
 # Shell 集成
 
-通过 Shell 集成，窗格中的 Shell 会告诉 Tern 每个提示符和每条命令的起止位置、命令如何结束、Shell 当前所在的目录，以及应显示的标题。块、命令 Lens、原生提示符、`command_started`/`command_finished` 钩子和窗格的忙碌状态都依赖这些信息。你无需安装任何东西。Tern 启动它支持的 Shell 时会一并提供集成脚本，在你自己的启动文件之后执行。
+通过 Shell 集成（shell integration），窗格中的 Shell 会告诉 Tern 每个提示符和每条命令的起止位置、命令如何结束、Shell 当前所在的目录，以及应显示的标题。块、命令 Lens、原生提示符（native prompt）、`command_started`/`command_finished` 钩子和窗格的忙碌状态都依赖这些信息。你无需安装任何东西。Tern 启动它支持的 Shell 时会一并提供集成脚本，在你自己的启动文件之后执行。
 
 ## 支持的 Shell
 

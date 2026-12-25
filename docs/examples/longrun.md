@@ -1,6 +1,6 @@
 # 长时间运行的命令
 
-`longrun` 会注意那些让你等待的命令。命令行运行超过阈值（默认 15 秒）时，它会在命令结束时提示结果，保留最近 50 条此类命令，并在“Slow Commands”块中将其与当前运行的命令一同列出。这是同时使用 Host 和 Window 两端实现单个功能并共享模块的最小示例。
+`longrun` 会监测耗时较长的命令。命令行运行超过阈值（默认 15 秒）时，它会在命令结束时显示结果提示（toast），保留最近 50 条此类命令，并在“Slow Commands”块（block）中将其与当前运行的命令一同列出。这是同时使用 Host 和 Window 两端实现单个功能并共享模块的最小示例。
 
 ## 演示内容
 
@@ -11,11 +11,11 @@
 | `tern.kv` | Host | 由单一写入方维护历史记录和阈值 |
 | 带有 `title`、`view`、`key`、`event` 的 `tern.block.define` | Host | Slow Commands 块、其停靠栏和按键 |
 | `tern.timer`, `BlockCx:render` | Host | 实时运行时长，仅在有命令运行时 |
-| `tern.chrome.widget`, `tern.chrome.refresh`, `tern.timer` | Host | 在每个连接到这台主机的窗口中，用“2 slow”这样的小部件显示主机上运行时长已超过阈值的命令数 |
+| `tern.chrome.widget`, `tern.chrome.refresh`, `tern.timer` | Host | 在每个连接到这台主机（host）的窗口中，用“2 slow”这样的小部件（widget）显示主机上运行时长已超过阈值的命令数 |
 | `tern.command`, `tern.bind` | Window | “Show slow commands”及其快捷键 |
 | `cx.session:panes()`, `cx.layout:focus`, `cx:new_block` | Window | 聚焦块或打开块 |
 | 窗口事件、`cx.session:focused()`、`cx.session:panes()` | Window | 根据当前快照刷新焦点和命令活动状态 |
-| `tern.chrome.status`, `tern.chrome.refresh`, `tern.timer` | Window | 显示聚焦窗格运行时长的状态栏片段，每秒更新一次 |
+| `tern.chrome.status`, `tern.chrome.refresh`, `tern.timer` | Window | 显示聚焦窗格运行时长的状态栏片段（status segment），每秒更新一次 |
 | `require("./common")` | 两端 | 共享解析和格式化 |
 
 ## 安装
@@ -45,7 +45,7 @@ tern plugin link tern-sdk/plugins/examples/longrun
 | `tern.kv` 写入方 | 每个守护进程一个 VM | 每个窗口一个 VM，因此每个打开的窗口都会写入一条历史记录 |
 | 命令目录 | `command_started` 携带 `cwd` | 事件中没有 `cwd` |
 
-即使某个会话的窗口已关闭，在其中完成的构建仍会进入历史记录；如果有窗口打开，提示会发送到该窗格窗口键对应的每个窗口。Window 端只负责需要窗口的工作：命令、快捷键和状态栏片段。它会接收自身窗格的相同事件，这正是该片段所需的全部信息。
+即使某个会话的窗口已关闭，在其中完成的构建仍会进入历史记录；如果有窗口打开，提示会发送到该窗格的窗口键（window key）对应的每个窗口。Window 端只负责需要窗口的工作：命令、快捷键和状态栏片段。它会接收自身窗格的相同事件，这正是该片段所需的全部信息。
 
 ### 判断哪些命令运行缓慢
 
@@ -57,13 +57,13 @@ tern plugin link tern-sdk/plugins/examples/longrun
 
 历史记录是一个 Lua 数组，在 Host 端加载时从 kv 读取一次，并在每次变更后整体写回。每条记录保留命令行、目录、`took_ms`、退出状态以及结束时的 `os.time()`，因此块可以在今天显示“14:02”，其他日期则显示“Mar 03 14:02”。最新记录排在最前，数组最多保留 50 条，以保持 `kv.json` 较小：kv 每次 `set` 都会重写整个文件。
 
-`cwd` 来自钩子为该窗格观察到的 `command_started`。如果插件在命令运行期间加载，则没有该值，此时改由 `tern.pane.list()` 提供窗格当前目录。
+`cwd` 来自钩子（hook）为该窗格观察到的 `command_started`。如果插件在命令运行期间加载，则没有该值，此时改由 `tern.pane.list()` 提供窗格当前目录。
 
 ### 块及其时钟
 
 Slow Commands 块包含两部分：“Running now”列出至少运行一秒的命令及其经过时间；另一部分是历史记录表。标题会统计历史记录数量（“Slow Commands (12)”）。
 
-经过时间必须持续变化，但 Tern 仅会在某个处理器（`init`、`key`、`event`、`resize`）运行后、窗格大小变化后，或调用 `cx:render()` 后，才运行块的 `view`。Host 会从 `init` 起保留每个打开块的 `BlockCx`（块的 `cx` 生命周期长于接收它的调用），并且只有在至少一个块打开且至少一条命令运行时，`schedule()` 才会启动每秒一次的 `tern.timer`。计时器会重新渲染块并再次安排自身。命令完成或 Shell 退出导致最后一条运行中的命令结束时，会立即取消计时；下一次计时会清理已关闭的块，并在没有剩余块时停止。没有命令运行时，`longrun` 不运行计时器。
+经过时间必须持续变化，但 Tern 仅会在某个处理器（`init`、`key`、`event`、`resize`）运行后、窗格大小变化后，或调用 `cx:render()` 后，才运行块的 `view`。Host 端会从 `init` 起保留每个打开块的 `BlockCx`（块的 `cx` 生命周期长于接收它的调用），并且只有在至少一个块打开且至少一条命令运行时，`schedule()` 才会启动每秒一次的 `tern.timer`。计时器会重新渲染块并再次安排自身。命令完成或 Shell 退出导致最后一条运行中的命令结束时，会立即取消计时；下一次计时会清理已关闭的块，并在没有剩余块时停止。没有命令运行时，`longrun` 不运行计时器。
 
 历史记录和阈值变更也会调用 `refresh()`：在一个块中清除历史会更新其他所有已打开块的历史和计数；更改阈值则会更新所有块的标签，即使没有命令运行且没有安排计时器。每个视图都会将自身的选中项限制在当前历史记录范围内。
 
@@ -73,9 +73,9 @@ Slow Commands 块包含两部分：“Running now”列出至少运行一秒的�
 
 ### 打开块
 
-“Show slow commands”首先查找此窗口中标题以“Slow Commands”开头的窗格并将其聚焦；否则调用 `cx:new_block("longrun.slow", nil, "tab")` 打开一个块。如果窗格所在的 Host 上没有已加载插件定义该 kind（例如窗口连接到未安装 `longrun` 的远程 Host），`new_block` 会返回 `nil`，命令会改为发出提示，而不是静默失败。
+“Show slow commands”首先查找此窗口中标题以“Slow Commands”开头的窗格并将其聚焦；否则调用 `cx:new_block("longrun.slow", nil, "tab")` 打开一个块。如果窗格所在的主机上没有已加载插件定义该块类型（例如窗口连接到未安装 `longrun` 的远程主机），`new_block` 会返回 `nil`，命令会改为发出提示，而不是静默失败。
 
-manifest 在该块上设置了 `palette = false`，因此命令面板只显示命令，不会再显示“New Slow Commands block”一项。
+清单（manifest）为该块设置了 `palette = false`，因此命令面板只显示命令，不会再显示“New Slow Commands block”一项。
 
 ### 持续更新的状态栏片段
 
@@ -89,11 +89,11 @@ Window 端会根据窗口的 `command_started` 和 `command_finished` 事件维�
 
 - `schedule()` 仅在聚焦窗格存在已观察到的运行命令时，才会启动唯一一个每秒一次的 `tern.timer`。回调会收到新的 `WindowCx`；它刷新焦点并检查 `cx.session:panes()`，对于不存在或 `busy` 快照为 false 的窗格会丢弃其运行记录。随后即使命令已经结束，也会调用 `tern.chrome.refresh()` 来清除最后缓存的片段；只有聚焦命令仍在运行时才会再次安排计时。
 - 如果 Shell 退出时没有提供下一条提示符标记，可能不会发出窗口 `command_finished`。其快照仍会变为空闲。下一次计时会检测到这一点并停止；即使程序和标题未变，格式化器也会在 `busy` 输入变化时立即隐藏空闲窗格的片段。
-- 命令完成、窗格关闭和焦点变化都会协调快照，并立即取消不再需要的计时。命令开始/结束以及窗格关闭会使 chrome 缓存失效，因此不会显示先前运行的缓存时长。聚焦一个已观察到正在运行的窗格会重新启动其时钟。
+- 命令完成、窗格关闭和焦点变化都会协调快照，并立即取消不再需要的计时。命令开始/结束以及窗格关闭会使窗口外观（chrome）缓存失效，因此不会显示先前运行的缓存时长。聚焦一个已观察到正在运行的窗格会重新启动其时钟。
 
 上下文不会跨回调保留。只有当前聚焦且正在运行的命令才会驱动快照检查：空闲窗口不运行计时器（包括重新加载之后），远程窗格也适用相同的快照机制。
 
-格式化器在命令运行的第一秒不返回内容，因此快速命令不会闪现片段；一分钟内显示整秒（`42s`），之后使用 `common.duration` 的格式 `1m 12s` 和 `2h 5m`。规则见[Chrome 与样式](../guides/chrome.md#刷新)。
+格式化器在命令运行的第一秒不返回内容，因此快速命令不会闪现片段；一分钟内显示整秒（`42s`），之后使用 `common.duration` 的格式 `1m 12s` 和 `2h 5m`。规则见[窗口外观与样式](../guides/chrome.md#刷新)。
 
 ### Host 端提供的小部件
 

@@ -1,18 +1,18 @@
 # 限制
 
-插件运行时施加的每一项固定上限、超时和默认值，以及其数值和触及边界时的行为。它们均不可配置。概念页面会解释每项限制存在的原因；本页是供查阅的速查表。
+本页列出插件运行时（runtime）的各项固定上限、超时和默认值，并说明达到限制时的行为。它们均不可配置。概念页面会解释每项限制存在的原因；本页是供查阅的速查表。
 
-## 软件包与清单
+## 包与清单 {#软件包与清单}
 
 | 限制 | 数值 | 达到限制时 |
 | --- | --- | --- |
 | `plugin.toml` 大小 | 64 KiB | 问题 `plugin.toml is larger than 64 KiB` |
 | 清单 schema | `1` | 问题 `unsupported schema N` |
-| 插件、块和 lens ID | `^[a-z][a-z0-9-]{0,31}$`（1–32 字节） | 问题 `invalid id …`、`invalid block id …`、`invalid lens id …` |
+| 插件、块和 Lens ID | `^[a-z][a-z0-9-]{0,31}$`（1–32 字节） | 问题 `invalid id …`、`invalid block id …`、`invalid lens id …` |
 | 插件 `name` | 1–64 个 Unicode 字符 | 问题 `name must be 1-64 characters` |
 | Lens `match` 模式 | 每个 Lens 至少 1 个 | 问题 `lens "x" needs at least one match pattern` |
 | `styles` 总大小 | 合并后 256 KiB | 问题 `styles are larger than 256 KiB` |
-| 每个 host 的插件数 | 按 ID 计，最多 64 个有效软件包 | 第 64 个之后的每个插件都会出现问题 `too many plugins` |
+| 每台主机的插件数 | 按 ID 计，最多 64 个有效包 | 第 64 个之后的每个插件都会出现问题 `too many plugins` |
 | `tern.command` ID、`tern.css` 名称 | ASCII 字母、数字、`_`、`-`；不能为空；不能是 `bind` / `styles` | 调用时抛出错误 |
 | 默认图标 | `puzzle` | 用于未知或缺失的图标 |
 
@@ -23,13 +23,13 @@
 | 限制 | 数值 | 达到限制时 |
 | --- | --- | --- |
 | 每个 VM 的内存 | 256 MiB | 分配内存的调用抛出 Luau 内存错误 |
-| Host 调用预算 | 每次调用 2 s Lua 时间，包括运行 `host.luau` | 抛出 `tern: <hook> exceeded 2000 ms`；该 VM 中的 hook 暂停 |
-| Window 调用预算 | 每次调用 50 ms Lua 时间，包括运行 `window.luau` | 抛出 `tern: <hook> exceeded 50 ms`；hook 暂停 |
-| Chrome 格式化器和 `available` | 每次调用 4 ms Lua 时间 | 抛出 `tern: <hook> exceeded 4 ms`；hook 暂停 |
+| Host 端调用预算（budget） | 每次调用 2 s Lua 时间，包括运行 `host.luau` | 抛出 `tern: <hook> exceeded 2000 ms`；该 VM 中的钩子（hook）暂停 |
+| Window 端调用预算 | 每次调用 50 ms Lua 时间，包括运行 `window.luau` | 抛出 `tern: <hook> exceeded 50 ms`；钩子暂停 |
+| 窗口外观格式化器和 `available` | 每次调用 4 ms Lua 时间 | 抛出 `tern: <hook> exceeded 4 ms`；钩子暂停 |
 | 每次调用的线程 CPU 时间（包括原生调用） | 预算的 10 倍（20 s、500 ms、40 ms） | 抛出 `tern: <hook> exceeded <n> ms of CPU time, native calls included`；钩子暂停 |
 | 每次调用的墙钟时间（包括原生调用阻塞的时间） | 预算的 100 倍（200 s、5 s、400 ms） | 抛出 `tern: <hook> exceeded <n> ms of wall time, blocked native calls included`；钩子暂停 |
 | 嵌套调用 | 外层调用的截止时间（如果更早） | |
-| 暂停的 hook | 首次触发后 5 s；若在上次暂停结束后的 10 min 内再次触发，则时长翻倍，最多 5 min；连续 10 min 未触发后恢复为 5 s。重新加载会结束暂停 | 跳过调用：`tern: <hook> is paused for <n> s after exceeding its budget`，并以 debug 级别记录；暂停结束后会运行到期的 timer、process、fetch 和 await 回调 |
+| 暂停的钩子 | 首次触发后 5 s；若在上次暂停结束后的 10 min 内再次触发，则时长翻倍，最多 5 min；连续 10 min 未触发后恢复为 5 s。重新加载会结束暂停 | 跳过调用：`tern: <hook> is paused for <n> s after exceeding its budget`，并以 debug 级别记录；暂停结束后会运行到期的 timer、process、fetch 和 await 回调 |
 
 Lua 时间不包括原生调用（Tern 的 API、`tern.fs`、`tern.kv`、启动进程、编译模块、耗时的内置函数）和等待 CPU 的时间。预算在 Luau 中断点（函数调用、返回和循环迭代）处检查：原生调用会在检查前完成，而永不返回的调用（例如对 FIFO 执行不设上限的 `tern.fs.read`）会挂起其线程。参见[运行时、预算与 JIT](../concepts/runtime.md#预算)。
 
@@ -41,7 +41,7 @@ Lua 时间不包括原生调用（Tern 的 API、`tern.fs`、`tern.kv`、启动�
 | 重新加载时等待工作线程退出 | 3 s 以释放其块 | 记录 `plugin worker didn't retire in time`；重新加载继续进行 |
 | 单次调用之后的 `cx` 请求轮数 | 8 | 丢弃仍排队的请求（例如调用 `cx:render` 的 `view`）；记录 `plugin keeps re-rendering; requests dropped` |
 | 每个插件的 Lens 捕获状态数 | 256 | 优先丢弃已完成的捕获，按最近最少使用顺序；下次收到事件时，会根据块的输出重建被丢弃的捕获 |
-| Host 记住其插件的 Lens 块数 | 4096 | 忘记最早的块；通过重新认领该块的命令来路由其事件 |
+| 主机能记住所属插件的 Lens 块数 | 4096 | 忘记最早的块；通过重新认领该块的命令来路由其事件 |
 | `tern plugin reload` 等待时间 | 60 s | `the session daemon did not answer`，退出码 124 |
 
 ## Lens
@@ -67,8 +67,8 @@ Tern 内置的 Lens 也会在 5000 行处停止，并添加 `tern.ui.overflow(n)
 
 | 限制 | 数值 | 达到限制时 |
 | --- | --- | --- |
-| Chrome 格式化器缓存 | 每个格式化器 256 个输入 | 清空缓存并重新填充 |
-| Lua 中的窗格和标签页 ID | 2^44 以下的位存放 Host 自身的 ID；更高位存放远程 Host 的标签 | ID 在 Lua 数值中保持精确 |
+| 窗口外观格式化器缓存 | 每个格式化器 256 个输入 | 清空缓存并重新填充 |
+| Lua 中的窗格和标签页 ID | 2^44 以下的位存放主机自身的 ID；更高位存放远程主机的标签 | ID 在 Lua 数值中保持精确 |
 | Carly 导出参数和回答 | 1 MiB 编码后的 JSON | 更长的字符串回答会被截断，并以 `[… N bytes cut]` 结尾；其他类型的回答会失败 |
 | `call:fail` 消息 | 16 KiB | 其余部分会被丢弃 |
 | `tern.secrets` 值 | 64 KiB | awaitable 失败 |

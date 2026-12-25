@@ -1,6 +1,6 @@
 # 布局与工作区
 
-插件的 Window 端可以跟踪窗口中发生的情况（焦点移动、窗格和标签页的增删、命令运行），并安排窗口本身的布局：打开标签页、拆分窗格、移动、调整大小和关闭窗格，以及构建完整的工作区。这两者都通过 window `cx` 完成。
+插件的 Window 端（Window half）可以跟踪窗口中发生的情况（焦点移动、窗格和标签页的增删、命令运行），并安排窗口布局（layout）：打开标签页、拆分窗格、移动、调整大小和关闭窗格，以及构建完整的工作区（workspace）。这些操作都通过 Window 端的 `cx` 完成。
 
 ```lua
 tern.on("window_start", function(cx)
@@ -13,7 +13,7 @@ end)
 
 ## 窗口事件
 
-Window 端的 `tern.on(name, fn)` 用于订阅窗口事件。未知名称会触发 `tern.on: unknown window event`。
+Window 端的 `tern.on(name, fn)` 用于订阅窗口事件（window event）。未知名称会触发 `tern.on: unknown window event`。
 
 | 事件 | 处理器 | 触发时机 |
 | --- | --- | --- |
@@ -30,13 +30,13 @@ Window 端的 `tern.on(name, fn)` 用于订阅窗口事件。未知名称会触�
 
 事件描述此窗口的会话所观察到的情况，也包括远程主机的窗格；每个窗口都会单独派发自己的事件。事件会随着会话变化排队，并在窗口绘制完成后派发，绝不会在会话变化过程中派发；每个事件会按照插件 ID 顺序发送给每个插件的处理器。`command_started` 和 `command_finished` 需要 Shell 能报告其命令行，Tern 的 Shell 集成就支持这一点。
 
-与同名的[主机钩子](hooks.md)不同，Window 端的 `command_started` 不包含 `cwd`；请从 `cx.session:panes()` 或 `cwd` 事件读取目录。Host 端在窗格运行所在的位置看到一次相同的 Shell 事件；显示该会话的每个窗口中，Window 端都会看到这些事件。
+与同名的 [Host 钩子](hooks.md)不同，Window 端的 `command_started` 不包含 `cwd`；请从 `cx.session:panes()` 或 `cwd` 事件读取目录。Host 端在窗格运行所在的位置看到一次相同的 Shell 事件；显示该会话的每个窗口中，Window 端都会看到这些事件。
 
 每个插件在每个窗口中都会运行一次 `window_start`。重新加载不会让已在该窗口运行过此事件的插件再次运行，但会让之后新增的插件运行（例如刚安装或刚启用的插件）。打开第二个窗口时，也会在该窗口运行。处理器若响应事件而更改会话，就会引发更多事件：处理 `focus` 的处理器若聚焦另一个窗格，就会在下一次派发时再次收到 `focus`，因此要防止循环。
 
-## 窗口 `cx`
+## Window 端的 `cx` {#窗口-cx}
 
-每个窗口处理器都会将 `cx` 作为最后一个参数接收，包括事件处理器、命令、按键绑定、覆盖、路由和 `available` 检查。它只在接收它的调用期间有效。将 `cx` 保存在上值（upvalue）中并在之后使用会触发错误。
+每个 Window 端处理器都会将 `cx` 作为最后一个参数接收，包括事件处理器、命令、按键绑定、覆盖、路由和 `available` 检查。它只在接收它的调用期间有效。将 `cx` 保存在上值（upvalue）中并在之后使用会触发错误。
 
 计时器、进程和 fetch 回调不会继承启动它们的调用中的 `cx`；它们会收到一个全新的 `cx`：
 
@@ -201,6 +201,6 @@ end)
 ## 另请参阅
 
 - [命令、按键与覆盖](commands.md)：例如 `cx:run` 和 `cx:new_block` 这样的 `cx` 操作。
-- [主机钩子与 Spawn Filter](hooks.md)：Host 端对相同 Shell 的观察方式。
+- [Host 钩子与 spawn 过滤器](hooks.md)：Host 端对相同 Shell 的观察方式。
 - [事件](../reference/events.md)：两端的所有事件及其载荷。
 - [项目工作区](../examples/workspaces.md)：完整的工作区插件。

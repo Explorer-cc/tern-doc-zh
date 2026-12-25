@@ -1,6 +1,6 @@
 # 包与清单
 
-插件是一个目录，其中包含 `plugin.toml` 清单、最多两个 Luau 入口文件，以及这些文件使用的模块和样式表。本页介绍包的布局、清单、包及其数据的存放位置、插件内容的命名方式，以及如何报告不可用作插件的文件夹。逐项键规则请参阅[清单参考](../reference/manifest.md)。
+插件是一个目录，其中包含 `plugin.toml` 清单（manifest）、最多两个 Luau 入口文件（entry file），以及这些文件使用的模块和样式表。本页介绍包（package）的布局、清单、包及其数据的存放位置、插件内容的命名方式，以及如何报告不可用作插件的文件夹。逐项键规则请参阅[清单参考](../reference/manifest.md)。
 
 ## 包布局
 
@@ -51,7 +51,7 @@ match = ["kubectl get *", "k get *"]
 | `host`, `window` | 两个入口；至少需要一个。每个都是相对 `.luau` 或 `.lua` 路径。 |
 | `styles` | 合并为一个全局样式表的 CSS 文件，总大小最多为 256 KiB。 |
 | `[[blocks]]` | 块类型；每个都需要在 `host` 入口中调用 `tern.block.define`。 |
-| `[[lenses]]` | 命令 Lens 及其认领命令的 glob；每个都需要在 `host` 入口中调用 `tern.lens.define`。 |
+| `[[lenses]]` | 命令 Lens 及其认领命令的通配符模式（glob）；每个都需要在 `host` 入口中调用 `tern.lens.define`。 |
 
 块和 Lens 在清单中声明，在 Lua 中定义，两者必须一致。每个副本都能从插件目录中获知清单部分的内容（块标题和图标、Lens 命令认领规则），而无需运行 Lua；Lua 部分则由 Host 端运行。定义未声明的 id 会在入口中触发错误（`tern.block.define: block "x" is not declared in plugin.toml`）；入口完成后，若入口从未定义某个已声明的 id，插件也会失败（`block x is declared in plugin.toml but not defined with tern.block.define`）。因此，`[[blocks]]` 和 `[[lenses]]` 都要求存在 `host` 入口。
 
@@ -66,11 +66,11 @@ match = ["kubectl get *", "k get *"]
 | Windows | `%APPDATA%\Tern` | `%LOCALAPPDATA%\Tern` |
 | 任意平台，设置了 `TERN_CONFIG_DIR` | `$TERN_CONFIG_DIR` | `$TERN_CONFIG_DIR` |
 
-### plugins 文件夹
+### 插件文件夹 {#plugins-文件夹}
 
-包存放在 `<config>/plugins/`；`tern plugin dir` 会打印该路径。在 iOS 上，该文件夹是应用的 `Documents/Plugins`，Files 应用中显示为“在我的 iPhone（或 iPad）上 › Tern › Plugins”。iOS 没有命令行或 `git`：请将包文件夹复制到那里。
+插件文件夹（plugins folder）位于 `<config>/plugins/`，用于存放包；`tern plugin dir` 会打印该路径。在 iOS 上，该文件夹是应用的 `Documents/Plugins`，Files 应用中显示为“在我的 iPhone（或 iPad）上 › Tern › Plugins”。iOS 没有命令行或 `git`：请将包文件夹复制到那里。
 
-Tern 按名称顺序读取 plugins 文件夹中的条目：
+Tern 按名称顺序读取插件文件夹中的条目：
 
 | 条目 | 处理方式 |
 | --- | --- |
@@ -83,7 +83,7 @@ Tern 按名称顺序读取 plugins 文件夹中的条目：
 
 ### 数据文件夹
 
-每个插件都会获得 `<state>/plugin-data/<id>/`，并在其某个 VM 启动时创建。Lua 可通过 `tern.plugin.data` 看到该目录的绝对路径。通过 `tern.process.run` 运行的程序会通过 `TERN_PLUGIN_DATA` 环境变量获得该路径。`tern.kv` 将值保存在其中的 `kv.json`，每次 `tern.kv.set` 都会通过临时文件和重命名来重写该文件。
+每个插件都有自己的数据文件夹（data folder）`<state>/plugin-data/<id>/`。插件的任一 VM 启动时，Tern 就会创建这个文件夹。Lua 可通过 `tern.plugin.data` 看到该目录的绝对路径。通过 `tern.process.run` 运行的程序会通过 `TERN_PLUGIN_DATA` 环境变量获得该路径。`tern.kv` 将值保存在其中的 `kv.json`，每次 `tern.kv.set` 都会通过临时文件和重命名来重写该文件。
 
 插件的两端以及每个窗口中的 Window 端共享此文件夹和同一个 `tern.kv` 存储：每个 VM 都会在文件修改时间或长度变化时重新读取 `kv.json`，因此 `get` 可以看到其他 VM 的写入，而 `set` 不会写回过期副本。两个同时发生的 `set` 仍会竞争，最后一次重命名会胜出。参见[文件、进程与存储](../guides/io.md)。
 
@@ -131,7 +131,7 @@ Preferences › Plugins 可编辑这两个键；任一键发生变化时，会�
 
 ## 样式
 
-加载包时会读取 `styles` 中列出的文件，将其用换行符合并，总大小上限为 256 KiB；文件缺失或总大小超限都会导致包出问题。在本机上，对于设置允许加载的每个插件，窗口运行时都会将这些文件安装为全局样式表 `plugin:local:<id>:styles`，位于 Tern 自身样式表之后，不论插件是否有 `window` 入口，并且会在该入口运行之前完成安装。远程主机上 Ready 插件的样式会随其目录一起到达，并安装为 `plugin:<host>:<id>:styles`。Window 端可在运行时通过 `tern.css` 添加更多样式表。参见[Chrome 与样式](../guides/chrome.md)。
+加载包时会读取 `styles` 中列出的文件，将其用换行符合并，总大小上限为 256 KiB；文件缺失或总大小超限都会导致包出问题。在本机上，对于设置允许加载的每个插件，窗口运行时都会将这些文件安装为全局样式表 `plugin:local:<id>:styles`，位于 Tern 自身样式表之后，不论插件是否有 `window` 入口，并且会在该入口运行之前完成安装。远程主机上 Ready 插件的样式会随其目录一起到达，并安装为 `plugin:<host>:<id>:styles`。Window 端可在运行时通过 `tern.css` 添加更多样式表。参见[窗口外观与样式](../guides/chrome.md)。
 
 ## 问题与状态
 
@@ -154,7 +154,7 @@ Preferences › Plugins 可编辑这两个键；任一键发生变化时，会�
 | Disabled | 由 `plugins` 或 `plugins_disabled` 关闭。 |
 | Failed | 入口加载时触发错误，或未定义已声明的块或 Lens；错误会被保留。 |
 
-问题和状态会显示在 `tern plugin list`、Preferences › Plugins 中，并会在 Host 的目录发生变化时以提示消息形式显示。关于两端状态的来源，参见[生命周期与重新加载](lifecycle.md#目录与状态)。
+问题和状态会显示在 `tern plugin list`、Preferences › Plugins 中，并会在主机上的插件目录发生变化时以提示消息形式显示。关于两端状态的来源，参见[生命周期与重新加载](lifecycle.md#目录与状态)。
 
 ## 相关页面
 

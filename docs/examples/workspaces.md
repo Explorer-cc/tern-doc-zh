@@ -1,6 +1,6 @@
 # 项目工作区
 
-`workspaces` 会打开项目在 `.tern/workspace.json` 中描述的标签页：命名标签页、分屏窗格，以及每个窗格对应的目录和命令。这是一个仅在窗口端运行的插件，也是 `cx.layout:tab`、内置命令覆盖，以及一个在反映插件所更改状态时仍保持纯粹的状态格式化器的示例。
+`workspaces` 会打开项目在 `.tern/workspace.json` 中描述的标签页：命名标签页、分屏窗格，以及每个窗格对应的目录和命令。这个工作区（workspace）插件只在 Window 端（Window half）运行。它展示了如何使用 `cx.layout:tab`、覆盖内置命令（override），以及如何让状态格式化器（formatter）既能反映插件修改的状态，又能保持为纯函数。
 
 ## 演示内容
 
@@ -14,8 +14,8 @@
 | `tern.on("tab_closed")` | 工作区最后一个标签页关闭时清除该工作区 |
 | `tern.override("new_tab", fn)` | 在工作区根目录创建新标签页 |
 | `cx.layout:new_tab`, `cx:open` | 覆盖处理器创建的标签页；打开文件 |
-| `tern.chrome.status`, `tern.chrome.refresh` | 在小部件栏的 Plugin segments 小部件中显示工作区名称，并在工作区打开或关闭时重绘 |
-| manifest 中的 `styles` | 为插件自己的状态栏片段设置样式 |
+| `tern.chrome.status`, `tern.chrome.refresh` | 在小部件栏（widget bar）的 Plugin segments 小部件中显示工作区名称，并在工作区打开或关闭时重绘 |
+| 清单（manifest）中的 `styles` | 为插件自己的状态栏片段设置样式 |
 
 ## 安装
 
@@ -77,7 +77,7 @@ TERN_WORKSPACE=~/src/webapp tern
 | `split` | 标签页、组 | `right`（默认值）、`down`、`left` 或 `up`：`panes` 的分割方式 |
 | `panes` | 标签页、组 | 窗格和组的数组；没有 `panes` 的标签页包含一个 shell |
 | `command` | 窗格 | 由登录 shell（`$SHELL -l -c`）运行的命令行 |
-| `block` | 窗格 | 插件块 kind，例如 `longrun.slow` |
+| `block` | 窗格 | 插件块的类型标识（kind），例如 `longrun.slow` |
 | `args` | 窗格 | 块的启动参数（字符串）；仅与 `block` 一起使用 |
 
 既没有 `command` 也没有 `block` 的窗格是一个 shell。命令窗格的行为与任何程序结束的窗格相同：命令成功退出后，窗格会关闭。
@@ -104,15 +104,15 @@ panes: [a, b, c], split: right
 
 ### 指向出错行的错误
 
-用户编辑文件时，格式错误的文件很常见，因此 `workspace.load` 会在转换时验证文件，并抛出指出具体字段的消息：`tabs[1].panes[2].cwd: must be a string`。它以级别 `0` 抛出错误，从而省略 Lua 的文件和行号前缀；窗口端使用 `pcall` 捕获错误并在提示消息中显示。在整个文件转换完成之前，不会构建任何内容，因此第三个标签页中的错误不会导致前两个标签页残留。
+用户编辑文件时，格式错误的文件很常见，因此 `workspace.load` 会在转换时验证文件，并抛出指出具体字段的消息：`tabs[1].panes[2].cwd: must be a string`。它以级别 `0` 抛出错误，从而省略 Lua 的文件和行号前缀；Window 端使用 `pcall` 捕获错误并在提示消息中显示。在整个文件转换完成之前，不会构建任何内容，因此第三个标签页中的错误不会导致前两个标签页残留。
 
 ### 查找根目录
 
-“Open workspace”会获取焦点窗格的目录，并使用 `tern.fs.exists` 向上逐级查找 `.tern/workspace.json`，方式与 `git` 查找 `.git` 相同。窗口端在你的机器上运行，因此此过程无需往返会话守护进程，只需少量 `stat` 调用。
+“Open workspace”会获取焦点窗格的目录，并使用 `tern.fs.exists` 向上逐级查找 `.tern/workspace.json`，方式与 `git` 查找 `.git` 相同。Window 端在你的机器上运行，因此此过程无需往返会话守护进程，只需少量 `stat` 调用。
 
 ### 记住已打开的内容
 
-窗口端会维护 `opened`，这是一个从根目录映射到工作区名称及其所建标签页 ID 的表。每个窗口都有自己的 VM，因此也有自己的表；插件重新加载时，该表会清空。`tab_closed` 会移除标签页 ID；当该工作区的最后一个标签页关闭时，也会移除工作区。若工作区已打开，再次打开时只会显示提示消息，不会重复打开其标签页。
+Window 端会维护 `opened`，这是一个从根目录映射到工作区名称及其所建标签页 ID 的表。每个窗口都有自己的 VM，因此也有自己的表；插件重新加载时，该表会清空。`tab_closed` 会移除标签页 ID；当该工作区的最后一个标签页关闭时，也会移除工作区。若工作区已打开，再次打开时只会显示提示消息，不会重复打开其标签页。
 
 ### 启动时打开
 
@@ -130,14 +130,14 @@ panes: [a, b, c], split: right
 
 `opened` 不属于这些输入，因此工作区打开后，根目录内原有的窗格仍会使用缓存结果，不会显示片段。所以每次 `opened` 发生变化时（构建工作区、启动时接管恢复的标签页、工作区的最后一个标签页关闭），插件都会调用 `tern.chrome.refresh()`，清除缓存结果并根据当前的 `opened` 重绘小部件栏。
 
-点击该片段会运行“Edit workspace file”。清单中的 `workspaces.css` 会将该片段设为粗体。Tern 会将它安装为样式表 `plugin:local:workspaces:styles`，而选择器 `#widgetbar .wg-seg[data-plugin="workspaces"]` 只会影响此插件的片段。参见 [Chrome 与样式](../guides/chrome.md)。
+点击该片段会运行“Edit workspace file”。清单中的 `workspaces.css` 会将该片段设为粗体。Tern 会将它安装为样式表 `plugin:local:workspaces:styles`，而选择器 `#widgetbar .wg-seg[data-plugin="workspaces"]` 只会影响此插件的片段。参见 [窗口外观与样式](../guides/chrome.md)。
 
 ## 限制
 
 - **每个窗口都会运行 `window_start`。** 稍后通过 New Window 打开的窗口不会包含工作区标签页，因此如果设置了 `TERN_WORKSPACE`，它也会打开该工作区。
 - **本地文件。** 查找和读取操作使用窗口所在机器。对于远程主机上的窗格，目录名表示远程路径，只有同一路径也存在于本地时才能找到工作区。
 - **目录不存在。** 若 `cwd` 不存在，窗格会在主目录中启动。
-- **块不存在。** 如果某个分屏的新侧将启动的块 kind 未由任何已加载插件定义，`cx.layout:tab` 会省略该分屏及其下的所有内容，并构建其余部分；若标签页的第一个窗格就是这种块，则不会打开该标签页。无论哪种情况，它都会将错误作为第二个返回值，而 `build` 会将这些错误汇总到“Opened *name* incomplete”提示消息中。
+- **块不存在。** 如果某个分屏的新侧将启动的块类型未由任何已加载插件定义，`cx.layout:tab` 会省略该分屏及其下的所有内容，并构建其余部分；若标签页的第一个窗格就是这种块，则不会打开该标签页。无论哪种情况，它都会将错误作为第二个返回值，而 `build` 会将这些错误汇总到“Opened *name* incomplete”提示消息中。
 - **纯 JSON。** 不支持注释或尾随逗号。
 
 ## 代码

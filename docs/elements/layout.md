@@ -1,6 +1,6 @@
 # 布局
 
-布局 kind 用于排列其他节点。使用 `col` 和 `row` 将节点堆叠或并排放置，使用 `card` 为一个工作单元添加框架、标题、状态和可选的折叠，使用 `section` 创建无框架的轻量折叠组，使用 `split` 创建可由用户调整大小的窗格，使用 `scroll` 创建可滚动其子项的容器，使用 `empty` 表示视图暂无内容时的状态，使用 `rule` 表示分隔线或对话记录标记，使用 `spacer` 表示固定垂直间距。
+布局（layout）元素用于排列其他节点（node）。使用 `col` 和 `row` 将节点堆叠或并排放置，使用 `card` 为一个工作单元添加框架、标题、状态和可选的折叠，使用 `section` 创建无框架的轻量折叠组，使用 `split` 创建可由用户调整大小的窗格（pane），使用 `scroll` 创建可滚动其子项的容器，使用 `empty` 表示视图暂无内容时的状态，使用 `rule` 表示分隔线或对话记录标记，使用 `spacer` 表示固定垂直间距。
 
 | 种类 | 构建器 | 绘制内容 |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ return { main = ui.col(rows) }
 | 换行标记 | `.sf-col.wrap` |
 | 无内容可显示 | `.sf-void` |
 
-`.sf-col`、`[data-id]`、`[data-role]` 和 `[data-tone]` 是稳定钩子；`gap-*`、`al-*`、`js-*` 和 `wrap` 类随 props 变化。块的区域根节点（`main`、`dock`、`layer`）会直接绘制其子项，而不会绘制为 `col` 元素（参见[视图样式](../styles/index.md)）。
+`.sf-col`、`[data-id]`、`[data-role]` 和 `[data-tone]` 是稳定钩子；`gap-*`、`al-*`、`js-*` 和 `wrap` 类随 props 变化。块的区域根节点（`main`、`dock`、`layer`）会直接绘制其子项，而不会绘制为 `col` 元素（参见[为视图设置样式](../styles/index.md)）。
 
 ```lua
 local ui = tern.ui
@@ -220,7 +220,7 @@ return ui.col({
 <figcaption>带有 <code>icon</code>、<code>meta</code> 和 <code>end</code> 控件的面板标题，以及一张不带图标的卡片。</figcaption>
 </figure>
 
-**标题。** `head` 可以是 span 列表（`TspText`：字符串或 spans），绘制到 `div.sf-head` 中；也可以是 card 自身某个子项的 id，该子项会绘制在标题中而不是主体中。不是子项 id 的字符串会作为普通文本。块中子项 id 为 `<parent id>.<key>`（未设置 key 时为 `<parent id>.<index>`），因此 id 为 `main.build` 的 card 下，`key = "title"` 的子项名称是 `"main.build.title"`。`tern.ui.card(head, …)` 始终会将 `head` 作为 spans 发送；若要指定子项，请将 `p.head` 设为其 id，或使用 `tern.ui.node` 构建 card。
+**标题。** `head` 可以是文本片段（span）列表，类型为 `TspText`（字符串或文本片段列表），绘制到 `div.sf-head` 中；也可以是 card 自身某个子项的 id，该子项会绘制在标题中而不是主体中。不是子项 id 的字符串会作为普通文本。块中子项 id 为 `<parent id>.<key>`（未设置 key 时为 `<parent id>.<index>`），因此 id 为 `main.build` 的 card 下，`key = "title"` 的子项名称是 `"main.build.title"`。`tern.ui.card(head, …)` 始终会将 `head` 作为文本片段发送；若要指定子项，请将 `p.head` 设为其 id，或使用 `tern.ui.node` 构建 card。
 
 **主体。** 即使没有子项，主体也会保留底部内边距，因此有标题但主体为空的 card 会在标题行下方绘制 10px 空间。
 
@@ -407,7 +407,7 @@ end
 
 轻量的无框架折叠组：标题行由折叠箭头和标题内容组成，主体向内缩进 22px，左侧带 1px 细线（`box-shadow: inset 1px 0 0 var(--l2)`）。主体子项之间使用 `--sf-inner-gap` 间距。
 
-`head`、`collapsible`、`collapsed` 和 `key` 的行为与 [`card`](#card) 完全相同：标题可以是 spans 或子项 id；可折叠时标题会成为按钮，支持 Enter/Space 并带有 `aria-expanded`；同级节点的本地折叠状态按 `key` 记忆；并发送 `toggle` 事件。折叠时主体会隐藏。section 不支持角色图标、状态徽标、预览截断、“更多”按钮、`selected`、`inset` 或 `variant`；这些 props 会被忽略。折叠箭头始终显示，展开时朝下，即使 section 不可折叠也是如此。
+`head`、`collapsible`、`collapsed` 和 `key` 的行为与 [`card`](#card) 完全相同：标题可以是文本片段或子项 id；可折叠时标题会成为按钮，支持 Enter/Space 并带有 `aria-expanded`；同级节点的本地折叠状态按 `key` 记忆；并发送 `toggle` 事件。折叠时主体会隐藏。section 不支持角色图标、状态徽标、预览截断、“更多”按钮、`selected`、`inset` 或 `variant`；这些 props 会被忽略。折叠箭头始终显示，展开时朝下，即使 section 不可折叠也是如此。
 
 **构建方式：** `tern.ui.section(head, children)`（参见 [UI 构建器](../reference/ui.md#布局)），或 `tern.ui.node("section", { head = "Details", collapsible = true }, children)`。
 
@@ -808,7 +808,7 @@ rule 也可用于在对话记录中标记某个时刻：日期分隔、检查点
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
 | `variant` | `"line"` \| `"note"` \| `"pin"` | `"line"` | 外观（见下文）。未知值会绘制为 `line`。添加 class `v-note` / `v-pin` |
-| `label` | spans 或 string | 无 | 标签；span 样式 token 适用（例如用 `muted` 显示 `12 files` 之类的说明） |
+| `label` | spans 或 string | 无 | 标签；可使用文本片段的样式标记（例如用 `muted` 显示 `12 files` 之类的说明） |
 | `icon` | 图标名称 | 无 | 标签前的图标（[图标名称](data.md#图标名称)：`history`、`user`、`warn`）。未知名称不会绘制图标 |
 | `time` | string | 无 | 时间或简短标记：`line` 中显示在标签后，如 ` · 14:02`；`note` 中显示在最右侧；`pin` 中显示在胶囊中 |
 | `tone` | tone 名称 | 无 | 为图标（`line`、`note`）着色，或为整个胶囊（`pin`）着色；即常用的 `data-tone` |
@@ -959,4 +959,4 @@ return { main = ui.node("row", { gap = "lg", align = "start" }, cols) }
 
 ## 稳定钩子
 
-`.sf-col`、`.sf-row`、`.sf-card`、`.sf-section`、`.sf-split`、`.sf-scroll`、`.sf-empty`、`.sf-rule`、`.sf-spacer`、`[data-id]`、`[data-role]`、`[data-tone]`、`[data-variant]`、`[data-dir]`、`[data-mark]`、`[data-href]` 以及区域的 `[data-surface]` 均为稳定钩子。随 props 变化的状态类（`gap-*`、`al-*`、`js-*`、`wrap`、`sz-*`、`collapsible`、`collapsed`、`selected`、`inset`、`bare`、`fade`、`stick`、`always`、`framed`、`over`、`v-note`、`v-pin`）遵循上述 props；`held`（split 正在拖动）和 `can`（scroll 有可滚动内容）则随用户操作变化。内部部件上的类（`.sf-card-head`、`.sf-head`、`.sf-card-ic`、`.sf-chip`、`.sf-chev`、`.sf-card-body`、`.sf-more`、`.sf-section-head`、`.sf-section-body`、`.sf-split-*`、`.sf-scroll-*`、`.sf-empty-*`、`.sf-rule-label`、`.sf-rule-ic`、`.sf-rule-time`、`.sf-rule-pill`、`.sf-rule-end`）属于 Tern 内部结构，可能在不同版本间变化。参见[视图样式](../styles/index.md)和[支持的 CSS](../styles/css.md)。
+`.sf-col`、`.sf-row`、`.sf-card`、`.sf-section`、`.sf-split`、`.sf-scroll`、`.sf-empty`、`.sf-rule`、`.sf-spacer`、`[data-id]`、`[data-role]`、`[data-tone]`、`[data-variant]`、`[data-dir]`、`[data-mark]`、`[data-href]` 以及区域的 `[data-surface]` 均为稳定钩子。随 props 变化的状态类（`gap-*`、`al-*`、`js-*`、`wrap`、`sz-*`、`collapsible`、`collapsed`、`selected`、`inset`、`bare`、`fade`、`stick`、`always`、`framed`、`over`、`v-note`、`v-pin`）遵循上述 props；`held`（split 正在拖动）和 `can`（scroll 有可滚动内容）则随用户操作变化。内部部件上的类（`.sf-card-head`、`.sf-head`、`.sf-card-ic`、`.sf-chip`、`.sf-chev`、`.sf-card-body`、`.sf-more`、`.sf-section-head`、`.sf-section-body`、`.sf-split-*`、`.sf-scroll-*`、`.sf-empty-*`、`.sf-rule-label`、`.sf-rule-ic`、`.sf-rule-time`、`.sf-rule-pill`、`.sf-rule-end`）属于 Tern 内部结构，可能在不同版本间变化。参见[为视图设置样式](../styles/index.md)和[支持的 CSS](../styles/css.md)。

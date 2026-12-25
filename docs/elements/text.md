@@ -1,10 +1,10 @@
 # 文本与代码
 
-这些元素在屏幕上显示带样式的文本片段、Markdown、高亮代码、执行中的 Shell 命令、差异、原始终端输出和公式。标签和需要逐段设置样式的短行用 `text`，手写的 Markdown 内容用 `md`，文件或代码片段用 `code`，命令及其执行轨迹用 `shell`，变更用 `diff`，按终端显示方式呈现程序输出用 `ansi`，单个 TeX 公式用 `math`。
+这些元素在屏幕上显示带样式的文本片段（span）、Markdown、高亮代码、执行中的 Shell 命令、差异、原始终端输出和公式。标签和需要逐段设置样式的短行用 `text`，手写的 Markdown 内容用 `md`，文件或代码片段用 `code`，命令及其执行轨迹用 `shell`，变更用 `diff`，按终端显示方式呈现程序输出用 `ansi`，单个 TeX 公式用 `math`。
 
 | 元素种类 | 构建器 | 绘制内容 |
 | --- | --- | --- |
-| [`text`](#text) | `tern.ui.text(spans)` | 可换行、截断行数或省略的带样式 span |
+| [`text`](#text) | `tern.ui.text(spans)` | 可换行、截断行数或省略的带样式文本片段 |
 | [`md`](#md) | `tern.ui.md(text)` | omp 方言的 Markdown：提示框、表格、任务、数学、mermaid |
 | [`doc`](#doc) | `tern.ui.node("doc", …)` | 用户可以阅读、就地编辑和评论的 Markdown 文档 |
 | [`code`](#code) | `tern.ui.code(text, lang?, start?)` | 带高亮的代码块，可选行号和标记 |
@@ -16,11 +16,11 @@
 
 它们都不绘制子节点：传入的子节点会被忽略。每个节点元素都是 `<div class="sf sf-<kind>" data-id="…">`，而[通用 props](index.md)（`key`、`tone`、`role`、`title`、`min`/`max`、`actions`、…）对每种 kind 都适用。这些 kind 中的文本使用终端等宽字体，字号和行高由 `--sf-fs`/`--sf-lh` 控制，并且可选中。
 
-样式表可稳定使用的钩子：`.sf-<kind>`、`[data-id]`、`[data-role]`、`[data-tone]`、`[data-mark]`、`[data-href]`、`.sf-t-<token>` span 类、`.sf-link`、`.sf-fx-*`、`.tk-*`，以及区域的 `[data-surface]`。以下其他所有类都是 Tern 的内部结构：列出它们是为了方便你设置样式，但它们属于内部实现，版本之间可能改变。关于作用域和层叠，请参阅[视图样式](../styles/index.md)；关于 `--sf-c-*`、`--t1`…`--t4`、`--code-bg` 等变量，请参阅 [CSS 变量](../styles/variables.md)；关于样式表可使用的内容，请参阅[支持的 CSS](../styles/css.md)。
+样式表可稳定使用的钩子：`.sf-<kind>`、`[data-id]`、`[data-role]`、`[data-tone]`、`[data-mark]`、`[data-href]`、`.sf-t-<token>` 文本片段类、`.sf-link`、`.sf-fx-*`、`.tk-*`，以及区域的 `[data-surface]`。以下其他所有类都是 Tern 的内部结构：列出它们是为了方便你设置样式，但它们属于内部实现，版本之间可能改变。关于作用域和层叠，请参阅[为视图设置样式](../styles/index.md)；关于 `--sf-c-*`、`--t1`…`--t4`、`--code-bg` 等变量，请参阅 [CSS 变量](../styles/variables.md)；关于样式表可使用的内容，请参阅[支持的 CSS](../styles/css.md)。
 
 ## 文本 kind 与文本 ops
 
-`text`、`md`、`doc`、`code`、`ansi` 和 `math` 是*文本 kind*：它们的主要文本是 `text` prop，协议的 `text` 和 `splice` ops 会作用于该文本（`editor`、`input`、`shimmer` 和 `el` 也如此；参见[输入](input.md)、[动效](motion.md)和 [`el`](el.md)）。`shell`、`diff` 和 `rows` 不是文本 kind。
+`text`、`md`、`doc`、`code`、`ansi` 和 `math` 是*文本 kind*：它们的主要文本是 `text` prop，协议的 `text` 和 `splice` ops 会作用于该文本（`editor`、`input`、`shimmer` 和 `el` 也如此；参见[输入](input.md)、[进度与动态效果](motion.md)和 [`el`](el.md)）。`shell`、`diff` 和 `rows` 不是文本 kind。
 
 | 操作 | 效果 |
 | --- | --- |
@@ -28,32 +28,32 @@
 | `text replace <s>` | 将 `text` 设置为 `s` |
 | `splice <at> <del> <s>` | 将 `text` 中偏移量 `at` 处的 `del` 个 UTF-16 单元替换为 `s`；范围超出文本或拆分代理对时会报错 |
 
-插件永远不会发送 ops。插件返回完整视图；当某个文本 kind 的 `text` prop 相较上一个视图增加了后缀时，Tern 会将其作为 append 发送给渲染器（参见 [UI 构建器](../reference/ui.md#文本与代码)）。渲染器会让 append 的开销很低：`md` 只从最后一个发生变化的顶层块重新解析，`code` 保留未变行的高亮，`ansi` 只将新增尾部内容送入终端。流式追加只适用于 `text` prop：带有 `spans` 的 `text` 节点会绘制其 spans，并忽略 `text`。
+插件永远不会发送 ops。插件返回完整视图；当某个文本 kind 的 `text` prop 相较上一个视图增加了后缀时，Tern 会将其作为 append 发送给渲染器（参见 [UI 构建器](../reference/ui.md#文本与代码)）。渲染器会让 append 的开销很低：`md` 只从最后一个发生变化的顶层块重新解析，`code` 保留未变行的高亮，`ansi` 只将新增尾部内容送入终端。流式追加只适用于 `text` prop：带有 `spans` 的 `text` 节点会绘制其文本片段，并忽略 `text`。
 
 ## `text`
 
-绘制一串带样式的 span。默认按词换行；也可以在任意位置换行、保持单行、限制行数，或从末尾、开头或中间截断。换行由 CSS 控制。截断行数和省略由 Tern 在布局后根据元素宽度计算：省略处以 `…` 结尾，且被省略的节点会将完整文本设为工具提示（`title`），除非你自行设置了 `title`。宽度改变时，Tern 会重新显示完整 spans、测量并重新省略。Span 可以引用来源（[引用](#引用)）。
+绘制一串带样式的文本片段。默认按词换行；也可以在任意位置换行、保持单行、限制行数，或从末尾、开头或中间截断。换行由 CSS 控制。截断行数和省略由 Tern 在布局后根据元素宽度计算：省略处以 `…` 结尾，且被省略的节点会将完整文本设为工具提示（`title`），除非你自行设置了 `title`。宽度改变时，Tern 会重新显示完整文本片段、测量并重新省略。文本片段可以引用来源（[引用](#引用)）。
 
-**构建方式：** `tern.ui.text(spans)`（参见 [UI 构建器](../reference/ui.md#节点与文本片段)），它会生成 `{k = "text", p = {spans = …}}`。使用 `tern.ui.span`、`tern.ui.link` 和 `tern.ui.path` 构建 spans。也可以使用 `tern.ui.node("text", { text = "One style", wrap = "none" })`。
+**构建方式：** `tern.ui.text(spans)`（参见 [UI 构建器](../reference/ui.md#节点与文本片段)），它会生成 `{k = "text", p = {spans = …}}`。使用 `tern.ui.span`、`tern.ui.link` 和 `tern.ui.path` 构建文本片段。也可以使用 `tern.ui.node("text", { text = "One style", wrap = "none" })`。
 
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
-| `spans` | `Spans`（span 表和字符串的列表） | 无 | 带样式的片段。`spans` 是列表时优先于 `text` |
-| `text` | string | `""` | 纯文本，作为一个无样式 span。仅当 `spans` 不是列表时使用 |
+| `spans` | `Spans`（文本片段表和字符串的列表） | 无 | 带样式的片段。`spans` 是列表时优先于 `text` |
+| `text` | string | `""` | 纯文本，作为一个无样式文本片段。仅当 `spans` 不是列表时使用 |
 | `wrap` | `"word"` \| `"char"` \| `"none"` | `"word"` | `word` 在词之间换行（长于行宽的词会按字符换行）；`char` 可在任意位置换行；`none` 让每个以 `\n` 分隔的行保持单行。未知值按 `word` 处理 |
 | `truncate` | `"end"` \| `"start"` \| `"middle"` | `"end"` | 溢出文本的截断位置：`end` 保留开头（`abcd…`），`start` 保留结尾（`…wxyz`），`middle` 保留两端（`ab…yz`）。未知值按 `end` 处理。没有 `wrap` 或 `lines` 的 `truncate` 会让文本保持单行 |
 | `lines` | integer | 无 | 限制为指定的可视行数，末行以 `…` 结束。`0` 表示不限制。`1` 保留一行 |
 | `measure` | `"prose"` | 无 | `prose` 将行长限制为 80 个单元格，以便段落易读；否则文本填满可用宽度 |
 | `spend` | `{ paid, subscription }` | 无 | 费用文本对应的账单数据：实付美元金额和订阅用量。手机上用一个合计值代替原文本，显示实付金额；如果还使用了订阅额度，则加星号 |
-| `cite` | `"chip"` \| `"pill"` \| `"note"` | `"chip"` | 被引用 spans 的显示方式（参见[引用](#引用)）。未知值按 `chip` 处理 |
+| `cite` | `"chip"` \| `"pill"` \| `"note"` | `"chip"` | 被引用文本片段的显示方式（参见[引用](#引用)）。未知值按 `chip` 处理 |
 | `sources` | boolean | `note` 时为 `true`，否则为 `false` | 在文本下方绘制编号来源列表。文本适配时（`truncate`、`lines`、`wrap = "none"`）不绘制 |
 
 进行适配时：
 
 - 单行（`wrap = "none"`、`lines = 1` 或仅设置 `truncate`）：只有文本确实溢出时 Tern 才截断，并按 `truncate` 指定方式截断。
 - 带换行的 `lines = N`：Tern 按 `wrap` 规则计算每行的单元格数（字体为等宽），保留适合 N 行的内容，去掉尾随空格并以 `…` 结尾（在末行内部：末行已满时会让出最后一个字符）。此时不适用 `truncate`：限制始终在末尾截断。
-- `truncate = "middle"` 且某个 span 使用 `path` 样式时，会先去掉该 span 的完整前导目录（`Edited …/src/routes/users.ts`），若仍不足以适配，再截断整段文本的中间部分。
-- 截断点落在 span 内时，会保留该 span 的样式，包括省略号。
+- `truncate = "middle"` 且某个文本片段使用 `path` 样式时，会先去掉该文本片段的完整前导目录（`Edited …/src/routes/users.ts`），若仍不足以适配，再截断整段文本的中间部分。
+- 截断点落在文本片段内时，会保留该文本片段的样式，包括省略号。
 
 ```lua
 local s = "Indexing the workspace for symbols and references"
@@ -74,26 +74,26 @@ ui.node("text", { lines = 2, spans = { ui.span("lines=2 ", "dim"),
 <figcaption>五个节点，宽度为 288px：<code>start</code> 也会截断标签，因为截断针对整段文本；路径行会优先移除目录。</figcaption>
 </figure>
 
-### 文本片段（span）
+### 文本片段 {#文本片段-span}
 
-一个 span 是一个表；span 列表中的普通字符串表示无样式 span。
+一个表表示一个文本片段；文本片段列表中的普通字符串表示无样式文本片段。
 
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
 | `t` | string | 文本。空的 `t` 不绘制任何内容 |
-| `s` | string | 以空格分隔的样式 token（见下文）。缺省或 `""` 表示普通样式。未知 token 不生成类（另见程序 token 的说明） |
-| `href` | string | 将该 span 设为链接（见下文） |
+| `s` | string | 以空格分隔的样式标记（style token，见下文）。缺省或 `""` 表示普通样式。未知标记不生成类（另见程序标记的说明） |
+| `href` | string | 将该文本片段设为链接（见下文） |
 | `title` | string | 文本片段的工具提示。链接自身的标题（链接地址）优先 |
-| `fx` | `"shimmer"` \| `"pulse"` \| `"none"` | 动效。`shimmer` 在字符上扫过高亮；`pulse` 让 span 渐隐渐现。其他值均表示无动效 |
-| `cite` | 来源表，或来源表列表 | 此片段引用的来源（参见[引用](#引用)）；标记紧随片段。带引用且 `t` 为空的 span 只绘制标记 |
+| `fx` | `"shimmer"` \| `"pulse"` \| `"none"` | 动效。`shimmer` 在字符上扫过高亮；`pulse` 让文本片段渐隐渐现。其他值均表示无动效 |
+| `cite` | 来源表，或来源表列表 | 此片段引用的来源（参见[引用](#引用)）；标记紧随片段。带引用且 `t` 为空的文本片段只绘制标记 |
 
-`tern.ui.span(t, s)` 和 `tern.ui.link(t, href, s)` 会构建 `t`、`s` 和 `href`；你需要自行在返回的表上设置 `fx`。Span 用于 `text`，也用于所有接收 span props 的 kind（`card` 和 `section` 标题、`kv`、`table` 单元格、`badge` 等），因此此处的所有内容同样适用于它们。
+`tern.ui.span(t, s)` 和 `tern.ui.link(t, href, s)` 会构建 `t`、`s` 和 `href`；你需要自行在返回的表上设置 `fx`。文本片段用于 `text`，也用于所有接收文本片段 props 的 kind（`card` 和 `section` 标题、`kv`、`table` 单元格、`badge` 等），因此此处的所有内容同样适用于它们。
 
-### Span 样式 token
+### 文本片段样式标记 {#span-样式-token}
 
-每个语义 token 都会在 span 上绘制为 `.sf-t-<token>` 类：
+每个语义标记都会在文本片段上绘制为 `.sf-t-<token>` 类：
 
-| 样式 token | 绘制内容 |
+| 样式标记 | 绘制内容 |
 | --- | --- |
 | `muted` | 低调文本：`--sf-c-muted` |
 | `dim` | 更低调的文本：`--sf-c-dim` |
@@ -108,7 +108,7 @@ ui.node("text", { lines = 2, spans = { ui.span("lines=2 ", "dim"),
 | `title` | 页面标题行中的标题：无衬线字体（Geist），`550 15px/1.3`，字间距 `-0.014em`，颜色为 `--t1` |
 | `code` | 行内代码 chip：`--chip-bg` 上的 `--sf-c-code`、细线边框、圆角 |
 | `mono` | 标识符（ID、哈希、版本、大小、时间）：沿用正文的字体，数字等宽（`font-variant-numeric: tabular-nums`） |
-| `path` | 文件路径：`--sf-c-path`。含 `/` 的 span 会拆分为 `span.dir`（目录，直到最后一个 `/`，颜色为 `--sf-c-muted`）和文件名。`truncate = "middle"` 会按目录缩短路径 |
+| `path` | 文件路径：`--sf-c-path`。含 `/` 的文本片段会拆分为 `span.dir`（目录，直到最后一个 `/`，颜色为 `--sf-c-muted`）和文件名。`truncate = "middle"` 会按目录缩短路径 |
 | `key` | 按键帽：带内边距，位于 `--l1` 上，颜色为 `--sf-c-key`。没有空格的按键 id（`ctrl+r`、`shift+enter`、`f5`）会按平台显示为按键帽（`⌃R`），并将 id 作为工具提示 |
 | `link` | 链接颜色（`--sf-c-link`），但不会使其成为链接；真正的链接请使用 `href` |
 | `num` | 代码中的数字：使用等宽数字和代码数字颜色 `--sf-c-num`。`kv` 值和文本中的数字请使用 `mono` |
@@ -116,28 +116,28 @@ ui.node("text", { lines = 2, spans = { ui.span("lines=2 ", "dim"),
 | `del` | 删除的文本：`--sf-c-del`，带删除线 |
 | `mark` | 高亮（搜索匹配项、选中行）：着色背景，若已设置则使用 `--sf-mark-bg` |
 | `typo` | 拼写错误的单词：带点下划线，颜色为 `--spelling-error-color`，与 Tern 文本字段标记拼写错误的方式相同 |
-| `icon` | 采用图标度量的 Nerd Font 字形（宽 1.2em，使用带 Nerd 补丁的等宽字体，`aria-hidden`）。若下一个非空 span 不以空白开头，该 span 还会获得 `.gap`（小的右侧外边距） |
+| `icon` | 采用图标度量的 Nerd Font 字形（宽 1.2em，使用带 Nerd 补丁的等宽字体，`aria-hidden`）。若下一个非空文本片段不以空白开头，该文本片段还会获得 `.gap`（小的右侧外边距） |
 | `hide` | 不绘制（`display: none`），但仍保留在文本中 |
 
 在使用 [`font: "sans"`](../protocol/surfaces.md#打开与关闭) 打开的 surface 区域内，`code` 文本片段和 Markdown 行内代码使用 12.5px 的终端等宽字体，这样无衬线文本中的代码仍保持等宽。`mono`、`num`、`path` 和 `key` 文本片段仍用无衬线字体（其中 `mono` 和 `num` 使用等宽数字）。无论区域如何设置，`title` 文本片段都使用无衬线字体。
 
-你可以组合 token：`"strong error"`、`"muted path"`。即使多个 token 映射到同一类，该类也只出现一次。
+你可以组合标记：`"strong error"`、`"muted path"`。即使多个标记映射到同一类，该类也只出现一次。
 
-文本含空格或不是以 `+` 连接的 id（`Esc to cancel`）的 `key` span 会原样绘制。
+文本含空格或不是以 `+` 连接的 id（`Esc to cancel`）的 `key` 文本片段会原样绘制。
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-text-tokens.light.png" srcset="../assets/figures/elements-text-tokens.light.png 2x" alt="五行文本节点，每个词都按其命名的 span token 设置样式：muted、dim、strong、em、accent、link、success、warning、error、info、ins、del、num、mono、code、ctrl+r 按键帽、目录灰暗的路径、mark、typo、图标以及 strong error">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-text-tokens.dark.png" srcset="../assets/figures/elements-text-tokens.dark.png 2x" alt="五行文本节点，每个词都按其命名的 span token 设置样式：muted、dim、strong、em、accent、link、success、warning、error、info、ins、del、num、mono、code、ctrl+r 按键帽、目录灰暗的路径、mark、typo、图标以及 strong error">
-<figcaption>每个词都是按其名称设置 token 样式的 span：<code>{t = "ctrl+r", s = "key"}</code>、<code>{t = "src/routes/users.ts", s = "path"}</code>，以及一个使用 <code>s = "icon"</code> 的文件夹字形。</figcaption>
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-text-tokens.light.png" srcset="../assets/figures/elements-text-tokens.light.png 2x" alt="五行文本节点，每个词都按其命名的文本片段标记设置样式：muted、dim、strong、em、accent、link、success、warning、error、info、ins、del、num、mono、code、ctrl+r 按键帽、目录灰暗的路径、mark、typo、图标以及 strong error">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-text-tokens.dark.png" srcset="../assets/figures/elements-text-tokens.dark.png 2x" alt="五行文本节点，每个词都按其命名的文本片段标记设置样式：muted、dim、strong、em、accent、link、success、warning、error、info、ins、del、num、mono、code、ctrl+r 按键帽、目录灰暗的路径、mark、typo、图标以及 strong error">
+<figcaption>每个词都是按其名称设置标记样式的文本片段：<code>{t = "ctrl+r", s = "key"}</code>、<code>{t = "src/routes/users.ts", s = "path"}</code>，以及一个使用 <code>s = "icon"</code> 的文件夹字形。</figcaption>
 </figure>
 
-**任意文本中的图标。**若某个 span 不含 `icon` 样式，但包含私用区码点（U+E000–U+F8FF、平面 15 和 16：Nerd Font 图标），该码点会被拆分为单独 span，并沿用原 span 的样式并添加 `icon`。`md` 正文和编辑器中也会如此处理，因此 Nerd 字形不会与其后的文本重叠。
+**任意文本中的图标。** 若某个文本片段不含 `icon` 样式，但包含私用区码点（U+E000–U+F8FF、平面 15 和 16：Nerd Font 图标），该码点会被拆分为单独文本片段，并沿用原文本片段的样式并添加 `icon`。`md` 正文和编辑器中也会如此处理，因此 Nerd 字形不会与其后的文本重叠。
 
-### 程序（主题）token
+### 程序（主题）标记 {#程序-主题-token}
 
-omp 主题的 token 名也可用作 span token。每个 token 会以主题中对应的颜色绘制（`--omp-<token>`，参见[主题 token 颜色](../styles/variables.md#主题令牌颜色)）；若不存在，则使用其映射到的语义 token 的颜色。omp 的 `accent`、`dim`、`muted`、`error`、`success` 和 `warning` 本身已经是语义 token。
+omp 主题的标记名也可用作文本片段标记。每个标记会以主题中对应的颜色绘制（`--omp-<token>`，参见[主题令牌颜色](../styles/variables.md#主题令牌颜色)）；若不存在，则使用其映射到的语义标记的颜色。omp 的 `accent`、`dim`、`muted`、`error`、`success` 和 `warning` 本身已经是语义标记。
 
-| 样式 token | 映射为 |
+| 样式标记 | 映射为 |
 | --- | --- |
 | `text`, `customMessageText`, `syntaxVariable`, `toolOutput`, `userMessageText` | 普通（无类） |
 | `borderAccent`, `customMessageLabel`, `mdListBullet`, `statusLineModel`, `syntaxFunction`, `thinkingMedium` | `accent` |
@@ -156,7 +156,7 @@ omp 主题的 token 名也可用作 span token。每个 token 会以主题中对
 | `toolDiffAdded` | `ins` |
 | `customMessageBg`, `selectedBg`, `statusLineBg`, `toolErrorBg`, `toolPendingBg`, `toolSuccessBg`, `userMessageBg` | 无：填充色不会给文本着色 |
 
-Tern 不认识的 token（`s = "myTone"`）不会获得类或颜色。Span 中没有原始颜色。
+Tern 不认识的标记（`s = "myTone"`）不会获得类或颜色。文本片段中没有原始颜色。
 
 ### 链接
 
@@ -168,11 +168,11 @@ Tern 不认识的 token（`s = "myTone"`）不会获得类或颜色。Span 中�
 | `file://…` | 通过 Tern 的系统集成，在文件块中打开文件 |
 | 无协议方案：路径（`./README.md`、`docs/a.md:12`、`../b.md#L3`、`src/a.rs:10-20`、`src/a.rs#L10-L20`、`~/x`、`C:\x`） | 先进行 `%XX` 解码；相对路径基于窗格的工作目录解析，使用窗格所在的主机；像 `file://` 链接一样在文件块中打开，并定位到指定行（范围则定位到首行）。如果此机器上不存在该路径，会显示一条指出解析后路径的浮动提示 |
 
-`tern.ui.path(p, cwd)` 会构建一个链接到绝对 `file://` URL 的 `path` span。
+`tern.ui.path(p, cwd)` 会构建一个链接到绝对 `file://` URL 的 `path` 文本片段。
 
 ### 引用
 
-Span 可以引用其文字的来源。为其指定 `cite`（单个来源或来源列表）后，Tern 会在片段后绘制标记：默认是小型编号 chip，也可以是显示来源域名的 pill，或点线下划线加上标注上标数字，并在文本下方显示编号来源列表。适用于代理回答或摘要依赖网页、问题或文档，且读者应能在不离开窗格的情况下查证来源的情形。
+文本片段可以引用其文字的来源。为其指定 `cite`（单个来源或来源列表）后，Tern 会在片段后绘制标记：默认是小型编号 chip，也可以是显示来源域名的 pill，或点线下划线加上标注上标数字，并在文本下方显示编号来源列表。适用于智能体回答或摘要依赖网页、问题或文档，且读者应能在不离开窗格的情况下查证来源的情形。
 
 | 来源字段 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
@@ -190,7 +190,7 @@ Span 可以引用其文字的来源。为其指定 `cite`（单个来源或来�
 | `pill` | 显示第一个来源的域名 pill，带彩色圆点；更多来源显示 `+N` | pill（所有来源） |
 | `note` | 片段下方显示点线，之后显示上标数字；下方列出来源 | 被引用片段（所有来源） |
 
-普通点击标记、被引用片段（`note`）或来源行会像[链接](#链接)一样打开 `href`，不会向程序发送事件（按住 ⇧ 点击和结束文本选择的点击都不会打开链接）。指针停留在触发悬停卡片的元素上时，会显示一张含来源标题、URL 和摘录的卡片。复制文本（使用其 `copy` 操作或通过选择文本）时，每个被引用片段后都会保留 `[1]` 形式的标记。没有 `cite` 的 spans 不受影响。
+普通点击标记、被引用片段（`note`）或来源行会像[链接](#链接)一样打开 `href`，不会向程序发送事件（按住 ⇧ 点击和结束文本选择的点击都不会打开链接）。指针停留在触发悬停卡片的元素上时，会显示一张含来源标题、URL 和摘录的卡片。复制文本（使用其 `copy` 操作或通过选择文本）时，每个被引用片段后都会保留 `[1]` 形式的标记。没有 `cite` 的文本片段不受影响。
 
 引用只能通过指针操作：节点不会获得焦点。需要键盘操作的程序应自行列出来源（或启用 `sources`），并通过自身的按键处理器打开来源。
 
@@ -279,7 +279,7 @@ TSX 中相同的写法，以脚注形式显示来源列表：
 </div>
 ```
 
-没有 `href` 且无动效的无样式 span 会直接成为文本节点，而不是 `span`。
+没有 `href` 且无动效的无样式文本片段会直接成为文本节点，而不是 `span`。
 
 | 目标 | 选择器 |
 | --- | --- |
@@ -287,20 +287,20 @@ TSX 中相同的写法，以脚注形式显示来源列表：
 | 单行（`wrap = "none"` 或 `lines = 1`） | `.sf-text.nowrap` |
 | 按字符换行 | `.sf-text.char` |
 | 正文行长限制 | `.sf-text.prose` |
-| 带样式的 span | `.sf-t-<token>` |
-| 链接 span | `.sf-link`、`[data-href]`、`[data-href^="http"]` |
+| 带样式的文本片段 | `.sf-t-<token>` |
+| 链接文本片段 | `.sf-link`、`[data-href]`、`[data-href^="http"]` |
 | 路径的目录及其位置（`:12`、`#L3`） | `.sf-t-path .dir`、`.sf-t-path .ln`（内部实现，可能改变） |
 | 图标后跟文本 | `.sf-t-icon.gap` |
 | 动效 | `.sf-fx-shimmer`、`.sf-fx-pulse` |
 | 引用显示方式 | `.sf-text.cite-chip`、`.cite-pill`、`.cite-note` |
-| 被引用 span：其文字和标记 | `.sf-cite[data-href]`、`.sf-cite .run`、`.sf-cite .mk`（内部实现，可能改变） |
+| 被引用文本片段：其文字和标记 | `.sf-cite[data-href]`、`.sf-cite .run`、`.sf-cite .mk`（内部实现，可能改变） |
 | 仅用于复制的 `[1]` 文本（不可见） | `.sf-cite .cp`（内部实现，可能改变） |
 | 编号 chip 或上标 | `.sf-cite .n[data-href]`（内部实现，可能改变） |
 | 域名 pill | `.sf-cite .pill`、`.pill .dot[data-c]`、`.pill .site`、`.pill .more`（内部实现，可能改变） |
 | 引用悬停卡片 | `.sf-hovercard.sf-cite-card`、`.src`、`.head`、`.dot`、`.ttl`、`.url`、`.snip`（内部实现，可能改变） |
 | 来源列表 | `.sf-cite-list`、`.src[data-href]`、`.n`、`.url`、`.ttl`（内部实现，可能改变） |
 
-变量：每个带颜色的 token 都有对应的 `--sf-c-<token>`（`muted`、`dim`、`accent`、`success`、`warning`、`error`、`info`、`code`、`path`、`key`、`link`、`num`、`ins`、`del`），以及 `--sf-mark-bg`、`--spelling-error-color`、`--sh-lo`/`--sh-mid`/`--sh-hi`。参见 [CSS 变量](../styles/variables.md)。
+变量：每个带颜色的标记都有对应的 `--sf-c-<token>`（`muted`、`dim`、`accent`、`success`、`warning`、`error`、`info`、`code`、`path`、`key`、`link`、`num`、`ins`、`del`），以及 `--sf-mark-bg`、`--spelling-error-color`、`--sh-lo`/`--sh-mid`/`--sh-hi`。参见 [CSS 变量](../styles/variables.md)。
 
 ```lua
 local ui = tern.ui
@@ -361,11 +361,11 @@ HTML 的 `<img src="…" alt="…" title="…" width="…" height="…">` 标签
 | 数学 | 行内 `$…$`、`\(…\)`；独立显示 `$$…$$`、`\[…\]`、`\begin{env}…\end{env}` 块 | 在 `currentColor` 中排版为 `svg`，外层为 `span.math`（`.display`）或 `div.math-display`；公式排版失败时显示标题为错误内容的 `code.math-err`。包装元素将 TeX 存入 `data-tex`，选择文本会复制为 `$tex$` / `$$tex$$`。直接位于思考区段（设置了 `chatPart = "thought"` 或使用 omp 的 `omp.thinking…` 角色的区段；参见[聊天功能](../protocol/documents.md#chat-capabilities)）下的 `md` 不解析数学公式：模型在输出思考过程时会写出 Shell 的 `$VAR` 变量，因此公式定界符按普通文本处理 |
 | 代码围栏 | ```` ```lang ```` | `div.code > div.code-head（语言 + Copy）+ pre > code`，背景为 `--code-bg`，每行一个 span，并使用 `.tk-*` 类高亮（参见 [`code`](#code)）。标题仅在悬停或聚焦时显示于块的右上角。标签为小写的围栏语言；若未指定则为 `text` |
 | Mermaid | ```` ```mermaid ```` | `figure.mfig[data-m] > div.mfig-head（图标、“mermaid · <kind>”、Source、Copy、Open）+ div.mfig-body`，图表按自然尺寸显示；宽图表可横向滚动 |
-| 颜色色样 | 代码 span 中的十六进制颜色 | 在其前显示 `span.chip` 颜色 chip |
-| 文件路径 | 正文中的路径或完整代码 span，可带位置：`` `crates/x/y.rs:10-20` ``、`src/a.ts#L4`、`./b.md:3:7` | 带链接的 `path` span：`span.sf-t-path.sf-link[data-href]`（目录 `.dir` 和位置 `.ln` 呈低调样式，文件名为粗体），像路径 `href` 一样在对应行打开文件。仅可识别为文件的文本才会链接：需要分隔符或位置，以及扩展名（`src/a.rs`、`keys.rs:12`；不会匹配 `ui.now`、`and/or`、`styles/*.css`）。Markdown 链接中的文本仍属于该链接 |
-| Nerd 图标 | 私用区码点 | `icon` spans（参见 [Span 样式 token](#span-样式-token)） |
+| 颜色色样 | 行内代码中的十六进制颜色 | 在其前显示 `span.chip` 颜色 chip |
+| 文件路径 | 正文中的路径或完整行内代码，可带位置：`` `crates/x/y.rs:10-20` ``、`src/a.ts#L4`、`./b.md:3:7` | 带链接的 `path` 文本片段：`span.sf-t-path.sf-link[data-href]`（目录 `.dir` 和位置 `.ln` 呈低调样式，文件名为粗体），像路径 `href` 一样在对应行打开文件。仅可识别为文件的文本才会链接：需要分隔符或位置，以及扩展名（`src/a.rs`、`keys.rs:12`；不会匹配 `ui.now`、`and/or`、`styles/*.css`）。Markdown 链接中的文本仍属于该链接 |
+| Nerd 图标 | 私用区码点 | `icon` 文本片段（参见 [文本片段样式标记](#span-样式-token)） |
 
-正文（段落、标题、列表项、单元格中的文本）会经由与 `text` 相同的 span 路径绘制。
+正文（段落、标题、列表项、单元格中的文本）会经由与 `text` 相同的文本片段路径绘制。
 
 **思考正文。** 直接位于思考区段下的 `md` 会把各块绘制成沿一条线排列的步骤（`div.sf-md.sf-rail > div.sf-step`，每个步骤在线上对应一个圆点）。只含一段粗体文字的段落（`**Checking the cache**`）开启一个步骤，后续段落是该步骤的正文；其他段落各自构成一个步骤；列表、代码或表格并入前一个步骤。以“Still ”开头的段落会省略这个前缀，并将紧随其后的字母大写（“Still writing the parser…”显示为“Writing the parser…”）。连续重复的步骤只显示一次：标题相同，或忽略末尾的 `.` 或 `…` 后段落相同，就视为重复，不论是否带“Still ”。步骤标题后会显示环形加载指示器和小号的重复次数（`span.sf-step-rep`）；如果思考内容还在流式传入，且这是最新步骤，指示器就会旋转。流式接收期间，所有步骤都保持展开（`.sf-step-open`），这样内容只会随写入而增长。接收完成后，所有步骤再保持展开 0.8 秒，随后仅最新步骤保持展开，较早的步骤折叠到只显示标题，行数上限由 Tern 的 *Thought lines* 设置决定（默认一行）。点击步骤标题，或在标题上按 Enter 或 Space，可展开或折叠步骤；查找会展开包含匹配项的步骤。展开或折叠时，高度会在四分之一秒内平滑变化；开启减少动态效果后则没有动画。
 
@@ -457,7 +457,7 @@ return { main = ui.col({ doc }) }
 
 **阅读。** 不在编辑状态时，文档文本和其他 surface 文本一样可以选中，用复制快捷键即可复制选区；按键照常传给程序。mermaid 围栏和 `md` 节点中一样显示为图表（带有 Source 切换按钮和 Copy 按钮）；编辑时显示源代码。
 
-**编辑**（`edit: true`）。双击即可用 Tern 的富文本 Markdown 编辑器就地编辑，插入光标位于双击处（添加 `.editing`，发出 `editing` 事件），不会先选中单词。编辑期间，文档像聊天中获得焦点的网页一样接收键盘输入：可输入文字、使用方向键、⌫ 和 Enter、撤销和重做、全选、复制、剪切、粘贴（Tern 的 Paste 也会粘贴到文档中）、使用输入法组合输入，以及使用编辑器的格式设置按键组合。按 Escape 会结束编辑，该按键不会传给程序；在文档外按下鼠标也一样。Tern 自身的按键组合（命令面板、标签页）仍然有效。暂停输入 300 ms 后，Tern 会通过 `change` 事件将修改后的完整源文本发给程序；结束编辑时则立即发送。
+**编辑**（`edit: true`）。双击即可用 Tern 的富文本 Markdown 编辑器就地编辑，插入光标位于双击处（添加 `.editing`，发出 `editing` 事件），不会先选中单词。编辑期间，文档像聊天中获得焦点的网页一样接收键盘输入：可输入文字、使用方向键、⌫ 和 Enter、撤销和重做、全选、复制、剪切、粘贴（Tern 的 Paste 也会粘贴到文档中）、使用输入法组合输入，以及使用编辑器的格式设置按键组合（chord）。按 Escape 会结束编辑，该按键不会传给程序；在文档外按下鼠标也一样。Tern 自身的按键组合（命令面板、标签页）仍然有效。暂停输入 300 ms 后，Tern 会通过 `change` 事件将修改后的完整源文本发给程序；结束编辑时则立即发送。
 
 **评论**（`comment: true`）。非空选区保持不变 300 ms 后，选区上方会出现一个带 Comment 按钮的小型玻璃质感气泡。点击 Comment 会在页边与选区所在行对齐的位置打开草稿卡片，输入框自动获得焦点（Enter 保存，⇧Enter 换行，Esc 取消）；撰写草稿期间，选区带有底色。保存时会发送 `comment` 事件，草稿仍留在原处并淡化显示，直到 `comments` 中出现 `quote` 和 `at` 都与之相同的评论，草稿才会变成这条评论。`comments` 中的每条评论都会给引用的文本加上底色（使用 `--ink-pen`，没有时用 `--warn`），并在文档右侧 240 px 宽的页边显示一张卡片。卡片顶部与引文第一行顶部对齐，必要时向下移到上一张卡片下方 8 px 处。点击带底色的引文会激活对应卡片，点击卡片也会激活对应引文（两者都带有 `.active`，引文底色加深）；激活的卡片保持与原行对齐，其他卡片为它让出位置。点击卡片上的评论文字可在输入框中编辑（按 Enter 发送带评论 ID 的 `comment` 事件）；点击悬停时出现的 × 会发送 `uncomment`。如果正文中已找不到引文，评论就会失去关联：卡片排在页边最前面，淡化显示（`.orphan`），正文中没有对应的底色。
 
@@ -556,7 +556,7 @@ return {
 
 **渐变洗色。**标记的 `wash`（数字列表）会沿与 `heat` 相同的十级琥珀到红色渐变为行着色；每个值都是限制在 0–1 范围内的分数（非数字值按 0 处理）。单个值会为整行统一着色；多个值会从左至右渐变，并在各值间均匀分布色标，因此一行可并列显示两个评分器的结果。它会替代 `heat` 的纯色洗色以及该行 tone 的底色；`heat` 仍会设置概览条和折叠行 sparkline 中的行条。空列表不绘制任何内容；所有分数均为 0 时，即使设置了 `heat`，行也保持原样。标记带有 `wash` 但没有 `tone` 时，不绘制 tone 条。
 
-**折叠。**每个 `folds`（`from`/`to`，表示行号栏中的首末行号）都会将其中各行绘制为一行（`.sf-fold`）：显示代码字体的 `label`（默认是 `… [lines {from}-{to}]`；单行时为 `… [line {from}]`）、折叠行标记 `heat` 的迷你图，随后是 `note`（字符串或 spans）。点击折叠行会在原位展开，并在标题行（`.sf-fold.open`）下方绘制各行及其标记（标记仅在展开后生效）；标题行先显示行号，如果给定了 `label`，则随后显示该标签。再次点击标题行可重新折叠（聚焦折叠行后按 Enter 或 Space 也可切换）；展开折叠区域中绘制的行带有 `.folded`（已关闭的折叠区域不绘制其中的行）。折叠区域内有查找匹配时会自动展开。Tern 会按首行号跨 `text` 或 `folds` 更新保留每个折叠区域的展开状态；`open = true` 只会展开此前未绘制过的折叠区域（此前未有折叠区域以该行开头）。与之前的折叠区域重叠或超出文本范围的折叠区域会被丢弃。`tone = "error"` 会给行着色；任何 tone 都会给说明文字着色。`hovercard` 是指针停留在折叠行时显示为卡片的节点树，与通用 [`hovercard`](index.md) prop 相同。
+**折叠。**每个 `folds`（`from`/`to`，表示行号栏中的首末行号）都会将其中各行绘制为一行（`.sf-fold`）：显示代码字体的 `label`（默认是 `… [lines {from}-{to}]`；单行时为 `… [line {from}]`）、折叠行标记 `heat` 的迷你图，随后是 `note`（字符串或文本片段）。点击折叠行会在原位展开，并在标题行（`.sf-fold.open`）下方绘制各行及其标记（标记仅在展开后生效）；标题行先显示行号，如果给定了 `label`，则随后显示该标签。再次点击标题行可重新折叠（聚焦折叠行后按 Enter 或 Space 也可切换）；展开折叠区域中绘制的行带有 `.folded`（已关闭的折叠区域不绘制其中的行）。折叠区域内有查找匹配时会自动展开。Tern 会按首行号跨 `text` 或 `folds` 更新保留每个折叠区域的展开状态；`open = true` 只会展开此前未绘制过的折叠区域（此前未有折叠区域以该行开头）。与之前的折叠区域重叠或超出文本范围的折叠区域会被丢弃。`tone = "error"` 会给行着色；任何 tone 都会给说明文字着色。`hovercard` 是指针停留在折叠行时显示为卡片的节点树，与通用 [`hovercard`](index.md) prop 相同。
 
 **概览。**`overview = true` 会在行上方绘制一条概览带（`.sf-code-map`）：每行一个条形，其高度对应该行标记的 `heat`、颜色对应标记的 tone；其下方显示覆盖折叠区域以外行的带状区域；并显示跟随滚动的当前视口行范围括号。点击或拖动概览带会滚动代码块至对应行。
 

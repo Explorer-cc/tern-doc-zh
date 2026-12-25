@@ -7,7 +7,8 @@
 - 完整翻译页面标题、段落、列表、表格、提示、图注和页面内说明；不删节、不摘要、不新增上游没有的产品行为。
 - 保持上游章节层级、顺序、表格行列、HTML/Markdown 结构和示例数量。保留页面已有 frontmatter 并仅翻译面向读者的文案。
 - 保持所有 fenced code、命令、输出、API 符号、类型、配置键、文件名/路径、快捷键、协议报文、产品/库名称和 URL 原样；不翻译可复制执行的代码和数据。
-- 技术词语首次出现时可补充英文原词，后续遵循下表；新增术语先更新本规范再继续翻译。
+- 每页正文首次介绍重要专名或概念时，写作“中文（英文原词）”，例如“同步（sync）”“钩子（hook）”“工作线程（worker）”。后文只用统一译名。按该页主题选择需要标注的词，不给每个普通名词、标题、导航项或重复引用加括注。
+- 英文用原词或单数原形，保留专名大小写。先核对语境：同步状态的 `sync` 不同于同步调用的 `synchronous`。产品名、协议名、实际界面标签、报错原文和代码中的标识符保留原样，不在其中插入译注。
 - 以「你」称呼读者，中文表达自然、准确、简练。保留原文的限制条件、时序、权限、安全警告和错误语义，不弱化程度。
 
 ## Tern 术语表
@@ -16,18 +17,22 @@
 | --- | --- | --- |
 | Tern | Tern | 产品名，不翻译 |
 | plugin | 插件 | Tern 扩展包 |
-| Host half / host context | Host 端 / host 上下文 | 保留 Host 大写以对应运行上下文 |
-| Window half / window context | Window 端 / window 上下文 | 保留 Window 大写以对应运行上下文 |
+| Host half / host context | Host 端 / Host 上下文 | 插件中与窗格一起运行的部分；`"host"` 保持小写 |
+| Window half / window context | Window 端 / Window 上下文 | 插件中在窗口内运行的部分；`"window"` 保持小写 |
 | pane | 窗格 | Tern 的终端窗格 |
 | block | 块 | Tern 插件定义的 pane/block 概念；API 符号 `block` 不翻译 |
-| command lens | 命令 Lens（命令透镜） | 首次可加英文，之后统一“命令 Lens” |
-| lens | Lens / 透镜 | API、ID 和类型名保留 Lens；一般叙述可用“透镜” |
+| command lens | 命令 Lens | 首次介绍写“命令 Lens（command lens）” |
+| lens | Lens | 单独指该概念时保留 Lens |
 | view | 视图 | 与 Tern 的 UI view 一致 |
 | node | 节点 | Surface/Elements 树中的节点 |
 | element | 元素 | Element kind 与 HTML element 语境按上下文翻译 |
-| surface | surface（界面表面） | 协议术语保留 surface；一般 UI 描述可译“界面” |
+| surface | 界面表面（surface） | 介绍概念后，协议正文沿用 surface；一般 UI 描述可译“界面” |
 | Surface Protocol / TSP | Surface Protocol / TSP | 协议专名不翻译，首次可说明“原生界面协议” |
-| manifest | manifest（清单） | 文件名/字段不翻译，概念说明用“清单” |
+| manifest | 清单 | 首次介绍写“清单（manifest）”；文件名和字段不翻译 |
+| sync | 同步 | 状态或数据同步；同步调用与异步调用按 synchronous / asynchronous 区分 |
+| chrome | 窗口外观 | 指窗格周围的窗口界面，不指 Chrome 浏览器；保留 `tern.chrome` |
+| badge | 徽标 | 指界面元素；保留 `badge` |
+| overlay | 覆盖层 | 保留 `overlay` 元素名 |
 | session daemon | 会话守护进程 | 不与用户会话混淆 |
 | session | 会话 | Tern 会话 |
 | shell integration | Shell 集成 | Shell 保持英文 |
@@ -51,16 +56,17 @@
 | split button | 分离式按钮 | 沿用输入页 split 变体的用语，与 joined 连体按钮区分 |
 | action | 操作 | 按键映射可运行的名称；命令是其中的子集 |
 | budget | 预算 | 一次 Lua 调用的时间上限；超出称“预算超限” |
-| hook | 钩子 | 进入 Lua 的一次调用的名称，如 `pods.view`、`timer`；行文不保留英文 hook |
+| hook | 钩子 | 进入 Lua 的一次调用的名称，如 `pods.view`、`timer`；报错中的 `hook` 原样保留 |
 | catalog | 目录 | 主机构建并发送给窗口的插件数据；与文件系统的“目录”按上下文区分 |
 | claim | 认领 | Lens 接管命令行的声明式决定；叙述动作时可用“接管” |
 | replica | 副本 | 窗格屏幕的一份拷贝 |
 | rehydration | 重新水合 | 重建 Lens 块丢失的状态 |
-| worker | 工作线程 | 运行插件 Host 端的线程；行文不保留英文 worker |
+| worker | 工作线程 / 任务执行者 | 插件 Host 端用“工作线程”；`agent` 行可表示子智能体、CI 执行器或爬虫等，用“任务执行者”，不限定为线程 |
 | effect | 副作用 | Host 端经 `cx` 向窗口提出的请求（`toast`、`open`、`copy`）；泛指的视觉效果仍写“效果” |
-| formatter | 格式化器 | 计算 chrome 文本的纯窗口函数 |
+| formatter | 格式化器 | 计算窗口外观文本的纯函数 |
 | spawn filter | `spawn` 过滤器 | 事件名保留代码格式；不写“启动过滤器” |
-| host | 主机 / Host 端 | 机器意义写“主机”；插件运行的一侧写“Host 端”；事件族写“Host 事件”；`"host"` 上下文名保持小写 |
+| spawn spec / SpawnSpec | 启动规格 | 指 `spawn` 过滤器接收和返回的表，类型名保留 `SpawnSpec` |
+| host | 主机 / Host 端 | 机器写“主机”，插件运行的一侧写“Host 端”，事件族写“Host 事件”；ConPTY 的 host 指宿主进程 |
 | half | 部分 | 插件的两个部分；具体指一半时写 Host 端 / Window 端 |
 | plugins folder | 插件文件夹 | `<config>/plugins/`；不写“plugins 文件夹” |
 | data folder | 数据文件夹 | `<state>/plugin-data/<id>/` |
@@ -82,7 +88,7 @@
 
 术语表页（`reference/glossary.md`）的术语列写作“中文（English）”，按英文原词排序；站内没有定型中文译名的术语行只保留英文。
 
-站内既有译法尚未全部统一，新增或修改译文时按上表书写。仍是少数写法的有：英文 hook（`reference/errors.md`、`guides/debugging.md`、`guides/io.md` 等 9 个页面）、英文 worker（`guides/blocks.md`、`guides/lenses.md` 等 6 个页面）、作为 `cx` 请求的“效果”（`guides/hooks.md`、`concepts/architecture.md`）、“启动过滤器”（`reference/events.md`）、“plugins 文件夹”（`concepts/packages.md`、`guides/distribution.md`），以及机器意义的小写 host（`concepts/architecture.md` 等 18 个页面）。
+修改页名时同步修改指向该页的链接文字。修改章节标题时，用 `{#原锚点}` 保留原有链接目标；锚点中的旧译法不属于正文，不要批量替换。
 
 ## 审校
 

@@ -1,6 +1,6 @@
 # 命令行
 
-`tern plugin` 管理此机器插件文件夹中的包，并要求会话守护进程重新加载它们。它只处理文件和正在运行的守护进程；绝不会运行插件 Lua 本身。iOS 没有命令行：请改为将包复制到“文件”App 的 Tern › Plugins 文件夹。
+`tern plugin` 管理本机插件文件夹（plugins folder）中的包，并要求会话守护进程（session daemon）重新加载它们。它只处理文件和正在运行的守护进程；绝不会运行插件 Lua 本身。iOS 没有命令行：请改为将包复制到“文件”App 的 Tern › Plugins 文件夹。
 
 `tern docs` 可在命令行中直接输出本书内容，无需联网或使用浏览器。详见下文的 [`tern docs`](#tern-docs)。
 
@@ -35,7 +35,7 @@ tern plugin --help
 | 代码 | 条件 |
 | --- | --- |
 | `0` | 成功，包括变更动词的后续重新加载报告问题的情况 |
-| `1` | 动词失败（消息输出到标准错误）；当新插件清单中有 Failed 插件或存在问题时，`reload` 也以 1 退出 |
+| `1` | 动词失败（消息输出到标准错误）；当更新后的插件目录（catalog）中有 Failed 插件或存在问题时，`reload` 也以 1 退出 |
 | `2` | 用法错误：未知标志、缺少或多出词语。消息后会附上用法文本 |
 | `124` | 守护进程在 60 秒内未响应 `reload` |
 
@@ -43,7 +43,7 @@ tern plugin --help
 
 ### 变更后重新加载
 
-`install`、`remove`、`link` 和 `unlink` 会更改插件文件夹，然后要求守护进程重新加载每个插件，并等待新插件清单最多 60 秒。它们在各自输出行之后打印的内容如下：
+`install`、`remove`、`link` 和 `unlink` 会更改插件文件夹，然后要求守护进程重新加载每个插件，并等待更新后的插件目录，最多等 60 秒。它们在各自输出行之后打印的内容如下：
 
 | 结果 | 文本模式（标准输出） | `--json`（标准错误） |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ tern plugin --help
 
 ## `tern plugin list`
 
-打印正在运行的守护进程在命令连接时的插件清单：每个已安装插件及其状态，然后是文件夹问题。若没有守护进程，它会直接读取插件文件夹和设置，不运行任何 Lua：设置允许的每个有效包状态均为 `ready`。某个 Window 入口若加载失败，此处绝不会显示为失败，因为 Host 的插件清单不知道该情况。
+打印正在运行的守护进程在命令连接时的插件目录：每个已安装插件及其状态，然后是文件夹问题。若没有守护进程，它会直接读取插件文件夹和设置，不运行任何 Lua：设置允许的每个有效包状态均为 `ready`。即使 Window 端入口加载失败，这里也不会显示失败，因为主机的插件目录不记录这种情况。
 
 文本输出：每个插件一行，然后每个问题一行：
 
@@ -69,15 +69,15 @@ problem /Users/me/Library/Application Support/Tern/plugins/broken: no plugin.tom
 
 | 部分 | 含义 |
 | --- | --- |
-| `ID VERSION NAME` | 来自 manifest |
+| `ID VERSION NAME` | 来自清单（manifest） |
 | `— N blocks, M lenses` | `[[blocks]]` 和 `[[lenses]]` 的计数 |
-| `, window` | manifest 包含 `window` 条目时出现 |
-| 状态（两个空格之后） | `ready`、`disabled` 或 `failed: ` 加错误的第一行；若 ready 插件的 host 端钩子因超出预算运行而暂停，则会附加 `, paused over budget: ` 和钩子名称（`ready, paused over budget: timer`） |
+| `, window` | 清单包含 `window` 入口时出现 |
+| 状态（两个空格之后） | `ready`、`disabled` 或 `failed: ` 加错误的第一行；若 ready 插件的 Host 端钩子因预算超限而暂停，则会附加 `, paused over budget: ` 和钩子名称（`ready, paused over budget: timer`） |
 | `problem DIR: ERROR` | 无法用作插件的文件夹条目 |
 
 文件夹为空时会打印 `no plugins`。退出码为 0。
 
-`--json` 会打印插件清单：
+`--json` 会打印插件目录：
 
 ```json
 {
@@ -107,19 +107,19 @@ problem /Users/me/Library/Application Support/Tern/plugins/broken: no plugin.tom
 | --- | --- |
 | `plugins[]` | 已安装插件，按 id 排序 |
 | `.icon`、`.blocks[].icon` | 解析后的图标名称（未知时为 `puzzle`） |
-| `.css` | 拼接后的 manifest `styles` |
-| `.lenses[].patterns` | manifest 的 `match` glob |
-| `.host`、`.window` | 对应条目是否存在 |
+| `.css` | 清单中 `styles` 指定的样式拼接后的内容 |
+| `.lenses[].patterns` | 清单中的 `match` glob |
+| `.host`、`.window` | 对应入口是否存在 |
 | `.status` | `"ready"`、`"disabled"` 或 `{"failed": "<full error>"}` |
-| `.paused` | 当前因运行超出预算而暂停的 host 端钩子；若没有则省略 |
+| `.paused` | 当前因预算超限而暂停的 Host 端钩子；若没有则省略 |
 | `problems[]` | 每个不可用文件夹条目对应的 `{dir, error}` |
 | `jit` | 守护进程是否以本机代码生成运行 Luau；无守护进程时始终为 `false` |
 
 ## `tern plugin reload`
 
-要求守护进程重新读取 `settings.json` 和插件文件夹，并重新加载每个插件；若提供了 `ID`，则只重新加载该插件，然后像 `list` 一样打印新的插件清单。此机器上的窗口也会以相同方式重新加载：全部 Window 端，或仅重新加载 `ID` 的 Window 端。重新加载插件中正在运行的块会从上次保存的状态重新启动；其他插件保持运行，不受影响。早于此版本的守护进程即使提供了 `ID`，也会重新加载每个插件。参见[生命周期与重新加载](../concepts/lifecycle.md#重新加载)。
+要求守护进程重新读取 `settings.json` 和插件文件夹，并重新加载每个插件；若提供了 `ID`，则只重新加载该插件，然后像 `list` 一样打印新的插件目录。此机器上的窗口也会以相同方式重新加载：全部 Window 端，或仅重新加载 `ID` 的 Window 端。重新加载插件中正在运行的块会从上次保存的状态重新启动；其他插件保持运行，不受影响。早于此版本的守护进程即使提供了 `ID`，也会重新加载每个插件。参见[生命周期与重新加载](../concepts/lifecycle.md#重新加载)。
 
-若有插件处于 Failed 状态或文件夹存在问题，则打印插件清单后以 1 退出；这样脚本和 CI 可以检查包：
+若有插件处于 Failed 状态或文件夹存在问题，则打印插件目录后以 1 退出；这样脚本和 CI 可以检查包：
 
 ```sh
 tern plugin link . && tern plugin reload
@@ -144,11 +144,11 @@ tern plugin install github.com/stencil-hq/tern-sdk/plugins/examples/jsonx
 tern plugin install https://example.com/me/tern-k8s.git --force
 ```
 
-将包复制到插件文件夹中的 `<plugins>/<id>`，并以 manifest id 命名，然后重新加载。
+将包复制到插件文件夹中的 `<plugins>/<id>`，并以清单中的 id 命名，然后重新加载。
 
 若 `SRC` 以 `https://`、`http://`、`git@` 或 `ssh://` 开头，或格式为 `github.com/OWNER/REPO[/PATH]`（会克隆 `https://github.com/OWNER/REPO`，包位于其 `PATH` 目录），则 `SRC` 是 git 源。使用 `http://` URL 安装时会收到警告：插件以你的权限运行，而网络上的任何人都能篡改通过明文 HTTP 获取的内容。Git 源会通过 `git clone --depth 1 --quiet` 克隆到临时目录，并设置 `GIT_TERMINAL_PROMPT=0`，因此私有仓库会直接失败，而不会提示输入密码。其他内容都视为本地目录，相对于当前目录；前导 `~` 或 `~/` 表示主目录（因此带引号的 `~/src/plugin`，或在 Preferences（偏好设置）中输入的路径，都可正常使用）。包必须位于源目录或 `PATH` 的根目录。
 
-复制任何内容之前，会使用加载器自身的检查来验证源：manifest 通过所有[文本规则](manifest.md#如何读取-manifest)，其中列出的条目均存在，且其中列出的样式表可读取并符合大小限制。复制时会跟随符号链接、排除 `.git` 和 `.tern-origin.json`，先暂存到加载器会跳过的点号命名同级目录，再重命名到目标位置；替换已有副本时，会先将旧副本移到一旁，若重命名失败则将其放回。从 Git 安装的副本会有一份 `.tern-origin.json` 文件，记录其来源：`url`（仓库地址，去掉 `https://` URL 中携带的用户名或令牌）、`path`（包在仓库中的目录，如有）和 `commit`（所安装提交的完整 id）。
+复制任何内容之前，会使用加载器自身的检查来验证源：清单须通过所有[文本规则](manifest.md#如何读取-manifest)，其中列出的入口均存在，且其中列出的样式表可读取并符合大小限制。复制时会跟随符号链接、排除 `.git` 和 `.tern-origin.json`，先暂存到加载器会跳过的点号命名同级目录，再重命名到目标位置；替换已有副本时，会先将旧副本移到一旁，若重命名失败则将其放回。从 Git 安装的副本会有一份 `.tern-origin.json` 文件，记录其来源：`url`（仓库地址，去掉 `https://` URL 中携带的用户名或令牌）、`path`（包在仓库中的目录，如有）和 `commit`（所安装提交的完整 id）。
 
 | 标志 | 含义 |
 | --- | --- |
@@ -162,10 +162,10 @@ tern plugin install https://example.com/me/tern-k8s.git --force
 | `ID is linked (DIR); use unlink first` | 此 id 是已链接的包；`--force` 绝不会替换链接 |
 | `no directory SRC: <io error>` | 本地源不存在 |
 | `SRC is not a directory` | 本地源是文件 |
-| `DIR is not a plugin: no plugin.toml` | 源的根目录中没有 manifest |
-| `DIR is not a plugin: <manifest message>` | 某条 [manifest 规则](manifest.md)失败，或 `plugin.toml is larger than 64 KiB` |
-| `DIR is not a plugin: missing entry FILE` | manifest 中列出的条目不存在 |
-| `DIR is not a plugin: cannot read style FILE: <io error>` | manifest 中列出的样式表不存在或不可读 |
+| `DIR is not a plugin: no plugin.toml` | 源的根目录中没有清单 |
+| `DIR is not a plugin: <manifest message>` | 违反了某条[清单规则](manifest.md)，或 `plugin.toml is larger than 64 KiB` |
+| `DIR is not a plugin: missing entry FILE` | 清单中列出的入口不存在 |
+| `DIR is not a plugin: cannot read style FILE: <io error>` | 清单中列出的样式表不存在或不可读 |
 | `DIR is not a plugin: styles are larger than 256 KiB` | 样式表总大小超过限制 |
 | `installing from git needs git` | `git` 不在 `PATH` 中 |
 | `git clone URL failed: <git's stderr>` | 克隆失败 |
@@ -174,7 +174,7 @@ tern plugin install https://example.com/me/tern-k8s.git --force
 
 ## `tern plugin remove`
 
-删除 manifest id 为 `ID` 的已安装包（其位于插件文件夹内的目录，无论该目录名称为何；若是符号链接，则只删除链接本身，不删除目标），然后重新加载。如果没有该 id 的有效包，则改为删除插件文件夹中名称恰好为 `ID` 的文件或文件夹，以清除损坏的包。
+删除清单中 id 为 `ID` 的已安装包（其位于插件文件夹内的目录，无论该目录名称为何；若是符号链接，则只删除链接本身，不删除目标），然后重新加载。如果没有该 id 的有效包，则改为删除插件文件夹中名称恰好为 `ID` 的文件或文件夹，以清除损坏的包。
 
 输出：`removed ID (DIR)`。`--json` 会打印 `{"removed": "<path>"}`。
 

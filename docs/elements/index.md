@@ -1,8 +1,8 @@
 # 元素
 
-视图由节点构成一棵树，每个节点都有一种 kind：`text`、`card`、`table`、`el` 等。Tern 会原生绘制每种 kind：负责布局节点、根据主题为其着色、添加动画并保存其视图状态；你的代码只需描述屏幕上要显示的内容。本部分介绍所有 kind：它们的 props、行为、发送的事件，以及样式表可以定位的元素和类。
+视图（view）是一棵由节点（node）组成的树。每个节点都有自己的类型（kind）：`text`、`card`、`table`、`el` 等。Tern 原生绘制各类节点，负责布局、根据主题配色、播放动画和保存视图状态；你的代码只需描述屏幕上要显示的内容。本部分逐一介绍各类节点的属性（prop）、行为、发出的事件，以及样式表可以选中的元素（element）和类。
 
-**构建视图之前，请阅读[设计视图](../guides/design.md)：** 了解该选用哪种 kind、应用使用的无衬线字体、按钮、可选择表格、面板标题、四种状态，以及哪些做法应该避免。遵循指南的视图无需 CSS，也能呈现出 Tern 自有视图的风格。
+**构建视图之前，请阅读[设计视图](../guides/design.md)：** 了解该选用哪种节点、应用使用的无衬线字体、按钮、可选择表格、面板标题、四种状态，以及哪些做法应该避免。遵循指南的视图无需 CSS，也能呈现出 Tern 自有视图的风格。
 
 ```lua
 type Node = {
@@ -12,7 +12,7 @@ type Node = {
 }
 ```
  
-`tern.ui` 提供常见 kind 的构建器（参见 [UI 构建器](../reference/ui.md)），而 `tern.ui.node(kind, props, children)` 可以构建任意 kind：
+`tern.ui` 提供常见节点类型的构建器（参见 [UI 构建器](../reference/ui.md)），而 `tern.ui.node(kind, props, children)` 可以构建任意类型的节点：
  
 ```lua
 local ui = tern.ui
@@ -34,12 +34,12 @@ ui.col({
  
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-index-overview.light.png" srcset="../assets/figures/elements-index-overview.light.png 2x" alt="一张 Deploy 卡片，包含键值列表和进度条；一行内容包含 accent 徽章、绿色勾选图标、⌘ K 键帽和点状加载指示器；下方是带标签的分隔线和高亮的 Rust 代码片段">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-index-overview.dark.png" srcset="../assets/figures/elements-index-overview.dark.png 2x" alt="一张 Deploy 卡片，包含键值列表和进度条；一行内容包含 accent 徽章、绿色勾选图标、⌘ K 键帽和点状加载指示器；下方是带标签的分隔线和高亮的 Rust 代码片段">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-index-overview.light.png" srcset="../assets/figures/elements-index-overview.light.png 2x" alt="一张 Deploy 卡片，包含键值列表和进度条；一行内容包含 accent 徽标、绿色勾选图标、⌘ K 键帽和点状加载指示器；下方是带标签的分隔线和高亮的 Rust 代码片段">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-index-overview.dark.png" srcset="../assets/figures/elements-index-overview.dark.png 2x" alt="一张 Deploy 卡片，包含键值列表和进度条；一行内容包含 accent 徽标、绿色勾选图标、⌘ K 键帽和点状加载指示器；下方是带标签的分隔线和高亮的 Rust 代码片段">
 <figcaption>一次构建器调用创建了 11 种 kind：col、card、kv、progress、row、badge、icon、kbd、spinner、rule 和 code。</figcaption>
 </figure>
 
-视图如何显示在屏幕上、块节点的 id 和 key 如何工作，以及事件如何返回，参见[构建视图](../guides/views.md)和[块](../guides/blocks.md)。非插件程序可通过 [Surface Protocol](../protocol/index.md) 发送相同的节点。如何为这些页面所述内容设置样式，参见[设置视图样式](../styles/index.md)。
+视图如何显示在屏幕上、块节点的 id 和 key 如何工作，以及事件如何返回，参见[构建视图](../guides/views.md)和[块](../guides/blocks.md)。非插件程序可通过 [Surface Protocol](../protocol/index.md) 发送相同的节点。如何为这些页面所述内容设置样式，参见[为视图设置样式](../styles/index.md)。
 
 ## 所有 kind
 
@@ -54,7 +54,7 @@ ui.col({
 | `split` | [布局](layout.md#split) | `node` | 窗格按顺序排列 | 窗格并排或堆叠；用户可拖动它们之间的控点调整大小 |
 | `scroll` | [布局](layout.md#scroll) | `node` | 按顺序 | 在边界内滚动显示子节点的容器；可选择保持滚动到末尾（日志、聊天） |
 | `empty` | [布局](layout.md#empty) | `node` | 操作按顺序排列 | 空状态：图标、标题、一行弱化文字，以及用于填充内容的操作 |
-| `text` | [文本与代码](text.md#text) | `text`、`overflow` | 无 | 带样式的 span，可换行或截断，也可选择标注来源 |
+| `text` | [文本与代码](text.md#text) | `text`、`overflow` | 无 | 带样式的文本片段（span），可换行或截断，也可选择标注来源 |
 | `md` | [文本与代码](text.md#md) | `md` | 无 | Markdown |
 | `doc` | [文本与代码](text.md#doc) | `node` | 无 | Markdown 文档，用户可阅读、就地编辑并在页边添加批注 |
 | `code` | [文本与代码](text.md#code) | `code` | 无 | 高亮代码，可选择显示行号 |
@@ -65,7 +65,7 @@ ui.col({
 | `math` | [文本与代码](text.md#math) | `node` | 无 | TeX 数学公式 |
 | `kv` | [数据](data.md#kv) | `kv` | 无 | 对齐的键值列表 |
 | `stats` | [数据](data.md#stats) | `stats` | 无 | 平铺的统计卡条：标签、值和次级说明 |
-| `table` | [数据](data.md#table) | `table` | 无 | 表格，支持按优先级隐藏列、可排序表头、可选择或多选的行及选择栏；单元格可显示文本、徽章、按钮、迷你图和仪表 |
+| `table` | [数据](data.md#table) | `table` | 无 | 表格，支持按优先级隐藏列、可排序表头、可选择或多选的行及选择栏；单元格可显示文本、徽标、按钮、迷你图和仪表 |
 | `tree` | [数据](data.md#tree) | `tree`、`parse.json_tree` | 无 | 可展开的树 |
 | `json` | [数据](data.md#json) | `node` | 无 | 可折叠树形结构中的 JSON 值 |
 | `badge` | [数据](data.md#badge) | `badge` | 无 | 药丸形徽标 |
@@ -77,7 +77,7 @@ ui.col({
 | `media` | [数据](data.md#media) | `node` | 无 | 在 Tern 媒体查看器中按路径（或 git 修订版本）显示文件 |
 | `web` | [数据](data.md#web) | `node` | 无 | 在会话记录中按地址显示实时网页 |
 | `carousel` | [数据](data.md#carousel) | `node` | 幻灯片按顺序排列，一次显示一张 | 在轨道上横向滑动的幻灯片：可显示预览和计数器、箭头和圆点，或胶片条 |
-| `attachment` | [数据](data.md#attachment) | `node` | 无 | 文件徽标、缩略图，或带上传进度、错误状态和操作的编辑器药丸 |
+| `attachment` | [数据](data.md#attachment) | `node` | 无 | 文件徽标、缩略图，或带上传进度、错误状态和操作的消息输入框胶囊 |
 | `list` | [列表、菜单与导航](lists.md#list) | `list` | 其 `item` | 可选择列表 |
 | `item` | [列表、菜单与导航](lists.md#item) | `list` | 无 | 单个列表行 |
 | `tabs` | [列表、菜单与导航](lists.md#tabs) | `node` | 无 | 带下划线或分段式标签栏 |
@@ -87,15 +87,15 @@ ui.col({
 | `nav` | [列表、菜单与导航](lists.md#nav) | `node` | 无 | 导航药丸或链接；含子项的项目会打开菜单或丰富面板 |
 | `breadcrumb` | [列表、菜单与导航](lists.md#breadcrumb) | `node` | 无 | 从根到当前位置的轨迹：带图标的尖括号分隔项，或路径；较长的中间部分会折叠到“…”菜单中 |
 | `pager` | [列表、菜单与导航](lists.md#pager) | `node` | 无 | 分页：带箭头的范围、编号页面或“显示更多”行 |
-| `spinner` | [进度与动效](motion.md#spinner) | `node` | 无 | 活动指示器 |
-| `shimmer` | [进度与动效](motion.md#shimmer) | `node` | 无 | 带流光效果的标签 |
-| `skeleton` | [进度与动效](motion.md#skeleton) | `node` | 无 | 内容加载期间显示的占位图形（线条、头像、行、方块或块） |
-| `elapsed` | [进度与动效](motion.md#elapsed) | `node` | 无 | 实时计时器 |
-| `rate` | [进度与动效](motion.md#rate) | `node` | 无 | 在更新之间平滑变化的数字 |
-| `progress` | [进度与动效](motion.md#progress) | `progress` | 无 | 进度条 |
-| `meter` | [进度与动效](motion.md#meter) | `meter`、`test_summary` | 无 | 以条形、圆环或网格显示的值 |
-| `chart` | [进度与动效](motion.md#chart) | `bars`、`spark` | 无 | 柱状图、迷你图、热力图、随时间变化的折线图或面积图（单系列或多系列），或份额环形图 |
-| `effort` | [进度与动效](motion.md#effort) | `node` | 无 | 思考强度符号 |
+| `spinner` | [进度与动态效果](motion.md#spinner) | `node` | 无 | 加载指示器 |
+| `shimmer` | [进度与动态效果](motion.md#shimmer) | `node` | 无 | 带流光效果的标签 |
+| `skeleton` | [进度与动态效果](motion.md#skeleton) | `node` | 无 | 内容加载期间显示的占位图形（线条、头像、行、方块或块） |
+| `elapsed` | [进度与动态效果](motion.md#elapsed) | `node` | 无 | 实时计时器 |
+| `rate` | [进度与动态效果](motion.md#rate) | `node` | 无 | 在更新之间平滑变化的数字 |
+| `progress` | [进度与动态效果](motion.md#progress) | `progress` | 无 | 进度条 |
+| `meter` | [进度与动态效果](motion.md#meter) | `meter`、`test_summary` | 无 | 以条形、圆环或网格显示的值 |
+| `chart` | [进度与动态效果](motion.md#chart) | `bars`、`spark` | 无 | 柱状图、迷你图、热力图、随时间变化的折线图或面积图（单系列或多系列），或份额环形图 |
+| `effort` | [进度与动态效果](motion.md#effort) | `node` | 无 | 思考强度符号 |
 | `editor` | [输入与按钮](input.md#editor) | `node` | 无 | 带光标的多行文本框 |
 | `input` | [输入与按钮](input.md#input) | `node` | 无 | 单行文本框，可为纯文本或带边框，也可带图标、键帽、清除 ×、附加凹槽、按钮和步进器 |
 | `button` | [输入与按钮](input.md#button) | `button` | 无 | 按钮：标签、图标、键帽、变体和尺寸 |
@@ -107,25 +107,25 @@ ui.col({
 | `calendar` | [输入与按钮](input.md#calendar) | `node` | 无 | 月历网格，或在周条旁显示预设项，用于选择某天或日期范围 |
 | `date` | [输入与按钮](input.md#date) | `node` | 无 | 打开下方月历的日期字段 |
 | `field` | [输入与按钮](input.md#field) | `node` | 控件按顺序排列 | 带标签的表单行：标签、控件、帮助文本或错误信息 |
-| `status` | [状态栏、Toast 与浮层](chrome.md#status) | `node` | 其 `seg` | 状态栏条带 |
-| `seg` | [状态栏、Toast 与浮层](chrome.md#seg) | `node` | 按顺序排列在图标与文本之间 | 状态栏片段 |
-| `toast` | [状态栏、Toast 与浮层](chrome.md#toast) | `node` | 无 | 短暂提示 |
-| `overlay` | [状态栏、Toast 与浮层](chrome.md#overlay) | `node` | 由 overlay 放置 | `layer` 中的浮动面板、对话框、侧边页或底部抽屉，带标题和页脚栏 |
-| `tool` | [代理、聊天与任务 kind](work.md#tool) | `node` | 由 tool 放置 | 一次编码代理工具调用，或等待批准的工具调用 |
-| `agent` | [代理、聊天与任务 kind](work.md#agent) | `node` | 由 agent 放置 | 单个子代理行 |
-| `trace` | [代理、聊天与任务 kind](work.md#trace) | `node` | 与某行关联的内容显示在该行下方；其余内容作为正文 | 代理的步骤、思维链，或带来源的推理块 |
-| `checklist` | [代理、聊天与任务 kind](work.md#checklist) | `node` | 无 | 待办列表 |
-| `message` | [代理、聊天与任务 kind](work.md#message) | `node` | 其 `avatar` 子节点位于头像槽，其余内容作为正文 | 单条聊天消息：作者、时间、头像、正文、回应、悬停操作和状态行 |
-| `suggestions` | [代理、聊天与任务 kind](work.md#suggestions) | `node` | 无 | 以药丸、编号行或小卡片显示的建议提示；点击会为该项发送 `activate` |
-| `questions` | [代理、聊天与任务 kind](work.md#questions) | `node` | 问题的 `input` 以 `<id>.other` 为键 | 问卷：步骤、行内药丸或可折叠列表 |
-| `stacktrace` | [代理、聊天与任务 kind](work.md#stacktrace) | `node` | 无 | 错误及其堆栈帧：高亮应用帧、折叠库帧、帧中的代码 |
-| `block` | [代理、聊天与任务 kind](work.md#block) | Tern 自有 | 由 block 放置 | Shell 命令输出及其 Lens 视图 |
-| `prefs` | [代理、聊天与任务 kind](work.md#prefs) | `node` | 按 role 放置 | 设置页面或面板 |
+| `status` | [栏、提示与覆盖层](chrome.md#status) | `node` | 其 `seg` | 状态栏条带 |
+| `seg` | [栏、提示与覆盖层](chrome.md#seg) | `node` | 按顺序排列在图标与文本之间 | 状态栏片段 |
+| `toast` | [栏、提示与覆盖层](chrome.md#toast) | `node` | 无 | 短暂提示 |
+| `overlay` | [栏、提示与覆盖层](chrome.md#overlay) | `node` | 由覆盖层放置 | `layer` 中的浮动面板、对话框、侧边页或底部抽屉，带标题和页脚栏 |
+| `tool` | [智能体、聊天与任务类型](work.md#tool) | `node` | 由 tool 放置 | 一次编码智能体工具调用，或等待批准的工具调用 |
+| `agent` | [智能体、聊天与任务类型](work.md#agent) | `node` | 由 agent 放置 | 单个子智能体行 |
+| `trace` | [智能体、聊天与任务类型](work.md#trace) | `node` | 与某行关联的内容显示在该行下方；其余内容作为正文 | 智能体的步骤、思维链，或带来源的推理块 |
+| `checklist` | [智能体、聊天与任务类型](work.md#checklist) | `node` | 无 | 待办列表 |
+| `message` | [智能体、聊天与任务类型](work.md#message) | `node` | 其 `avatar` 子节点位于头像槽，其余内容作为正文 | 单条聊天消息：作者、时间、头像、正文、回应、悬停操作和状态行 |
+| `suggestions` | [智能体、聊天与任务类型](work.md#suggestions) | `node` | 无 | 以药丸、编号行或小卡片显示的建议提示；点击会为该项发送 `activate` |
+| `questions` | [智能体、聊天与任务类型](work.md#questions) | `node` | 问题的 `input` 以 `<id>.other` 为键 | 问卷：步骤、行内药丸或可折叠列表 |
+| `stacktrace` | [智能体、聊天与任务类型](work.md#stacktrace) | `node` | 无 | 错误及其堆栈帧：高亮应用帧、折叠库帧、帧中的代码 |
+| `block` | [智能体、聊天与任务类型](work.md#block) | Tern 自有 | 由 block 放置 | Shell 命令输出及其 Lens 视图 |
+| `prefs` | [智能体、聊天与任务类型](work.md#prefs) | `node` | 按 role 放置 | 设置页面或面板 |
 | `el` | [HTML 元素](el.md) | `el` | 按顺序排列（`input` 和 `hr` 无子节点） | 普通 HTML 元素，或复选框、单选框 |
 
 “按顺序”表示 Tern 会依次在节点内绘制子节点。“由……放置”表示该 kind 会决定每个子节点的位置，例如 card 会将标题子节点放在标题行中。标记为“无”的 kind 会忽略子节点。
 
-文本 kind（`text`、`md`、`code`、`ansi`、`math`、`editor`、`input`、`shimmer`、`el`）会将文本保存在 `text` prop 中。在块视图中，若 `text` prop 只在末尾增长，Tern 会将新增部分作为追加内容发送到 window，因此长输出的流式传输只需发送新字节（参见 [Host API](../reference/api-host.md#视图模型)）。
+文本 kind（`text`、`md`、`code`、`ansi`、`math`、`editor`、`input`、`shimmer`、`el`）会将文本保存在 `text` prop 中。在块视图中，若 `text` prop 只在末尾增长，Tern 会将新增部分作为追加内容发送到窗口，因此长输出的流式传输只需发送新字节（参见 [Host API](../reference/api-host.md#视图模型)）。
 
 ## 每个节点都可使用的 props
 
@@ -140,7 +140,7 @@ ui.col({
 | `tone` | `neutral`、`accent`、`info`、`success`、`warning`、`error`、`pending`、`muted`、`user` | 节点界面装饰的语义颜色（例如 card 的环形边框、badge 的药丸、spinner、progress 填充、list 行图标）。该值通过 `data-tone` 暴露，并将色调设为元素上的 `--tc`；其他值会被忽略 |
 | `hidden` | boolean | 保留已挂载的节点，但不进行布局（类 `sf-hidden`、`display: none`）。比移除后再重新添加更省资源 |
 | `mark` | `pick`、`drop` | 在节点上绘制临时选择标记，不改变其样式；通过 `data-mark` 暴露：`pick` 在节点左侧绘制强调色竖条，`drop` 则将其淡化。其他字符串只会设置该属性 |
-| `actions` | `{click?, dblclick?, menu?, hold?, outside?, swipe?}` | 指针操作：在节点外按下时触发 `outside`（停靠栏的消息输入框内除外；有 `modal` 浮层时，仅对该浮层内的节点生效，背景遮罩算作浮层外部）；`menu` 列出右键菜单提供的操作，未列出 `copy` 时末尾会添加 Copy（用 `{ id = "copy", hidden = true }` 可将其隐藏）；`hold` 列出手机上长按时提供的操作（条目与 `menu` 相同，桌面端忽略）。参见[操作与事件](../guides/views.md#操作与事件)。有单击或双击操作的节点会获得 `sf-act` 类和手形光标。双击设有 `dblclick` 操作的节点会执行该操作，不会选中指针下的单词（内部文本框保留自己的双击行为）。`swipe`（`{left?, right?, up?, down?}`）允许用指针朝某一侧甩出节点，发送该方向的操作（类 `sf-swipe`；参见[滑出节点](../protocol/input.md#滑出节点)） |
+| `actions` | `{click?, dblclick?, menu?, hold?, outside?, swipe?}` | 指针操作：在节点外按下时触发 `outside`（停靠栏的消息输入框内除外；有 `modal` 覆盖层时，仅对该覆盖层内的节点生效，背景遮罩算作覆盖层外部）；`menu` 列出右键菜单提供的操作，未列出 `copy` 时末尾会添加 Copy（用 `{ id = "copy", hidden = true }` 可将其隐藏）；`hold` 列出手机上长按时提供的操作（条目与 `menu` 相同，桌面端忽略）。参见[操作与事件](../guides/views.md#操作与事件)。有单击或双击操作的节点会获得 `sf-act` 类和手形光标。双击设有 `dblclick` 操作的节点会执行该操作，不会选中指针下的单词（内部文本框保留自己的双击行为）。`swipe`（`{left?, right?, up?, down?}`）允许用指针朝某一侧甩出节点，发送该方向的操作（类 `sf-swipe`；参见[滑出节点](../protocol/input.md#滑出节点)） |
 | `drag` | string | 允许拖动节点的子项。用鼠标拖动，或在触摸屏上长按（此时不打开菜单）后拖动，即可提起子项（类 `sf-lifted`，跟随指针移动）。在它将要落入的同级位置会留出与它等大的空位（`div.sf-drag-slot`）。节点带有 `sf-drag` 类（拖动时还有 `sf-dragging`），子项带有 `sf-drag-item` 类。移动过程中不发送事件；在不同索引处松开时，发送以此名称命名的 `action`，`id` 为该节点的 id，`item` 为子项的 id，`value` 为子项从 0 开始的新索引。参见[拖放](../protocol/input.md#拖放) |
 | `drop` | string | 接收从另一个 `drag` 容器拖放到该节点（类 `sf-drop`）上的子项。子项悬停其上时，`sf-drop-at` 在相应边缘绘制强调色条（位于后半部分时加上 `sf-drop-after`，同级节点横排时加上 `sf-drop-across`）。松开时发送以此名称命名的 `action`，`id` 为该节点的 id，`item` 为子项的 id，`value` 为 `"before"` 或 `"after"` |
 | `title` | string | 工具提示 |
@@ -175,8 +175,8 @@ return ui.col(rows)
 ```
  
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-index-tones.light.png" srcset="../assets/figures/elements-index-tones.light.png 2x" alt="九行内容，每行对应一种 tone，包含该色调的染色徽章、点状加载指示器和进度条；下方是边框分别采用 success、error 和 info 色调的卡片">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-index-tones.dark.png" srcset="../assets/figures/elements-index-tones.dark.png 2x" alt="九行内容，每行对应一种 tone，包含该色调的染色徽章、点状加载指示器和进度条；下方是边框分别采用 success、error 和 info 色调的卡片">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-index-tones.light.png" srcset="../assets/figures/elements-index-tones.light.png 2x" alt="九行内容，每行对应一种 tone，包含该色调的染色徽标、点状加载指示器和进度条；下方是边框分别采用 success、error 和 info 色调的卡片">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-index-tones.dark.png" srcset="../assets/figures/elements-index-tones.dark.png 2x" alt="九行内容，每行对应一种 tone，包含该色调的染色徽标、点状加载指示器和进度条；下方是边框分别采用 success、error 和 info 色调的卡片">
 <figcaption><code>neutral</code> badge 是灰色标签，而 <code>neutral</code> progress 会用强调色填充。</figcaption>
 </figure>
 
@@ -186,7 +186,7 @@ return ui.col(rows)
 
 ## 节点会变成什么
 
-区域根节点下的每个节点都会成为 window 文档中的一个元素：
+区域根节点下的每个节点都会成为窗口文档中的一个元素：
 
 ```html
 <div class="sf sf-card" data-id="main.0" data-role="deploy.summary" data-tone="success">
@@ -207,12 +207,12 @@ return ui.col(rows)
 </div>
 ```
 
-- 包含 `sf-region` 类，以及 `sf-main`、`sf-dock` 或 `sf-layer` 之一，还会包含 Tern 自己添加的状态类（窗格不是当前输入目标时为 `sf-unfocused`；同时折叠 dock 编辑框时为 `sf-folded`；Markdown 标题保持正文大小时为 `sf-h-annotated`）。
+- 包含 `sf-region` 类，以及 `sf-main`、`sf-dock` 或 `sf-layer` 之一，还会包含 Tern 自己添加的状态类（窗格不是当前输入目标时为 `sf-unfocused`；同时折叠停靠栏的消息输入框时为 `sf-folded`；Markdown 标题保持正文大小时为 `sf-h-annotated`）。
 - `data-scope` 是视图的作用域 token（`sf<N>`）。Tern 会将程序的样式表限制在带有此 token 的区域中。
 - `data-surface` 是 surface 的 role：块对应 `plugin.<plugin>.<block>`。没有 role 的 surface 不会设置此属性。
 - `data-role` 是区域根节点的 `role` prop。
 
-所有可用钩子、层叠规则和示例，参见[设置视图样式](../styles/index.md)。
+所有可用钩子、层叠规则和示例，参见[为视图设置样式](../styles/index.md)。
 
 ## 常见错误
 

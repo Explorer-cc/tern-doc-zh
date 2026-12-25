@@ -1,7 +1,7 @@
-# Chrome 与样式
+# 窗口外观与样式 {#chrome-与样式}
 
-插件的 Window 端可以重命名标签页和窗口，为窗口底部的小部件栏提供小部件（Host 端也可以，见 [Host 端提供的小部件](#host-端提供的小部件)），向栏中的“Plugin segments”小部件添加片段，选择程序显示的图标，并添加全局 CSS。标题、小部件和片段由 chrome 格式化器生成：它们是纯函数，接收一个小型输入表。Tern 在绘制时调用它们，因此它们必须在严格的时间预算内运行，结果也会缓存。
-样式来自 manifest 的 `styles` 文件以及 `tern.css`。
+插件的 Window 端可以自定义窗口外观（chrome）：重命名标签页和窗口，为窗口底部的小部件栏（widget bar）提供小部件（Host 端也可以，见 [Host 端提供的小部件](#host-端提供的小部件)），向栏中的“Plugin segments”小部件添加状态栏片段，选择程序显示的图标，并添加全局 CSS。标题、小部件和片段由格式化器（formatter）生成。格式化器是纯函数，接收一个小型输入表。Tern 在绘制时调用它们并缓存结果，因此它们必须在严格的时间预算内运行。
+样式来自清单（manifest）中的 `styles` 文件以及 `tern.css`。
 
 ```lua
 tern.chrome.tab_title(function(tab)
@@ -33,9 +33,9 @@ end)
 
 ## 刷新
 
-会话发生变化（焦点、标题、目录、命令开始或结束）以及窗格输出内容时，Tern 都会重绘 chrome。如果格式化器的结果依赖其输入以外的数据（时钟、文件、进程结果），那么在上述事件发生前，它会一直显示第一次得到的结果。将这些数据保存在上值中，并在数据变化后调用 `tern.chrome.refresh()`：
+会话发生变化（焦点、标题、目录、命令开始或结束）以及窗格输出内容时，Tern 都会重绘窗口外观。如果格式化器的结果依赖其输入以外的数据（时钟、文件、进程结果），那么在上述事件发生前，它会一直显示第一次得到的结果。将这些数据保存在上值中，并在数据变化后调用 `tern.chrome.refresh()`：
 
-- 丢弃此窗口中所有格式化器（标签页标题、窗口标题、状态片段、小部件视图）的缓存结果。
+- 丢弃此窗口中所有格式化器（标签页标题、窗口标题、状态栏片段、小部件视图）的缓存结果。
 - 唤醒窗口，并在下一帧重绘标签页、小部件栏和标题，让每个格式化器都使用当前输入重新运行。
 
 只有该窗口会刷新；每个窗口都有自己的 Window 端。在格式化器中调用 `refresh` 会触发 `tern.chrome.refresh: not from a formatter` 错误（否则每一帧都会再次运行格式化器）：请从计时器、进程或 fetch 回调、事件处理器或命令中调用它。
@@ -79,7 +79,7 @@ end)
 
 ## 小部件
 
-小部件栏位于窗口底部，显示用户放在其中的小部件，包括 Tern 自带的小部件（目录、分支、CPU、内存、用量限额、时钟等）和插件提供的小部件。用户可以在小部件栏编辑器中添加小部件、调整顺序、更改样式或移除小部件（在命令面板中选择 **Edit widgets…**，或点击 Settings › Appearance 中的同名按钮）。插件只能提供小部件，不能自行放置。只要栏中有小部件，小部件栏就会显示，除非用户将其隐藏（使用 **Show/hide widget bar**、⌘J 或 Ctrl+Alt+Shift+J、View › Hide Widget Bar，或小部件栏菜单）。隐藏后，栏中的小部件仍会保留；用同样的方式或打开编辑器即可重新显示小部件栏。手机界面没有小部件栏。
+小部件栏位于窗口底部，显示用户放在其中的小部件（widget），包括 Tern 自带的小部件（目录、分支、CPU、内存、用量限额、时钟等）和插件提供的小部件。用户可以在小部件栏编辑器中添加小部件、调整顺序、更改样式或移除小部件（在命令面板中选择 **Edit widgets…**，或点击 Settings › Appearance 中的同名按钮）。插件只能提供小部件，不能自行放置。只要栏中有小部件，小部件栏就会显示，除非用户将其隐藏（使用 **Show/hide widget bar**、⌘J 或 Ctrl+Alt+Shift+J、View › Hide Widget Bar，或小部件栏菜单）。隐藏后，栏中的小部件仍会保留；用同样的方式或打开编辑器即可重新显示小部件栏。手机界面没有小部件栏。
 
 将指针悬停在小部件上或点击小部件，即可在其上方看到卡片。插件小部件的卡片会逐行显示 `title`，或显示视图的 `card` 中的各行内容：标签、链接和按钮。点击操作会以 `widget_action` 事件传给插件（见[小部件卡片](../reference/api-window.md#widget-cards)）。
 
@@ -181,9 +181,9 @@ poll()
 }
 ```
 
-## 状态片段
+## 状态栏片段 {#状态片段}
 
-片段是较早提供的一种轻量级插件状态显示方式。所有插件为聚焦窗格生成的片段共用一个小部件 **Plugin segments**（`status`），用户可以像放置其他小部件一样放置它。状态格式化器返回片段表列表：
+状态栏片段（status segment）是较早提供的一种轻量级插件状态显示方式。所有插件为聚焦窗格生成的片段共用一个小部件 **Plugin segments**（`status`），用户可以像放置其他小部件一样放置它。状态格式化器返回片段表列表：
 
 | 字段 | 必需 | 含义 |
 | --- | --- | --- |
@@ -242,18 +242,18 @@ tern.chrome.program_icon("nvim", "sparkle")
 { "program_icons": { "codex": "provider-openai", "nvim": "sparkle" } }
 ```
 
-`program`（或设置中的键）是程序键或命令名称，匹配时不区分大小写。程序键是 Tern 从命令行、程序标题，或 surface 程序发送 `hello` 时使用的名称中检测到的值；每个图标也会携带该值作为 `data-program`。命令名称是正在运行的命令去掉目录后的首个词（`nvim`、`npm`；在 shell 提示符处则是 shell 名称，例如 `zsh`），即 `tab.program` 提供的值；不运行终端的块（files、git、browser）没有此值。程序键如下：
+`program`（或设置中的键）是程序键或命令名称，匹配时不区分大小写。程序键是 Tern 从命令行、程序标题，或 surface 程序发送 `hello` 时使用的名称中检测到的值；每个图标也会携带该值作为 `data-program`。命令名称是正在运行的命令去掉目录后的首个词（`nvim`、`npm`；在 Shell 提示符处则是 Shell 名称，例如 `zsh`），即 `tab.program` 提供的值；不运行终端的块（files、git、browser）没有此值。程序键如下：
 
 | 键 | 程序 |
 | --- | --- |
-| `shell` | shell 提示符处的 shell |
+| `shell` | Shell 提示符处的 Shell |
 | `vim`、`helix`、`emacs`、`editor` | Vim 和 Neovim；Helix；Emacs；nano、micro、kakoune 及其他编辑器 |
 | `btop`、`htop`、`top`、`monitor` | btop；htop；top；glances、k9s 等监控程序，以及任务管理器块 |
 | `git`、`lazygit` | git、gh、tig 和 git 块；lazygit、gitui |
 | `claude`、`codex`、`omp`、`hermes`、`gemini`、`copilot`、`cursor-agent`、`opencode`、`agent` | 编程代理；`agent` 用于其他代理（aider、amp、goose） |
 | `cargo`、`node`、`bun`、`deno`、`python`、`ruby`、`java`、`go`、`lua`、`php`、`elixir`、`haskell`、`swift`、`zig`、`julia` | 语言、运行时及其工具（`node` 包含 npm、pnpm、vite；`python` 包含 pip、uv 和 notebook 块） |
 | `docker`、`kubernetes`、`terraform`、`nix`、`packages` | 容器、集群、基础设施、Nix、系统包管理器 |
-| `tmux`、`make`、`build`、`ssh`、`pager`、`database` | 多路复用器；make 和 just；其他构建工具；远程登录；分页器和 man；数据库 shell 和 SQLite 块 |
+| `tmux`、`make`、`build`、`ssh`、`pager`、`database` | 多路复用器；make 和 just；其他构建工具；远程登录；分页器和 man；数据库 Shell 和 SQLite 块 |
 | `file`、`screen`、`board`、`carly`、`workplane` | 文件、screen、board 和 Carly 块，以及工作平面 |
 | `other` | 任何其他程序 |
 
@@ -271,18 +271,18 @@ tern.chrome.program_icon("nvim", "sparkle")
 
 | 来源 | 样式表名称 | 时机 |
 | --- | --- | --- |
-| manifest `styles` | `plugin:local:<id>:styles` | 加载时，在窗口入口运行前。文件按顺序拼接（总大小最多 256 KiB）。没有窗口入口也能生效；即使窗口入口加载失败，也会保留。 |
+| 清单中的 `styles` | `plugin:local:<id>:styles` | 加载时，在 Window 端入口运行前。文件按顺序拼接（总大小最多 256 KiB）。没有 Window 端入口也能生效；即使 Window 端入口加载失败，也会保留。 |
 | `tern.css(name, source)` | `plugin:local:<id>:<name>` | 创建该样式表的调用返回时：入口加载完成后，或调用它的处理器执行后。 |
 
 `name` 只能包含 ASCII 字母、数字、`_` 和 `-`，且不能是 `styles`；否则会触发 `tern.css: bad name`。再次使用相同名称调用 `tern.css` 会原位替换该样式表，因此插件可以在运行时（从命令、事件或计时器中）重新设置样式。
 
-远程主机上的插件也会为你的窗口添加样式：已连接主机上的每个 Ready 插件，只要其 manifest 含有 `styles`，就会以 `plugin:<slot>:<id>:styles` 的名称安装；其中 `<slot>` 是该主机在窗口中的编号。只有 manifest 样式会传输：`tern.css` 属于 Window 端，远程主机的 Window 端不会在你的窗口中运行。参见[分发](distribution.md#远程主机)。
+远程主机上的插件也会为你的窗口添加样式：已连接主机上的每个 Ready 插件，只要其清单中含有 `styles`，就会以 `plugin:<slot>:<id>:styles` 的名称安装；其中 `<slot>` 是该主机在窗口中的编号。只有清单中声明的样式会传输：`tern.css` 属于 Window 端，远程主机的 Window 端不会在你的窗口中运行。参见[分发](distribution.md#远程主机)。
 
-Web 标签页不运行 Lua，因此 `tern.css` 样式表不会应用到其中。它会安装为其提供服务的守护进程所管理的 Ready 插件的 manifest `styles`，名称为 `plugin:0:<id>:styles`；该守护进程的插件重载时也会重新安装。
+Web 标签页不运行 Lua，因此 `tern.css` 样式表不会应用到其中。对于提供该标签页的守护进程所管理的每个 Ready 插件，标签页会安装其清单的 `styles` 中声明的样式，名称为 `plugin:0:<id>:styles`；该守护进程的插件重载时也会重新安装。
 
 ### 层叠顺序
 
-插件样式表位于 Tern 自带样式表之后，因此特异性相同的规则会覆盖 Tern 的规则。样式表首次安装时会排在末尾；替换时则保留原有位置。重载时会移除所有 `plugin:local:*` 样式表并重新安装，先安装 manifest 样式，再安装 `tern.css` 样式表。插件之间（以及本地与远程主机的样式表之间）的顺序会随重载而变化；不要依赖此顺序，两个插件为相同元素设置样式时应使用特异性。用户的 [CSS 主题](themes.md#css-主题)排在所有插件样式表之后，会覆盖它们。
+插件样式表位于 Tern 自带样式表之后，因此特异性相同的规则会覆盖 Tern 的规则。样式表首次安装时会排在末尾；替换时则保留原有位置。重载时会移除所有 `plugin:local:*` 样式表并重新安装，先安装清单中声明的样式，再安装 `tern.css` 样式表。插件之间（以及本地与远程主机的样式表之间）的顺序会随重载而变化；不要依赖此顺序，两个插件为相同元素设置样式时应使用特异性。用户的 [CSS 主题](themes.md#css-主题)排在所有插件样式表之后，会覆盖它们。
 
 CSS 解析错误不会引发异常：系统会记录 `plugin style sheet has errors`，并附上样式表名称。
 
@@ -291,7 +291,7 @@ CSS 解析错误不会引发异常：系统会记录 `plugin style sheet has err
 | 目标 | 选择器 |
 | --- | --- |
 | 插件的小部件 | `#widgetbar .wg[data-plugin='<id>']`，用 `[data-widget='<id>/<widget>']` 区分各个小部件，另有 `[data-style='…']`、`[data-tone='…']` 和 `.on`（见[小部件](#小部件)） |
-| 插件的状态片段 | `#widgetbar .wg-seg[data-plugin='<id>']`，以及 `[data-tone='…']` 和 `.on` |
+| 插件的状态栏片段 | `#widgetbar .wg-seg[data-plugin='<id>']`，以及 `[data-tone='…']` 和 `.on` |
 | 插件的 Files 窗格按钮 | `.ft-head .ft-plugin[data-plugin='<id>']`，用 `[data-id='<button>']` 区分各个按钮 |
 | 标签页、窗格行和停放卡片上的窗格程序图标 | `.tn-dk-c`（应用图块）和 `.tn-face`（扁平符号），以及 `[data-program='<key>']`（[程序图标](#程序图标)）、选择图标时出现的 `[data-icon='<name>']`、`[data-pane='<id>']` 和 `[data-st='waiting'\|'failed'\|'working'\|'done'\|'bell']` |
 | 插件块的区域 | `.sf-main[data-surface='plugin.<plugin>.<block>']`，同理适用于 `.sf-dock` 和 `.sf-layer` |
@@ -304,7 +304,7 @@ CSS 解析错误不会引发异常：系统会记录 `plugin style sheet has err
 
 ### 图片：`url()`
 
-全局样式表中的 `url()` 指定插件内的文件：路径相对于插件目录（即存放 `plugin.toml` 的目录，不论规则位于哪个 `styles` 文件中），例如 `url(icons/ts.svg)` 或 `url('./icons/ts.svg')`。Tern 会在安装样式表时解析路径；manifest `styles` 和 `tern.css` 样式表都适用。无论有多少规则和行使用同一图片，Tern 都只在 UI 线程之外加载一次，加载完成后各行才会绘制这张图片。
+全局样式表中的 `url()` 指定插件内的文件：路径相对于插件目录（即存放 `plugin.toml` 的目录，不论规则位于哪个 `styles` 文件中），例如 `url(icons/ts.svg)` 或 `url('./icons/ts.svg')`。Tern 会在安装样式表时解析路径；清单中的 `styles` 和 `tern.css` 样式表都适用。无论有多少规则和行使用同一图片，Tern 都只在 UI 线程之外加载一次，加载完成后各行才会绘制这张图片。
 
 - `background-image` 可以绘制 SVG、PNG、JPEG、GIF、WebP、BMP、ICO 和 TIFF 文件（动画只显示首帧），每边最多 4096 px。栅格图像的固有 CSS 尺寸等于其像素尺寸。`background-size`、`-position` 和 `-repeat` 照常生效。以这种方式加载的 SVG 是独立图片：样式表只为使用它的元素设置样式，不影响 SVG 内的图形。请将图形样式写在 SVG 内。SVG 中的 `<text>` 使用文档的字体绘制，包括已安装的字体和应用注册的字体（Tern 自带的字体）。
 - `data:` URL（`data:image/svg+xml,…`，可使用 base64 或百分号编码）可用于图片属性，远程主机的样式表也适用。滤镜或遮罩所用的 `url(#id)` 等本地片段引用会保持原样。

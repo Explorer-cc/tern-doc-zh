@@ -1,6 +1,6 @@
-# Canvas 块
+# 画布块 {#canvas-块}
 
-`canvas` 命令会打开画布块并在其上绘制：墨迹、形状、箭头和文本，并可使用任意画布快捷键。你可以用它们创建画布以供截图，或检查编辑是否已同步到画布所在的主机及其其他块。
+`canvas` 命令会打开画布块（canvas block），在上面绘制墨迹、形状、箭头和文本，还能触发画布上的任意按键组合（chord）。你可以用它们创建画布以供截图，或检查改动是否已同步到画布所在的主机和显示同一画布的其他块。
 
 ## 打开并等待
 
@@ -20,7 +20,7 @@
 | `canvas draw <x,y> <x,y> …` | 在第一个点按下，并使用当前工具拖过其余各点。 |
 | `canvas rect <x> <y> <w> <h>` | 绘制矩形（先选矩形工具，再拖动）。 |
 | `canvas text <x> <y> "<text>"` | 使用文本工具点击并输入文本。 |
-| `canvas key <chord>` | 按 ID 执行画布快捷键（`undo`、`group`、`copy`、`zoom_to_fit`；参见 [`canvas.*`](../reference/actions.md#画布块-canvas)），或按下画布自身接收的按键：`escape`、`delete`、`enter`、`space`、`tab`、`left`、`right`、`up`、`down`。 |
+| `canvas key <chord>` | 按 ID 触发画布按键组合（`undo`、`group`、`copy`、`zoom_to_fit`；参见 [`canvas.*`](../reference/actions.md#画布块-canvas)），或按下画布自身接收的按键：`escape`、`delete`、`enter`、`space`、`tab`、`left`、`right`、`up`、`down`。 |
 | `canvas select-all` | 选择所有形状。 |
 | `canvas look clean\|mono\|sketch` | 设置画布外观。 |
 
@@ -28,4 +28,4 @@
 
 ## 状态
 
-`tern ctl state` 会在 `canvas_blocks[]` 中报告每个块：`id`、`canvas`（`canvas:<id>`）、`phase`（`loading`、`ready` 或 `failed`，并带有 `error`）、`synced`（主机已接收所有编辑）、`focused`、`saved_camera`，以及编辑器的 `tool`、`toolLocked`、`selection`、`focus`、`camera`、`shapes`、`canUndo`、`canRedo`、`editing`、`look` 和 `paper`。
+`tern ctl state` 会在 `canvas_blocks[]` 中报告每个块：`id`、`canvas`（`canvas:<id>`）、`phase`（`loading`、`ready` 或 `failed`，并带有 `error`）、`synced`（已同步，即主机已接收所有改动）、`focused`、`saved_camera`，以及编辑器的 `tool`、`toolLocked`、`selection`、`focus`、`camera`、`shapes`、`canUndo`、`canRedo`、`editing`、`look` 和 `paper`。

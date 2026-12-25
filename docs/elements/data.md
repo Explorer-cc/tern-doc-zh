@@ -1,12 +1,12 @@
 # 数据
 
-数据类 kind 用于展示结构化值：键值对、核心指标数字、表格、可展开树，以及其中的小型内联标记（徽章、键帽、图标、头像、图片）、可翻阅的幻灯片和文件：在 Tern 的媒体查看器中或作为附件。少量带标签的值用 `kv`，视图关注的少数数字用 `stats`，共享列的行用 `table`（可用 `selectable` 选择、排序，或用 `multi` 一次选择多行），用 `tree` 展示用户可展开和收起的嵌套项，用 `json` 将原始 JSON 值显示为可折叠树，在行、卡片和标题中使用 `badge`、`kbd`、`icon`，用 `avatar` 和 `avatars` 表示操作者，用 `carousel` 展示可翻阅的少量图片，用 `media` 按路径显示磁盘文件（或其 git 修订版），用 `web` 按地址显示实时网页，用 `attachment` 显示消息携带或消息输入框即将发送的文件。
+数据类元素用于展示结构化数据，例如键值对（key/value pair）、关键数字、表格和可展开的树，以及其中的小型行内标记（徽标、键帽、图标、头像、图片）。这类元素还可以展示可翻阅的幻灯片，以及在 Tern 媒体查看器中打开或作为附件显示的文件。少量带标签的值用 `kv`，视图关注的少数数字用 `stats`，共享列的行用 `table`（支持排序，可用 `selectable` 选择行，或用 `multi` 一次选择多行），用 `tree` 展示用户可展开和收起的嵌套项，用 `json` 将原始 JSON 值显示为可折叠树，在行、卡片和标题中使用 `badge`、`kbd`、`icon`，用 `avatar` 和 `avatars` 表示操作者，用 `carousel` 展示可翻阅的少量图片，用 `media` 按路径显示磁盘文件（或其 git 修订版），用 `web` 按地址显示实时网页，用 `attachment` 显示消息携带或消息输入框即将发送的文件。
 
 | 种类 | 构建器 | 绘制内容 |
 | --- | --- | --- |
 | [`kv`](#kv) | `tern.ui.kv(items)` | 对齐的键值网格，或一行内联的 `k v · k v` |
 | [`stats`](#stats) | `tern.ui.stats(items)` | 平铺的统计卡条：标签、大号数值、次级行 |
-| [`table`](#table) | `tern.ui.table(cols, rows)` | 列网格，窄时隐藏低优先级列；可排序表头；可选择或多选的行及选择栏；文本、徽章、按钮、迷你图和仪表单元格 |
+| [`table`](#table) | `tern.ui.table(cols, rows)` | 列网格，窄时隐藏低优先级列；可排序表头；可选择或多选的行及选择栏；文本、徽标、按钮、迷你图和仪表单元格 |
 | [`tree`](#tree) | `tern.ui.tree(nodes)` | 带引导线和旋转箭头的可展开树 |
 | [`json`](#json) | `tern.ui.node("json", { value = … })` | 可折叠树形式的 JSON 值，带单行预览 |
 | [`badge`](#badge) | `tern.ui.badge(text, tone)` | 按色调着色的胶囊标记 |
@@ -18,9 +18,9 @@
 | [`carousel`](#carousel) | `tern.ui.node("carousel", props, slides)` | 在轨道上横向滑动的幻灯片：窥视和计数器、箭头和圆点，或胶片条 |
 | [`media`](#media) | `tern.ui.node("media", { path = … })` | 通过 Tern 媒体查看器按路径显示文件（或其 git 修订版）：图片和 SVG、3D 模型、PDF、视频、音频 |
 | [`web`](#web) | `tern.ui.node("web", { url = … })` | 按地址在对话记录中显示实时网页：点击前不接收交互，半分钟后进入空闲状态 |
-| [`attachment`](#attachment) | `tern.ui.node("attachment", { name = … })` | 文件标记、缩略图块或带上传进度、错误和操作的编辑器胶囊 |
+| [`attachment`](#attachment) | `tern.ui.node("attachment", { name = … })` | 文件标记、缩略图块或带上传进度、错误和操作的消息输入框胶囊 |
 
-每种 kind 也接受通用 props（`id`、`role`、`tone`、`actions`、`min`/`max`、…）：参见[元素](index.md)。每个节点都是 `<tag class="sf sf-<kind>" data-id="<id>">`。稳定的样式钩子为 `.sf-<kind>`、`[data-id]`、`[data-role]`、`[data-tone]` 和区域的 `[data-surface]`。下文列出的内部类（`.sf-kv-k`、`.sf-tbl-c`、…）属于 Tern 的结构：文档列出它们供你设置样式，但它们是内部实现，可能随版本变化。样式表和层叠规则参见[设置视图样式](../styles/index.md)。
+每种 kind 也接受通用 props（`id`、`role`、`tone`、`actions`、`min`/`max`、…）：参见[元素](index.md)。每个节点都是 `<tag class="sf sf-<kind>" data-id="<id>">`。稳定的样式钩子为 `.sf-<kind>`、`[data-id]`、`[data-role]`、`[data-tone]` 和区域的 `[data-surface]`。下文列出的内部类（`.sf-kv-k`、`.sf-tbl-c`、…）属于 Tern 的结构：文档列出它们供你设置样式，但它们是内部实现，可能随版本变化。样式表和层叠规则参见[为视图设置样式](../styles/index.md)。
 
 除 `image`（在图片上绘制子项）和 `carousel`（子项即其幻灯片）之外，这些 kind 都不绘制子项：`kv`、`stats`、`table`、`tree`、`json`、`badge`、`kbd`、`icon`、`avatar`、`avatars`、`media`、`web` 或 `attachment` 的子项都会被忽略。
 
@@ -28,7 +28,7 @@
 
 键值对列表。默认的 `grid` 布局是两列网格：键使用低强调的 `--t3` 颜色且不换行；值可在任意位置换行（`white-space: pre-wrap`）。键列宽度等于源数据中最宽键的宽度，以终端单元格计（中文、日文或韩文等宽字符计两个；在 [sans 区域](../protocol/surfaces.md#打开与关闭)中则按绘制后的最宽键计），因此即使长列表只有部分挂载，值也能对齐。`inline` 布局将每对放在同一可换行行内：`key value · key value`，但一对内部不换行。
 
-键和值是 span：字符串，或带样式 token 的 span 列表（参见[文本](text.md)）。
+键和值都用文本片段（span）表示，可以是字符串，也可以是带样式标记的文本片段列表（参见[文本与代码](text.md)）。
 
 长网格布局的 `kv` 只挂载靠近可见区域的键值对；未挂载的键值对仍占据滚动高度。文本变化时，键值对会在原位更新。复制整个视图仍会包含所有键值对。
 
@@ -159,13 +159,13 @@ return ui.stats({
 
 ## `table`
 
-命名列下方的行网格，带小号 sans 表头和行间细线。行由 `id` 标识，因此单元格变化的行会原位更新，其他行保持挂载。使用 `selectable` 时，行可像原生应用表格一样选择；表头可排序，使用 `multi` 时用户可以一次选择多行进行操作；单元格可包含带状态点或图标的文本、徽章、小按钮、迷你图或仪表。单元格使用区域字体：在 [`font: "sans"`](../protocol/surfaces.md#打开与关闭) 区域中为 sans 字体（标记为 `mono` 的列还会使用等宽数字）。
+命名列下方的行网格，带小号 sans 表头和行间细线。行由 `id` 标识，因此单元格变化的行会原位更新，其他行保持挂载。使用 `selectable` 时，行可像原生应用表格一样选择；表头可排序，使用 `multi` 时用户可以一次选择多行进行操作；单元格可包含带状态点或图标的文本、徽标、小按钮、迷你图或仪表。单元格使用区域字体：在 [`font: "sans"`](../protocol/surfaces.md#打开与关闭) 区域中为 sans 字体（标记为 `mono` 的列还会使用等宽数字）。
 
 **列宽。** Tern 会测量每列的自然宽度：最宽单元格的宽度（以该单元格字体的字符单元格计，中文、日文或韩文等宽字符计两个；仪表或 spark 单元格按 8 计，按钮单元格按标签加内边距计）加上 14px 单元格内边距，或按实际绘制的表头宽度，两者取较宽者。列宽超出表格宽度时，按 `priority` 从低到高隐藏列（未设置 priority 时为 `0`；相同则先隐藏最右列），直到剩余列适配，或只剩一列。此项测量中，`grow` 列最多按 24 个字符宽计：过长的 `grow` 列会截断其单元格，而不会挤掉其他列。剩余宽度按各 `grow` 列的份额比例分配；没有 `grow` 列时，表格保持自然宽度。显示列仍然溢出时，`grow` 列先让出宽度（每列最低到 24 个字符），之后所有列按比例缩小。表格调整大小时会重新计算。
 
 **截断。** 单元格不会换行。宽度超过列宽时，按列的 `truncate` 方式以省略号截断：`end` 保留开头（`abcd…`，由 CSS `text-overflow` 实现），`start` 保留末尾（`…wxyz`），`middle` 保留两端（路径优先去掉目录）。
 
-**单元格。** 单元格可以是 spans（字符串或 span 列表），也可以是以下结构之一：
+**单元格。** 单元格可以是文本片段（字符串或文本片段列表），也可以是以下结构之一：
 
 | 单元格 | 绘制内容 |
 | --- | --- |
@@ -224,7 +224,7 @@ return ui.stats({
 | `align` | `"start"` \| `"center"` \| `"end"` | `"start"` | 表头和单元格的文本对齐方式；数字用 `"end"`。其他值按 `"start"` 处理 |
 | `truncate` | `"end"` \| `"start"` \| `"middle"` | `"end"` | 单元格无法容纳时，从何处截断 |
 | `priority` | number | `0` | 表格过窄时，数值较低的列先隐藏。`grow` 列应设最高优先级，其次是数字列，迷你图和次要列最低 |
-| `grow` | number | `0` | 剩余宽度的份额；`0` 或更低时不会扩展。通常只给一列（主要文本列）；给数字、迷你图、徽章或按钮列只会留下空隙。在网格（行 × 同类列）中，每个值列设为 `1`，行标签列不设 |
+| `grow` | number | `0` | 剩余宽度的份额；`0` 或更低时不会扩展。通常只给一列（主要文本列）；给数字、迷你图、徽标或按钮列只会留下空隙。在网格（行 × 同类列）中，每个值列设为 `1`，行标签列不设 |
 | `mono` | boolean | `false` | 用于 id、哈希、版本、大小、时间：单元格按标识符显示，沿用区域字体，数字等宽。所有 `"end"` 列无论如何都会使用等宽数字 |
 | `sortable` | boolean | `false` | 该列表头响应点击并发送 `action` `sort` |
 
@@ -402,7 +402,7 @@ return ui.stats({
 | 选择栏 | `.sf-tbl-bar`（无已选项时为 `.sf-hidden`）：`.sf-tbl-count`、`.sf-tbl-sep`、`.sf-tbl-hint`、`.sf-tbl-acts .sf-button`、`.sf-tbl-clear`（内部，可能变化） |
 | `mono` 列单元格 | `.sf-tbl-c.mono`（内部） |
 | 文本单元格 | `.sf-tbl-c.c-text`：其点为 `.sf-tbl-dot[data-tone]`，或图标 `.sf-tbl-ic[data-tone]`，后接文本 `.sf-tbl-t`（内部，可能变化） |
-| 徽章、按钮、迷你图单元格 | `.sf-tbl-c.c-badge .sf-badge`、`.sf-tbl-c.c-btn .sf-button`、`.sf-tbl-c.c-spark .sf-chart`（内部，可能变化） |
+| 徽标、按钮、迷你图单元格 | `.sf-tbl-c.c-badge .sf-badge`、`.sf-tbl-c.c-btn .sf-button`、`.sf-tbl-c.c-spark .sf-chart`（内部，可能变化） |
 | 空行 | `.sf-tbl-empty`（内部，可能变化；有行时为 `.sf-hidden`） |
 | 宽度探测器 | `.sf-tbl-probe`（内部；永远不可见，不要为其设置样式） |
 
@@ -504,9 +504,9 @@ end
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-rows.light.png" srcset="../assets/figures/elements-data-table-rows.light.png 2x" alt="sans 表格显示五项服务：名称前有绿色、琥珀色、两个紫色和一个红色圆点，状态徽章、版本号、右对齐延迟、迷你图；两个 waiting 行有小型 Promote 按钮。选中行有强调色底色、左侧色条和渐变 Promote 按钮及 P 键帽，另一个按钮为普通样式；down 行变暗">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-rows.dark.png" srcset="../assets/figures/elements-data-table-rows.dark.png 2x" alt="sans 表格显示五项服务：名称前有绿色、琥珀色、两个紫色和一个红色圆点，状态徽章、版本号、右对齐延迟、迷你图；两个 waiting 行有小型 Promote 按钮。选中行有强调色底色、左侧色条和渐变 Promote 按钮及 P 键帽，另一个按钮为普通样式；down 行变暗">
-<figcaption>圆点、徽章、标识符、迷你图和按钮单元格；waiting 行设置了 <code>selected</code>（其按钮是视图中唯一的 primary），另有一行设置了 <code>disabled</code>。</figcaption>
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-rows.light.png" srcset="../assets/figures/elements-data-table-rows.light.png 2x" alt="sans 表格显示五项服务：名称前有绿色、琥珀色、两个紫色和一个红色圆点，状态徽标、版本号、右对齐延迟、迷你图；两个 waiting 行有小型 Promote 按钮。选中行有强调色底色、左侧色条和渐变 Promote 按钮及 P 键帽，另一个按钮为普通样式；down 行变暗">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-table-rows.dark.png" srcset="../assets/figures/elements-data-table-rows.dark.png 2x" alt="sans 表格显示五项服务：名称前有绿色、琥珀色、两个紫色和一个红色圆点，状态徽标、版本号、右对齐延迟、迷你图；两个 waiting 行有小型 Promote 按钮。选中行有强调色底色、左侧色条和渐变 Promote 按钮及 P 键帽，另一个按钮为普通样式；down 行变暗">
+<figcaption>圆点、徽标、标识符、迷你图和按钮单元格；waiting 行设置了 <code>selected</code>（其按钮是视图中唯一的 primary），另有一行设置了 <code>disabled</code>。</figcaption>
 </figure>
 
 下面的服务表格供用户排序，并一次重启或删除多项。程序会在状态中保存排序和已选项，自行对行排序，并在需要更改时将 `picked` 发回：
@@ -735,13 +735,13 @@ return tern.ui.node("json", {
 
 ## `badge`
 
-小型圆角胶囊，显示纯文本并按 tone 着色：文本使用 tone 颜色，背景是 10% 的 tone 色，环线为 22% 的 tone 色。没有 tone（或 tone 为 `neutral`）时显示灰色标记。它不会换行或缩小。
+徽标（badge）是小型圆角胶囊，显示纯文本并按 tone 着色：文本使用 tone 颜色，背景是 10% 的 tone 色，环线为 22% 的 tone 色。没有 tone（或 tone 为 `neutral`）时显示灰色标记。它不会换行或缩小。
 
 **构建方式：** `tern.ui.badge(text, tone)`（参见 [UI 构建器](../reference/ui.md#badge)），或 `tern.ui.node("badge", { text = …, tone = … })`。
 
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
-| `text` | string | `""` | 标签。仅纯文本：不读取 spans |
+| `text` | string | `""` | 标签。仅纯文本：不读取文本片段 |
 | `tone` | tone | none | 通用 prop：`neutral`、`accent`、`info`、`success`、`warning`、`error`、`pending`、`muted` 或 `user`；其他值会被忽略 |
 
 **子项：** 无（忽略）。
@@ -760,7 +760,7 @@ return tern.ui.node("json", {
 | 带 tone 的标记 | `.sf-badge[data-tone='error']` |
 | 没有 tone 的标记 | `.sf-badge:not([data-tone])` |
 
-徽章高 18px，`padding: 0 7px`，使用 `500 11px` sans 字体，颜色来自 `--tc`（由 `[data-tone]` 规则设置的 tone 颜色；参见[变量](../styles/variables.md)）。中性外观使用 `--t2`、`--chip-bg` 和 `--l2`。
+徽标高 18px，`padding: 0 7px`，使用 `500 11px` sans 字体，颜色来自 `--tc`（由 `[data-tone]` 规则设置的 tone 颜色；参见[变量](../styles/variables.md)）。中性外观使用 `--t2`、`--chip-bg` 和 `--l2`。
 
 ```lua
 local ui = tern.ui
@@ -768,7 +768,7 @@ local ui = tern.ui
 return ui.row({ ui.text("deploy"), ui.badge(ok and "passed" or "failed", ok and "success" or "error") })
 ```
 
-先显示没有 tone 的徽章，再依次显示所有 tone：
+先显示没有 tone 的徽标，再依次显示所有 tone：
 
 ```lua
 local tones = { "neutral", "accent", "info", "success", "warning", "error", "pending", "muted", "user" }
@@ -780,13 +780,13 @@ return ui.node("row", { gap = "sm", wrap = true }, badges)
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-badges.light.png" srcset="../assets/figures/elements-data-badges.light.png 2x" alt="十个徽章：未着色和 neutral 为灰色，其后依次为 accent、info、success、warning、error、pending、muted 和 user，各按对应 tone 颜色着色">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-badges.dark.png" srcset="../assets/figures/elements-data-badges.dark.png 2x" alt="十个徽章：未着色和 neutral 为灰色，其后依次为 accent、info、success、warning、error、pending、muted 和 user，各按对应 tone 颜色着色">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-badges.light.png" srcset="../assets/figures/elements-data-badges.light.png 2x" alt="十个徽标：未着色和 neutral 为灰色，其后依次为 accent、info、success、warning、error、pending、muted 和 user，各按对应 tone 颜色着色">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-badges.dark.png" srcset="../assets/figures/elements-data-badges.dark.png 2x" alt="十个徽标：未着色和 neutral 为灰色，其后依次为 accent、info、success、warning、error、pending、muted 和 user，各按对应 tone 颜色着色">
 </figure>
 
 ## `kbd`
 
-用键帽表示组合键，每个键使用一个 `.kbd`，彼此相隔 3px。修饰键和命名按键使用 macOS 字形；单字母和功能键会转换为大写；其他内容按原样显示。屏幕阅读器会读出按键名称（`Control O`）。
+用键帽（keycap）表示按键组合（key combination），每个键使用一个 `.kbd`，彼此相隔 3px。修饰键和命名按键使用 macOS 字形；单字母和功能键会转换为大写；其他内容按原样显示。屏幕阅读器会读出按键名称（`Control O`）。
 
 | 按键名称（任意大小写） | 键帽 | 读音 |
 | --- | --- | --- |
@@ -1001,7 +1001,7 @@ TSX 中的相同示例（TypeScript SDK）：
 
 ## `avatars`
 
-重叠头像堆叠：用于表示参与评审的人员、一次运行中的代理或组织中的代码库。每个头像会覆盖前一个头像边长的 28%，并以 surface 颜色描边，保持边缘清晰。设置 `max` 后，超过前 `max` 个的头像会折叠为 `+N` 标记，其工具提示按行列出名称（只隐藏一个头像时会直接显示该头像，而非 `+1`）。堆叠后方的 `label` 以低强调样式说明内容（`7 reviewers`）。悬停某个头像时，它会浮到邻近头像上方并显示名称。`max` 建议设为 3–5。
+重叠头像堆叠：用于表示参与评审的人员、一次运行中的智能体或组织中的代码库。每个头像会覆盖前一个头像边长的 28%，并以 surface 颜色描边，保持边缘清晰。设置 `max` 后，超过前 `max` 个的头像会折叠为 `+N` 标记，其工具提示按行列出名称（只隐藏一个头像时会直接显示该头像，而非 `+1`）。堆叠后方的 `label` 以低强调样式说明内容（`7 reviewers`）。悬停某个头像时，它会浮到邻近头像上方并显示名称。`max` 建议设为 3–5。
 
 **构建方式：** `tern.ui.node("avatars", { items = { { text = "Cara Alvarez" }, … }, max = 4, label = "7 reviewers" })`。
 
@@ -1482,7 +1482,7 @@ ui.col({
 
 - **`chip`**（默认）用于消息和列表中的文件：36px 类型方块（显示文件类别颜色底上的扩展名，或图片缩略图）、名称和下方的元信息行（“PDF · 2.4 MB”或自定义 `meta`），末尾为无底色操作图标。
 - **`tile`** 用于以图片为主的托盘和图库：68px 缩略图（图片本身，否则为类别图标和扩展名），下方显示名称，并从中间截断以保留扩展名（`homep…back.pdf`）。悬停时显示角上的 ×（出错时始终显示）；失败的 tile 悬停时可重试。tile 没有空间容纳其他 `actions`。
-- **`pill`** 用于编辑器托盘：28px 胶囊，含文件类别图标、名称（从中间截断）和 ×。
+- **`pill`** 用于消息输入框托盘：28px 胶囊，含文件类别图标、名称（从中间截断）和 ×。
 
 点击操作按钮会发送带有 `act` 的 `action`；`remove` 还会立即淡出附件，因此托盘会在程序响应前先更新（如果你更改 `state` 而不是移除节点，它会重新显示）。点击其他位置会像其他可打开节点一样打开 `href`（否则打开 `path`）：Tern 会打开相应 URL 或文件。两者均未设置时，主体不可点击。
 
@@ -1511,7 +1511,7 @@ ui.col({
 | --- | --- | --- |
 | `chip` | 类型方块、名称、元信息行、操作图标 | 消息、列表和卡片中的文件 |
 | `tile` | 68px 缩略图、下方名称、角上的 × | 图片托盘和图库 |
-| `pill` | 28px 胶囊：图标、名称、× | 编辑器的附件托盘 |
+| `pill` | 28px 胶囊：图标、名称、× | 消息输入框的附件托盘 |
 
 **子项：** 无（忽略）。
 
@@ -1523,7 +1523,7 @@ ui.col({
 
 surface 已关闭或以 [`listen:false`](../protocol/surfaces.md#打开与关闭) 打开时，附件仍会绘制，但不会发送事件；点击 remove 也不会淡出。
 
-**键盘：** 附件永远不会获取焦点。由程序处理键盘选择（例如编辑器中 Backspace 删除最后一个 pill：移除该节点）。
+**键盘：** 附件永远不会获取焦点。由程序处理键盘选择（例如消息输入框中 Backspace 删除最后一个 pill：移除该节点）。
 
 **样式：**
 
@@ -1583,7 +1583,7 @@ TSX 中的相同示例（TypeScript SDK）：
 <figure class="tn-figure">
 <img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-attachment.light.png" srcset="../assets/figures/elements-data-attachment.light.png 2x" alt="homepage-feedback.pdf 的 chip 显示 PDF · 2.4 MB 和下载图标；runs-2026-10.csv 的 chip 显示上传中 62% 及进度线；三个 tile 分别为截图缩略图、runs.csv 和带红色环线的 spec.pdf；两个 pill 为 report.pdf 和 shot.png，并带 × 按钮">
 <img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-attachment.dark.png" srcset="../assets/figures/elements-data-attachment.dark.png 2x" alt="homepage-feedback.pdf 的 chip 显示 PDF · 2.4 MB 和下载图标；runs-2026-10.csv 的 chip 显示上传中 62% 及进度线；三个 tile 分别为截图缩略图、runs.csv 和带红色环线的 spec.pdf；两个 pill 为 report.pdf 和 shot.png，并带 × 按钮">
-<figcaption>三种外观：chip、tile 和编辑器 pill。</figcaption>
+<figcaption>三种外观：chip、tile 和消息输入框 pill。</figcaption>
 </figure>
 
 <figure class="tn-figure">
@@ -1601,14 +1601,14 @@ TSX 中的相同示例（TypeScript SDK）：
 <figure class="tn-figure">
 <img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-data-attachment-pill.light.png" srcset="../assets/figures/elements-data-attachment-pill.light.png 2x" alt="托盘中的五个 pill：report.pdf、shot.png、中间截断的长路径、上传中的 video.mov、红色的 big.zip">
 <img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-data-attachment-pill.dark.png" srcset="../assets/figures/elements-data-attachment-pill.dark.png 2x" alt="托盘中的五个 pill：report.pdf、shot.png、中间截断的长路径、上传中的 video.mov、红色的 big.zip">
-<figcaption>用于编辑器托盘的 pill。</figcaption>
+<figcaption>用于消息输入框托盘的 pill。</figcaption>
 </figure>
 
 ## 相关页面
 
 - [元素](index.md)：通用 props、actions 和 kind 索引
-- [动态效果](motion.md)：仪表单元格所用的 `meter` kind
+- [进度与动态效果](motion.md)：仪表单元格所用的 `meter` kind
 - [列表](lists.md)：可选择行，以及使用 `avatar` 绘制标记的 `picker`
 - [输入与按钮](input.md)：按钮单元格和选择栏操作所用的 `button`
 - [UI 构建器](../reference/ui.md)：构建器的精确输出
-- [设置视图样式](../styles/index.md)、[变量](../styles/variables.md)、[支持的 CSS](../styles/css.md)
+- [为视图设置样式](../styles/index.md)、[变量](../styles/variables.md)、[支持的 CSS](../styles/css.md)

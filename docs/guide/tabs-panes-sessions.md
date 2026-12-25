@@ -1,6 +1,6 @@
 # 标签页、窗格与会话
 
-Tern 窗口中有**会话**，会话中有**标签页**，标签页中有分屏排列的**块**（窗格）。块可以是 Shell、智能体聊天、文件、浏览器页面或其他类型的[块](blocks.md)。
+Tern 窗口中有**会话**（session），会话中有**标签页**（tab），标签页中的**块**（block）以分屏方式排列，每个块占一个窗格（pane）。块可以是 Shell、智能体聊天、文件、浏览器页面或其他类型的[块](blocks.md)。
 
 ## 标签页 {#tabs}
 
@@ -17,11 +17,11 @@ Tern 窗口中有**会话**，会话中有**标签页**，标签页中有分屏�
 
 在 Settings › General › Tabs and splits 中，你可以设置新建标签页和分屏时打开什么（Shell、智能体或 **Ask every time**），还可选择新标签页从当前目录还是起始文件夹打开。新分屏始终从原块所在的目录打开。
 
-选择 **Ask every time** 后，新建标签页或分屏时，块选择器会出现在新块将要放置的位置。你可以选择终端、智能体、浏览器、笔记、数据库、笔记本、看板、画布、任务管理器、屏幕和 git 块，以及 Carly 和插件添加的块。单击一项，或输入文字筛选后按 ↵（按 1–9 打开对应编号的项，按 ↑↓ 移动选择），块就会在选择器所在的位置和目录中打开。按 Esc 先清空筛选条件，再按一次关闭选择器。选择器中的提示附有指向 Settings › General 的链接。
+选择 **Ask every time** 后，新建标签页或分屏时，块选择器会出现在新块将要放置的位置。你可以选择终端、智能体、浏览器、笔记、数据库、笔记本、看板、画布、任务管理器、屏幕和 Git 块，以及 Carly 和插件添加的块。单击一项，或输入文字筛选后按 ↵（按 1–9 打开对应编号的项，按 ↑↓ 移动选择），块就会在选择器所在的位置和目录中打开。按 Esc 先清空筛选条件，再按一次关闭选择器。选择器中的提示附有指向 Settings › General 的链接。
 
 ### 侧边标签页 {#side-tabs}
 
-标签页可沿窗口顶部或侧边排列。在 Settings › Appearance › Interface style › Tabs 中设置，或按 **Toggle tab orientation** ⇧⌘S (Ctrl+Shift+\\) 切换。侧边标签页会列出所有会话的标签页。开启 **Hide side tabs** 后，列表会缩成窗口边缘的一条窄栏，指针停在那里时列表就会滑出。按 **Show/hide sidebar** ⌘B (Ctrl+Alt+Shift+\\) 可隐藏或显示侧栏。同一设置区还有 **Scroll over side tabs to switch tabs** 和 **Number side tabs across sessions** 选项。
+标签页可沿窗口顶部或侧边排列。在 Settings › Appearance › Interface style › Tabs 中设置，或按 **Toggle tab orientation** ⇧⌘S (Ctrl+Shift+\\) 切换。侧边标签页（side tabs）会列出所有会话的标签页。开启 **Hide side tabs** 后，列表会缩成窗口边缘的一条窄栏，指针停在那里时列表就会滑出。按 **Show/hide sidebar** ⌘B (Ctrl+Alt+Shift+\\) 可隐藏或显示侧栏。同一设置区还有 **Scroll over side tabs to switch tabs** 和 **Number side tabs across sessions** 选项。
 
 用 **Peek at tabs** ⌃⌥↓ (Ctrl+Alt+↓) 和 **Mission Control** ⌃⌥↑ (Ctrl+Alt+↑) 可以一览各个标签页。在 Mac 上，还可以通过 Settings › Terminal › Scrolling › Three-finger swipes 设置在触控板上三指下滑执行同样的操作。
 
@@ -59,7 +59,7 @@ Tern 窗口中有**会话**，会话中有**标签页**，标签页中有分屏�
 
 ## 会话守护进程 {#the-session-daemon}
 
-你的程序在 Tern 的会话守护进程中运行，而非在窗口中运行。关闭窗口或退出 Tern 后，程序仍会继续运行。下次打开窗口时，Tern 会恢复会话及其屏幕内容和回滚区。只有关闭块、标签页或会话，才会结束其中的程序。可在 Settings › Sessions › Closing › Confirm before closing 中设置 Tern 何时在关闭前要求确认。
+你的程序在 Tern 的会话守护进程（session daemon）中运行，而非在窗口中运行。关闭窗口或退出 Tern 后，程序仍会继续运行。下次打开窗口时，Tern 会恢复会话及其屏幕内容和回滚区。只有关闭块、标签页或会话，才会结束其中的程序。可在 Settings › Sessions › Closing › Confirm before closing 中设置 Tern 何时在关闭前要求确认。
 
 Settings › Sessions › Daemon 显示守护进程是否正在运行。这里还有以下选项：
 
@@ -68,6 +68,6 @@ Settings › Sessions › Daemon 显示守护进程是否正在运行。这里�
 
 **Restart session daemon** 会用你当前运行的版本重启守护进程。**Restart Tern** 和 `tern restart` 命令会用当前安装的版本重启 Tern。
 
-即使没有窗口显示某个窗口的会话，这些会话也会留在守护进程中。启动或重启时，Tern 会自动重新打开最多 8 个窗口。如果要打开的窗口超过 8 个，就只打开第一个。要恢复其他窗口，可在菜单栏或托盘菜单的 **Reopen Window** 下选择窗口，或运行 `tern reopen KEY`（用 `tern reopen ""` 打开第一个窗口，单独运行 `tern reopen` 则打开所有这类窗口）。窗口中的标签页和程序都会恢复原状。如果守护进程没有为指定的窗口键保留任何内容，命令会列出守护进程现有的窗口键。
+即使没有窗口显示某个窗口的会话，这些会话也会留在守护进程中。启动或重启时，Tern 会自动重新打开最多 8 个窗口。如果要打开的窗口超过 8 个，就只打开第一个。要恢复其他窗口，可在菜单栏或托盘菜单的 **Reopen Window** 下选择窗口，或运行 `tern reopen KEY`（用 `tern reopen ""` 打开第一个窗口，单独运行 `tern reopen` 则打开所有这类窗口）。窗口中的标签页和程序都会恢复原状。如果守护进程没有为指定的窗口键（window key）保留任何内容，命令会列出守护进程现有的窗口键。
 
 要从另一台电脑或手机访问这些会话，参见[远程主机与手机](remote.md)。要在 Shell 中编写脚本操作会话，`tern` 命令提供了 `ls`、`new`、`split`、`run`、`send` 等子命令。运行 `tern COMMAND --help` 可查看各个子命令的用法。

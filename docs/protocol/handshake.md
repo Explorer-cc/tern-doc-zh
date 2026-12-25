@@ -1,6 +1,6 @@
 # 握手
 
-程序通过一次查询即可确定其终端是否支持 TSP，以及支持哪些功能。
+握手（handshake）只需一次查询，程序就能判断终端是否支持 TSP，以及支持哪些功能。
 
 ## 检测
 
@@ -27,9 +27,9 @@ ESC _ tsp;q;{"q":"hello","v":[1],"app":"omp","ver":"14.2.0","features":["edit","
 | --- | --- |
 | `edit` | 你会应用 `edit` 事件，因此 Tern 可以在你的编辑器中保留原生选择（[原生编辑](input.md#原生编辑)）。 |
 | `undo` | 你会应用 `undo` 事件，因此 Tern 可以在其中接管撤销快捷键。 |
-| `send` | 你会通过 composer 的常规提交路径提交 `send` 事件提供的文本。这是一项能力，并不代表已就绪：目标字段还必须报告 `sendable:true`。 |
+| `send` | 你会通过消息输入框（composer）的常规提交路径提交 `send` 事件提供的文本。这是一项能力，并不代表已就绪：目标字段还必须报告 `sendable:true`。 |
 
-快照会先重放 hello，因此窗口重启后 `app` 名称和功能仍会保留。
+快照（snapshot）会先重放 hello，因此窗口重启后 `app` 名称和功能仍会保留。
 
 ### 在 tmux 中
 
@@ -83,7 +83,7 @@ tmux 会立即自行从其窗格回复 DA1，并且默认将每个 APC 正文用
 | `pace` | 带有 `stream:true` 的 `md` 会以稳定的速度逐字显示收到的文本，因此每收到一段文本就发送一次 `append`，不用自行控制节奏（见 [Markdown](../elements/text.md)）。`stream` 一结束，就会显示全文。 |
 | `annotate` | 对 `image` 执行 `annotate` 操作时，Tern 会在图片上方打开标注工具，并通过 `change` 事件发回标注后的图片（[指针操作](input.md#指针操作)）。若终端不支持此功能，单击 `image` 时请仍使用 Tern 自带的 `zoom`：旧版 Tern 会把 `annotate` 当作你自定义的操作。 |
 | `window` | `picker` 接受 `window = {at, size}`：`order` 是较长列表中的一段，Tern 会按完整列表布局，滚动到其他部分时通过 `range` 事件请求相应内容（[Picker](../elements/lists.md#picker)）。若终端不支持此功能，请在 `order` 中发送完整列表。 |
-| `tray` | `dock` 中带有 `role:"omp.tray"` 的 `col` 是撰写框上方的一排实时卡片。Tern 自行处理布局、滚动、选择和键盘导航，并通过 `tray.*` 操作告诉你用户的请求（[托盘](surfaces.md#tray)）。若终端不支持此功能，请换一种方式描述正在进行的工作。当 Agents tray 设置关闭，或有不支持绘制托盘的旧版 Tern（例如尚未更新的手机端）显示你的会话时，Tern 不会列出此功能。情况发生变化时，Tern 会通过 `features` 事件通知你。 |
+| `tray` | `dock` 中带有 `role:"omp.tray"` 的 `col` 是消息输入框上方的一排实时卡片。Tern 自行处理布局、滚动、选择和键盘导航，并通过 `tray.*` 操作告诉你用户的请求（[托盘](surfaces.md#tray)）。若终端不支持此功能，请换一种方式描述正在进行的工作。当 Agents tray 设置关闭，或有不支持绘制托盘的旧版 Tern（例如尚未更新的手机端）显示你的会话时，Tern 不会列出此功能。情况发生变化时，Tern 会通过 `features` 事件通知你。 |
 | `jobs` | `dock` 中紧挨着活动行下方、带有 `role:"omp.hud.jobs"` 的 `col` 以树形展示程序正在运行的后台任务。树中包含若干 `omp.hud.job` 行和一个 `omp.hud.job.more` 计数。每行依次包含：供 Tern 绘制树枝的空 `omp.hud.job.hook`，供 Tern 绘制状态的空 `omp.hud.job.dot` 或 `omp.hud.job.dot.queued`，以及 `omp.hud.job.name`、`omp.hud.job.tail` 和类型为 `elapsed` 的 `omp.hud.job.time`。若终端不支持此功能，请不要发送这些内容，否则 Tern 会把它们绘制成普通行。只要有不支持绘制任务行的旧版 Tern 在显示此窗格，Tern 就不会列出此功能。 |
 
 ## 其他查询

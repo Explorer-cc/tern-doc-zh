@@ -27,13 +27,13 @@
 
 ## 更改快捷键
 
-Settings › Keyboard 按功能区域列出所有快捷键。将鼠标悬停在命令上，点击 **+** 录制快捷键，点击键帽上的 **×** 移除快捷键。依次按下多个键可以组成按键序列，单独轻按修饰键也算一次按键，例如连按两次 ⌘。更改保存在 `settings.json` 的 `keybinds` 中，改过的行都有圆点标记。
+Settings › Keyboard 按功能区域列出所有快捷键（shortcut）。将鼠标悬停在命令上，点击 **+** 录制快捷键，点击键帽上的 **×** 移除快捷键。依次按下多个键可以组成按键序列，单独轻按修饰键也算一次按键，例如连按两次 ⌘。更改保存在 `settings.json` 的 `keybinds` 中，改过的行都有圆点标记。
 
-在 Settings › Keyboard › Preset › Shortcuts 中，可以将 Ghostty、kitty、cmux 或 tmux 的默认快捷键应用到 Tern。预设中的按键组合优先，Tern 的其他快捷键保持不变。使用 tmux 预设时，先按前缀键，再按 tmux 键表中的某个键。
+在 Settings › Keyboard › Preset › Shortcuts 中，可以将 Ghostty、kitty、cmux 或 tmux 的默认快捷键应用到 Tern。预设中的按键组合（chord）优先，Tern 的其他快捷键保持不变。使用 tmux 预设时，先按前缀键，再按 tmux 键表中的某个键。
 
 ### 快捷终端
 
-在 macOS 和 Windows 上，Settings › Keyboard › Global hotkeys 可以设置两个热键：一个用于从任意应用调出 Tern，另一个用于调出快捷终端。快捷终端会浮在当前前台应用上方。在 Linux 上，请在桌面环境的键盘设置中为 `tern quick` 绑定快捷键。Settings › Keyboard › Quick terminal 用于设置快捷终端的样式，以及它失去焦点时是否隐藏。使用 **Keep as a tab in the main window** ⌘↩ (Ctrl+Alt+Enter) 可将该终端保留为主窗口中的标签页。
+在 macOS 和 Windows 上，Settings › Keyboard › Global hotkeys 可以设置两个热键：一个用于从任意应用调出 Tern，另一个用于调出快捷终端（quick terminal）。快捷终端会浮在当前前台应用上方。在 Linux 上，请在桌面环境的键盘设置中为 `tern quick` 绑定快捷键。Settings › Keyboard › Quick terminal 用于设置快捷终端的样式，以及它失去焦点时是否隐藏。使用 **Keep as a tab in the main window** ⌘↩ (Ctrl+Alt+Enter) 可将该终端保留为主窗口中的标签页。
 
 ## 默认快捷键
 
@@ -103,4 +103,4 @@ Settings › Keyboard 按功能区域列出所有快捷键。将鼠标悬停在�
 | **Save** | ⌘S (Ctrl+S) |
 | **Send selection to agent** | ⌥⌘L (Ctrl+Alt+Shift+L) |
 
-更多快捷键请参阅[标签页与拆分](tabs-panes-sessions.md)、[终端](terminal.md)、[文件](files.md)和 [Git](git.md) 各页。
+更多快捷键请参阅[标签页、窗格与会话](tabs-panes-sessions.md)、[终端](terminal.md)、[文件与编辑器](files.md)和 [Git](git.md) 各页。

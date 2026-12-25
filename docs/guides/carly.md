@@ -1,20 +1,20 @@
 # 扩展 Carly
 
-桌面窗口插件通过函数扩展 Carly 的有状态 Lua 工具，而不是通过 JSON Schema 工具。每个已加载的本地窗口插件所注册的导出函数和请求上下文默认都可供 Carly 使用。仅限 Host 端的插件和远程插件无法提供这些集成。
+在桌面上，插件的 Window 端（Window half）通过函数扩展 Carly 的有状态 Lua 工具，而不是通过 JSON Schema 工具。已加载的本地插件在 Window 端注册的导出函数（export）和请求上下文（request context）默认都可供 Carly 使用。仅限 Host 端的插件和远程插件无法提供这些集成。
 
 ## 内置窗口工具
 
 无需插件，Carly 即可检查和操作活动 Tern 窗口：
 
-- `inspect` 列出会话、主机、标签页、窗格、代理和进程；`object="block"` 会返回屏幕、看板、Markdown、浏览器及其他块的类型化状态。`read_block` 会返回它们的内容。
+- `inspect` 列出会话、主机、标签页、窗格、智能体和进程；`object="block"` 会返回屏幕、看板、Markdown、浏览器及其他块的类型化状态。`read_block` 会返回它们的内容。
 - `inspect object="settings"` 会将每个持久化设置列为点分隔键，并显示其值、类型、选项、范围和说明。`configure` 会应用这些键的补丁；支持嵌套对象和点分隔路径。
 - `session` 可切换、创建、重命名和关闭会话。`arrange` 可重新分组、重命名和更改标签页颜色。`actions` 可发现并运行内置操作、插件操作和键位映射操作。`processes` 会列出本地进程 ID，或向其发送信号。
-- `run_command`、`send_input` 和 `lua` 可打开或操作块；Lua 上下文还会公开完整的窗口插件 API，包括文件、文档、看板、代理、屏幕、浏览器、数据库、主机和进程，但不包括插件自己的 `tern.secrets`。
+- `run_command`、`send_input` 和 `lua` 可打开或操作块；Lua 上下文还会公开完整的 Window 端插件 API，包括文件、文档、看板、智能体、屏幕、浏览器、数据库、主机和进程，但不包括插件自己的 `tern.secrets`。
 - `canvas_read`、`canvas_shot`、`canvas_edit` 和 `canvas_history` 可操作画布块：按 ID 列出图形及其页面框、文本和样式；将某个区域作为图片查看；添加、移动、调整大小、旋转、重新设置样式、改类型、分组、对齐、排序或删除图形（每次调用对应一个撤销步骤）；以及列出、撤销或重做该块的步骤。
 
 ## 同步和异步结果
 
-`await(value)` 会原样返回同步值，或者等待一个可等待对象。例如，`cx.agents:start(...)` 会立即返回新窗格，`cx.agents:list()` 会返回行；`await(cx.agents:wait(pane))` 则会等待回复。只有可等待对象会暂停 Lua 调用。`await_all` 接收可等待对象列表。
+`await(value)` 会原样返回同步值，或者等待一个可等待对象（awaitable）。例如，`cx.agents:start(...)` 会立即返回新窗格，`cx.agents:list()` 会返回行；`await(cx.agents:wait(pane))` 则会等待回复。只有可等待对象会暂停 Lua 调用。`await_all` 接收可等待对象列表。
 
 ## 导出函数
 
@@ -90,13 +90,13 @@ tern.command({
 })
 ```
 
-`cx:ask_carly(text)` 会打开 Carly 并提交一条会显示出来的非空问题；任何窗口插件上下文都可调用，包括回调、导出函数和 Carly 自己的上下文。
+`cx:ask_carly(text)` 会打开 Carly 并提交一条会显示出来的非空问题；插件的任何 Window 上下文都可调用，包括回调、导出函数和 Carly 自己的上下文。
 
 `cx:action(name)` 可让插件或 Carly 运行任意操作名称，包括其他已加载插件的 `plugin.<id>.<command>`、内置命令、键位映射操作和焦点视图操作。
 
 ## 安排提醒和监视任务
 
-每个已加载的桌面窗口插件都可以在有作用域的窗口回调中调用 `tern.carly.schedule(spec)`。Carly 的 Lua 工具也有相同 API。由插件创建的任务会记录 `by = "plugin:<id>"`。任务会在重新加载和启动后保留，并且只在创建它们的窗口中运行。使用 `tern.carly.tasks()` 可列出所有窗口的任务，使用 `tern.carly.cancel(id)` 可删除任务；ID 不存在时返回 false。心跳是内置任务 0，由其间隔设置管理，不会被替换或删除。
+每个已加载的桌面插件都可以在 Window 端有作用域的回调中调用 `tern.carly.schedule(spec)`。Carly 的 Lua 工具也有相同 API。由插件创建的任务会记录 `by = "plugin:<id>"`。任务会在重新加载和启动后保留，并且只在创建它们的窗口中运行。使用 `tern.carly.tasks()` 可列出所有窗口的任务，使用 `tern.carly.cancel(id)` 可删除任务；ID 不存在时返回 false。心跳是内置任务 0，由其间隔设置管理，不会被替换或删除。
 
 ```lua
 -- A reminder: no check, so the due time starts a Carly turn.
@@ -128,8 +128,8 @@ tern.carly.schedule({
 
 ## API 能力
 
-安装插件即表示信任其本地代码。导出函数会收到新的普通窗口插件 `cx`；其共享 API 和后续回调拥有常规插件能力和预算。Carly 自己的 Lua 工具也可以读取环境变量、读写文件、运行程序、获取 URL 内容、向任何指定窗格输入文字，并通过这些 API 操作窗口。Carly 没有单独的审批流程，也没有按轮次划分的访问级别。
+安装插件即表示信任其本地代码。导出函数会收到新的常规 Window 端插件 `cx`；其共享 API 和后续回调拥有常规插件能力和预算。Carly 自己的 Lua 工具也可以读取环境变量、读写文件、运行程序、获取 URL 内容、向任何指定窗格输入文字，并通过这些 API 操作窗口。Carly 没有单独的审批流程，也没有按轮次划分的访问级别。
 
 常规参数验证、查找错误、操作失败、超时和资源限制仍然适用。重新加载不会重置 Carly 的会话内 VM。
 
-请参阅 [窗口 API](../reference/api-window.md#carly-导出项与请求上下文) 和[操作名称](../reference/actions.md)。
+请参阅 [Window API](../reference/api-window.md#carly-导出项与请求上下文) 和[操作名称](../reference/actions.md)。

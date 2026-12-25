@@ -1,12 +1,12 @@
 # JSON 浏览器
 
-`jsonx` 会在“JSON Explorer”块中打开 JSON 文件：以可折叠树呈现，成员按文档顺序排列，并显示面包屑导航；只需按一个键，就能获取所选值的 jq 路径。它的 Window 端会将普通的 `.json` 打开操作路由到浏览器，是否启用由用户控制的开关决定。这是一个基于文件的块以及 `tern.route.open` 的示例。
+`jsonx` 会在“JSON Explorer”块（block）中打开 JSON 文件：以可折叠树呈现，成员按文档顺序排列，并显示面包屑导航（breadcrumb）；只需按一个键，就能获取所选值的 jq 路径。它的 Window 端（Window half）会将普通的 `.json` 打开操作路由到浏览器，是否启用由用户控制的开关决定。这是一个基于文件的块以及 `tern.route.open` 的示例。
 
 ## 示例内容
 
 | 项目 | 端 | 用途 |
 | --- | --- | --- |
-| 含 `files` 和 `palette = false` 的 `[[blocks]]` | manifest | 为 `*.json` 和 `*.geojson` 提供“Open with › JSON Explorer” |
+| 含 `files` 和 `palette = false` 的 `[[blocks]]` | 清单（manifest） | 为 `*.json` 和 `*.geojson` 提供“Open with › JSON Explorer” |
 | 含 `init`、`title`、`view`、`key`、`event`、`save` 的 `tern.block.define` | Host | 浏览器 |
 | 启动参数 `args`、`BlockCx.cwd` | Host | 要显示的文件 |
 | `tern.process.run`（`wc -c`）、`tern.fs.read` | Host | 先测量文件，再读取文件 |
@@ -42,17 +42,17 @@ tern plugin link tern-sdk/plugins/examples/jsonx
 | 入口 | 路径的传入方式 |
 | --- | --- |
 | 文件菜单中的“Open with › JSON Explorer” | Tern 将文件名与块的 `files` glob 匹配，并以绝对路径作为 `args[1]` 启动该块，其 `cwd` 为文件所在文件夹 |
-| Window 的路由 | `{block = "jsonx.explorer", args = {req.path}}` |
+| Window 端的路由 | `{block = "jsonx.explorer", args = {req.path}}` |
 | 另一个插件 | `cx:new_block("jsonx.explorer", { path })` |
 
 `palette = false` 会将“New JSON Explorer block”从命令面板中移除：没有文件启动的块只能提示这一点。`init` 会根据 `cx.cwd` 解析相对路径，因为 `tern.fs` 是相对于插件自身目录解析路径的。
 
 ### 先测量再读取
 
-`tern.fs.read` 会先在守护进程中将整个文件读入内存，然后才交给 Luau。若有人把 2 GB 的日志文件命名为 `.json`，在任何检查执行前就会完整读取它。因此，该块会先通过 `tern.process.run` 调用 `wc -c` 获取文件大小，此操作不会阻塞工作线程。对于常规文件，`wc -c` 会从文件元数据获取大小，而非读取文件内容。只有不超过 4 MiB 的文件才会继续读取和解析。
+`tern.fs.read` 会先在守护进程中将整个文件读入内存，然后才交给 Luau。若有人把 2 GB 的日志文件命名为 `.json`，在任何检查执行前就会完整读取它。因此，该块会先通过 `tern.process.run` 调用 `wc -c` 获取文件大小，此操作不会阻塞工作线程（worker）。对于常规文件，`wc -c` 会从文件元数据获取大小，而非读取文件内容。只有不超过 4 MiB 的文件才会继续读取和解析。
 当 `wc` 失败（文件不存在、目标是目录或权限不足）时，该块仍会尝试读取，以便错误视图显示 `tern.fs.read` 自身的错误信息；如果根本无法启动进程（`tern.process.run` 抛出异常，例如在 iOS 上），则会直接读取，然后检查长度。
 
-此限制来自 Host 的调用预算。解析发生在进程回调中，该回调是一次调用插件的操作，预算为 2 秒；运行时间超出预算的调用会失败，Tern 也会暂停该钩子一段时间。在 Apple M4 Max 上，解析 4 MiB 文件不会超出预算。速度较慢的机器可用余量更少；若限制更大，大文件就会导致预算错误，而不是显示错误视图。
+此限制来自 Host 端的调用预算（call budget）。解析发生在进程回调中，该回调是一次调用插件的操作，预算为 2 秒；运行时间超出预算的调用会失败，Tern 也会暂停该钩子（hook）一段时间。在 Apple M4 Max 上，解析 4 MiB 文件不会超出预算。速度较慢的机器可用余量更少；若限制更大，大文件就会导致预算错误，而不是显示错误视图。
 
 ### 为什么自行解析 JSON
 
@@ -136,8 +136,8 @@ tern.route.open(function(req: OpenRequest, _cx: WindowCx): RouteDecision?
 
 ## 限制
 
-- 路由打开操作会在文件所在的 Host 上启动该块，因此远程 Host 上的 `.json` 文件由该 Host 上的插件副本读取。
-- 如果文件所在的 Host 未安装该插件，路由打开操作只会显示错误 toast（“Could not open the block”）；请在该 Host 安装插件，或关闭此开关。
+- 路由打开操作会在文件所在的主机（host）上启动该块，因此远程主机上的 `.json` 文件由该主机上的插件副本读取。
+- 如果文件所在的主机未安装该插件，路由打开操作只会显示错误提示（“Could not open the block”）；请在该主机上安装插件，或关闭此开关。
 - 超过 4 MiB 的文件会被拒绝，而不会采用流式读取。
 - 重复成员名保留最后一个值；较早的值不会显示。
 

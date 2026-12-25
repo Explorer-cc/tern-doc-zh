@@ -4,28 +4,28 @@ title: 设计视图
 
 # 设计视图
 
-Tern 自带的视图（omp 会话、git 块、设置、选择器）都采用统一的风格：以 Geist 的精确感绘制出宁静的桌面应用。界面文字使用 Geist，标识符使用等宽数字，只有代码使用等宽字体；灰色低调、用细线代替边框、只在颜色有含义时使用颜色；屏幕上只有一个主要操作，并且每种状态都经过设计。[元素](../elements/index.md) 中的类型会为你绘制这种风格。按照本页规则使用这些类型构建视图，无需编写任何 CSS，就能让视图看起来像 Tern 的一部分。
+Tern 自带的视图（view）包括 omp 会话、git 块、设置和选择器。它们都使用 Geist 字体，外观简洁、精致，风格与桌面应用一致。界面文字使用 Geist，标识符使用等宽数字，只有代码使用等宽字体；灰色低调、用细线代替边框、只在颜色有含义时使用颜色；屏幕上只有一个主要操作，并且每种状态都经过设计。[元素](../elements/index.md) 中的类型会为你绘制这种风格。按照本页规则使用这些类型构建视图，无需编写任何 CSS，就能让视图看起来像 Tern 的一部分。
 
 本页适用于所有构建视图的人：无论是用 Luau 编写的插件块，还是通过 [Surface Protocol](../protocol/index.md) 与 Tern 通信的程序。示例使用 TSX（TypeScript [SDK](../protocol/sdks.md)），并提供对应的 Luau 版本；Rust、Python 和 Go SDK 使用相同的属性名，每个 SDK 都附带一个 `dashboard` 示例，将下文所有方案组合在一起。
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-dashboard.light.png" srcset="../assets/figures/guides-design-dashboard.light.png 2x" alt="一个使用无衬线文字的 Deploys 页面：标题为 Deploys 的页首行，旁边是低调的元信息 prod · eu-west-1 · updated 2 min ago、Canary running 和 Connected 徽标，以及带 R 键帽的 Refresh 按钮；一条由细线分隔的扁平统计栏，包含四项统计（Services 6、琥珀色的 Error rate 0.42%、p95 latency 182 ms、紫罗兰色的 Awaiting promotion 2）；下方是带下划线的 Services 6、Deploys 41、Alerts 2 和 Config 标签页；标签页下方是低调的说明和 All / Needs attention 分段筛选器，筛选器下方为全宽表格，列出六个服务，带状态点、彩色状态词、用等宽数字显示的版本号、延迟、错误率和迷你趋势图，选中了处于 canary 状态的 search；表格旁边是 search 的卡片，卡片标题栏有渐变 Promote 按钮和 P 键帽，下面是键值事实，以及小型 Logs、Restart 和带红色调的 Roll back 按钮；底部是按键图例">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-dashboard.dark.png" srcset="../assets/figures/guides-design-dashboard.dark.png 2x" alt="一个使用无衬线文字的 Deploys 页面：标题为 Deploys 的页首行，旁边是低调的元信息 prod · eu-west-1 · updated 2 min ago、Canary running 和 Connected 徽标，以及带 R 键帽的 Refresh 按钮；一条由细线分隔的扁平统计栏，包含四项统计（Services 6、琥珀色的 Error rate 0.42%、p95 latency 182 ms、紫罗兰色的 Awaiting promotion 2）；下方是带下划线的 Services 6、Deploys 41、Alerts 2 和 Config 标签页；标签页下方是低调的说明和 All / Needs attention 分段筛选器，筛选器下方为全宽表格，列出六个服务，带状态点、彩色状态词、用等宽数字显示的版本号、延迟、错误率和迷你趋势图，选中了处于 canary 状态的 search；表格旁边是 search 的卡片，卡片标题栏有渐变 Promote 按钮和 P 键帽，下面是键值事实，以及小型 Logs、Restart 和带红色调的 Roll back 按钮；底部是按键图例">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-dashboard.light.png" srcset="../assets/figures/guides-design-dashboard.light.png 2x" alt="一个使用无衬线文字的 Deploys 页面：标题为 Deploys 的页首行，旁边是弱化显示的元信息 prod · eu-west-1 · updated 2 min ago、Canary running 和 Connected 徽标，以及带 R 键帽的 Refresh 按钮；一条由细线分隔的扁平统计栏，包含四项统计（Services 6、琥珀色的 Error rate 0.42%、p95 latency 182 ms、紫罗兰色的 Awaiting promotion 2）；下方是带下划线的 Services 6、Deploys 41、Alerts 2 和 Config 标签页；标签页下方是弱化显示的说明和 All / Needs attention 分段筛选器，筛选器下方为全宽表格，列出六个服务，带状态点、彩色状态词、用等宽数字显示的版本号、延迟、错误率和迷你趋势图，选中了处于 canary 状态的 search；表格旁边是 search 的卡片，卡片标题栏有渐变 Promote 按钮和 P 键帽，下面是键值事实，以及小型 Logs、Restart 和带红色调的 Roll back 按钮；底部是按键图例">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-dashboard.dark.png" srcset="../assets/figures/guides-design-dashboard.dark.png 2x" alt="一个使用无衬线文字的 Deploys 页面：标题为 Deploys 的页首行，旁边是弱化显示的元信息 prod · eu-west-1 · updated 2 min ago、Canary running 和 Connected 徽标，以及带 R 键帽的 Refresh 按钮；一条由细线分隔的扁平统计栏，包含四项统计（Services 6、琥珀色的 Error rate 0.42%、p95 latency 182 ms、紫罗兰色的 Awaiting promotion 2）；下方是带下划线的 Services 6、Deploys 41、Alerts 2 和 Config 标签页；标签页下方是弱化显示的说明和 All / Needs attention 分段筛选器，筛选器下方为全宽表格，列出六个服务，带状态点、彩色状态词、用等宽数字显示的版本号、延迟、错误率和迷你趋势图，选中了处于 canary 状态的 search；表格旁边是 search 的卡片，卡片标题栏有渐变 Promote 按钮和 P 键帽，下面是键值事实，以及小型 Logs、Restart 和带红色调的 Roll back 按钮；底部是按键图例">
 <figcaption>这是一个页面，而不是一堆卡片：页首行、统计栏、标签页，以及与所选服务卡片并排的表格。无需样式表。</figcaption>
 </figure>
 
 ## 规则
 
-1. **在应用中使用无衬线字体。** 在 surface（或块）上设置 `font: "sans"`，即可用 UI 字体绘制文字；通过文本片段的 token 和列标志让标识符保留等宽数字，只有代码使用等宽字体。（[字体与排版](#字体与排版)）
+1. **在应用中使用无衬线字体。** 在 surface（或块）上设置 `font: "sans"`，即可用 UI 字体绘制文字；通过文本片段（span）的标记（token）和列标志让标识符保留等宽数字，只有代码使用等宽字体。（[字体与排版](#字体与排版)）
 2. **构建一个页面，而不是一堆卡片。** 使用页首行、统计栏、视图间的标签页，并在每个视图中将全宽表格与所选项目的卡片并排放置。每张卡片只承载一个对象；绝不要把表格、`stats` 统计栏或另一张卡片放进卡片。（[页面结构](#页面结构)）
 3. **优先选择 kind，而不是 `el`。** `button`、`table`、`stats` 统计栏、`tabs` 标签栏、`card` 都由 Tern 负责绘制、调整大小、复制、朗读和应用主题。（[应该选择什么](#应该选择什么)）
-4. **颜色只用于表达含义。** 使用色调和 span tokens；不要用十六进制色值，也不要自定义颜色类。（[颜色只用于表达含义](#颜色只用于表达含义)）
+4. **颜色只用于表达含义。** 使用色调（tone）和文本片段标记；不要用十六进制色值，也不要自定义颜色类。（[颜色只用于表达含义](#颜色只用于表达含义)）
 5. **屏幕上只有一个主要操作。** 它作用于当前选择：有卡片时放在所选项目的卡片中；没有卡片时放在所选行中。其他按钮都使用默认样式或 `quiet`。（[按钮](#按钮)）
 6. **使用两种密度。** 页首行、工具栏和表单使用 `md` 控件；行、表格和详情卡片使用 `sm`。（[密度](#密度)）
 7. **每个视图都有四种状态：** 加载中、空状态、错误和成功。（[四种状态](#四种状态)）
 8. **按键由你负责，并且要显示出来。** 你的程序处理每个按键；用 `keys` 和按键图例显示它们。（[键盘](#键盘)）
 9. **指针由 Tern 负责。** 所有可点击元素都已显示手形指针；绝不要设置 `cursor`。（[指针](#指针)）
-10. **最后才写 CSS。** 仅在少数情况下编写，并将作用范围限定在自己的 surface，使用 tokens 着色。（[何时编写 CSS](#何时编写-css)）
+10. **最后才写 CSS。** 仅在少数情况下编写，并将作用范围限定在自己的 surface，使用标记着色。（[何时编写 CSS](#何时编写-css)）
 
 ## 页面结构
 
@@ -40,18 +40,18 @@ view         description ··········· [All | Needs attention]   ┌ se
 dock         key legend (and a confirm strip while one is open)
 ```
 
-1. **页首行**不是卡片：它是一个直接放在 `main` 中的 `row`，设置 `justify: "between"` 和 `align: "center"`。左侧是一个 `text`，应用名称使用 `title` token，后面是低调的元信息（监视的地址、运行时间、最近更新时间）；右侧是状态徽标和页面级控件（Refresh）。无需图标。
+1. **页首行**不是卡片：它是一个直接放在 `main` 中的 `row`，设置 `justify: "between"` 和 `align: "center"`。左侧是一个 `text`，应用名称使用 `title` 标记，后面是弱化显示的元信息（监视的地址、运行时间、最近更新时间）；右侧是状态徽标和页面级控件（Refresh）。无需图标。
 2. **统计栏**显示页面关注的少量数字，最多四个统计项，紧接在页首行下方并直接放在 `main` 中。`stats` 节点自身没有外框；绝不要把它放进卡片。没有汇总数据的页面可以省略统计栏。
-3. **超过两个面板时使用标签页**：在页首和统计栏下方放置一个 [`tabs`](../elements/lists.md#tabs) 标签栏（默认使用下划线变体），每个视图对应一个标签，标签使用视图名称，并在有帮助时添加低调的计数（`Steps 1,240`、`Alerts 2`）。一次只显示一个全宽视图，由你的程序只渲染当前活动视图。Tab 和 ⇧Tab（或 `[` 和 `]`）用于切换视图；按键图例应说明这一点。两个面板可以直接上下排列。
-4. **视图**就是页面上的数据：一个没有外层卡片的全宽 `table`，可在其上方放置工具栏 `row`（左侧为低调说明，右侧为分段 `tabs` 或按钮），并在旁边放置所选项目的卡片。主列表和详情放在设置 `align: "stretch"` 和 `gap: "lg"` 的 `row` 中：表格位于 `grow: 1` 且 `basis: 0` 的 `col` 中，卡片设置 `min: { w: '44ch' }` 和 `max: { w: '56ch' }`。仅主列表和详情可以并排放置，两个无关面板不能并排。
+3. **超过两个面板时使用标签页**：在页首和统计栏下方放置一个 [`tabs`](../elements/lists.md#tabs) 标签栏（默认使用下划线变体），每个视图对应一个标签，标签使用视图名称，并在有帮助时添加弱化显示的计数（`Steps 1,240`、`Alerts 2`）。一次只显示一个全宽视图，由你的程序只渲染当前活动视图。Tab 和 ⇧Tab（或 `[` 和 `]`）用于切换视图；按键图例应说明这一点。两个面板可以直接上下排列。
+4. **视图**就是页面上的数据：一个没有外层卡片的全宽 `table`，可在其上方放置工具栏 `row`（左侧为弱化显示的说明，右侧为分段 `tabs` 或按钮），并在旁边放置所选项目的卡片。主列表和详情放在设置 `align: "stretch"` 和 `gap: "lg"` 的 `row` 中：表格位于 `grow: 1` 且 `basis: 0` 的 `col` 中，卡片设置 `min: { w: '44ch' }` 和 `max: { w: '56ch' }`。仅主列表和详情可以并排放置，两个无关面板不能并排。
 5. **卡片用于承载对象**：所选项目的详情、确认栏、错误、同类对象中的一个实体（例如用量页面上的一个提供商）。绝不要用卡片框住表格、`stats` 统计栏或另一张卡片。
-6. **dock** 放置固定在底部的内容：打开确认时显示的确认栏，以及按键图例（使用带 `key` spans 的低调 `text`），或者 [`status`](../elements/chrome.md#status) 栏。
+6. **dock** 放置固定在底部的内容：打开确认时显示的确认栏，以及按键图例（使用弱化显示的 `text`，其中包含 `key` 文本片段），或者 [`status`](../elements/chrome.md#status) 栏。
 
 ## 应该选择什么
 
 | 你的需求 | 使用 | 不要使用 |
 | --- | --- | --- |
-| 页面名称和状态 | 页首 `row`：包含使用 `title` token 和低调元信息的 `text`；右侧放徽标和全局按钮 | 一个装下所有内容的页首卡片 |
+| 页面名称和状态 | 页首 `row`：包含使用 `title` 标记和弱化显示的元信息的 `text`；右侧放徽标和全局按钮 | 一个装下所有内容的页首卡片 |
 | 少量重要数字 | 紧接页首行放置 [`stats`](../elements/data.md#stats) | 把 Stats 放进卡片；用 `text` 和徽标排成一行 |
 | 多个面板 | 页首下方放置 [`tabs`](../elements/lists.md#tabs)，一次显示一个视图 | 同时显示所有面板；使用卡片网格 |
 | 应用的顶层部分（有些部分还包含几个子页面） | 使用 [`nav`](../elements/lists.md#nav)（工具栏中的胶囊导航项、页面页首下方的链接）；所有部分都是平级视图时使用 `tabs` | 使用一排 `button` 切换视图 |
@@ -72,7 +72,7 @@ dock         key legend (and a confirm strip while one is open)
 | 开或关的设置 | 使用 [`switch`](../elements/input.md#switch)：设置中用带 `label` 和 `hint` 的 `default`，密集列表中用 `compact` | 使用 `el` 复选框；在栏外使用带 `on` 的 `button` |
 | 筛选条件或视图模式 | 在视图工具栏行中使用 `variant: "segmented"` 的 `tabs` | 绘制成分段控件的单选按钮；第二条下划线标签栏 |
 | 从一组值中选择一项（模型、区域、分支） | 使用 [`select`](../elements/input.md#select)：表单中用 `field`，页首和工具栏中用 `quiet`，超过十二个选项时用 `search` | 点击按钮后展开的 `list`；一排按钮；选项多于三个时使用 `el` 单选按钮 |
-| 状态词 | 使用带 `tone` 的 [`badge`](../elements/data.md#badge)、表格文本单元格的 `dot`，或对应色调的 span token | 自定义颜色类 |
+| 状态词 | 使用带 `tone` 的 [`badge`](../elements/data.md#badge)、表格文本单元格的 `dot`，或对应色调的文本片段标记 | 自定义颜色类 |
 | 执行者、负责人、模型或仓库 | 在名称旁放置 [`avatar`](../elements/data.md#avatar)；多人时（审阅者、关注者）使用 [`avatars`](../elements/data.md#avatars)，`max` 取 3–5 | 在 `badge` 中放姓名首字母；一排 `image` |
 | 按键提示 | 在 `button` 上设置 `keys`；在 `dock` 的按键图例中显示页面的其他按键 | 将 `[r] refresh` 写成文字 |
 | 趋势 | 使用表格的 [spark 单元格](../elements/data.md#table)，或 [`chart`](../elements/motion.md#chart) `kind: "spark"` | `▁▂▃▅` 字符 |
@@ -80,7 +80,7 @@ dock         key legend (and a confirm strip while one is open)
 | 某项数值占整体的比例 | 使用 [`meter`](../elements/motion.md#meter)、表格的 meter 单元格、[`progress`](../elements/motion.md#progress) | 只显示百分比文本 |
 | 整体如何拆分成部分 | 使用带 `caption` 的 `chart` `kind: "donut"` | 多部分的 `meter` 加手工绘制的图例 |
 | 正在进行的工作 | 使用名称说明工作的 [`spinner`](../elements/motion.md#spinner) 或 [`shimmer`](../elements/motion.md#shimmer)，以及 [`elapsed`](../elements/motion.md#elapsed)（表格外） | “Loading…” |
-| 数据正在加载的视图 | 在视图原位置使用 [`skeleton`](../elements/motion.md#skeleton)，形状应与即将显示的内容相符（表格用 `rows`，统计项用 `card`），并设置视图的 `key` | 空窗格中只放一个 spinner；“Loading…” |
+| 数据正在加载的视图 | 在视图原位置使用 [`skeleton`](../elements/motion.md#skeleton)，形状应与即将显示的内容相符（表格用 `rows`，统计项用 `card`），并设置视图的 `key` | 空窗格中只放一个加载指示器；“Loading…” |
 | 尚无内容的视图、列表或区域 | 在视图原位置使用 [`empty`](../elements/layout.md#empty)：说明缺少什么、原因，以及唯一能解决问题的 `button` | 空框；单独的“No data” `text` |
 | 对话框或面板 | 使用 [`overlay`](../elements/chrome.md#overlay)，并在 `foot` 中放置按钮 | 放在 `main` 中的卡片 |
 | 视图旁的所选项目详情或设置 | 使用 [`overlay`](../elements/chrome.md#侧边面板与抽屉)，设置 `side: "right"`（检查器侧边面板），并在 `foot` 中放置 Apply | 覆盖在所描述内容上的居中对话框 |
@@ -88,9 +88,9 @@ dock         key legend (and a confirm strip while one is open)
 | 短暂的确认消息 | 使用 [`toast`](../elements/chrome.md#toast)（块中使用 `cx:toast`） | 一直留在页面上的行 |
 | 底部事实 | 在 `dock` 中使用带 `seg` 的 [`status`](../elements/chrome.md#status) | 页脚 `text` |
 | 文字、日志、代码 | 使用 [`md`](../elements/text.md#md)、[`ansi`](../elements/text.md#ansi)、[`code`](../elements/text.md#code) | 手工换行的 `text` |
-| 回答中注明来源 | 使用带 `cite` 的 [`text`](../elements/text.md#text) spans；长文阅读时将来源列表和 `cite: "note"` 配合使用 | 裸 URL；在文字中直接输入 `[1]` |
+| 回答中注明来源 | 使用带 `cite` 的 [`text`](../elements/text.md#text) 文本片段；长文阅读时将来源列表和 `cite: "note"` 配合使用 | 裸 URL；在文字中直接输入 `[1]` |
 | 对话（agent 聊天、团队讨论串、变更评论） | 在 `col` 中放置 [`message`](../elements/work.md#message) 节点；agent 聊天使用 `variant: "auto"`，人与人之间的对话使用 `"flat"`；正文使用 `md` 和 `code` 子节点 | 每条消息放一张 `card`；用 `el` 自制聊天气泡 |
-| 消息携带的文件或消息编辑器将发送的文件 | 使用 [`attachment`](../elements/data.md#attachment)：消息中使用 `chip`，图片使用 `tile`，消息编辑器的附件托盘中使用 `pill` | 每个文件放一张 `card` 或一个 `badge`；使用 `image` 表示非图片文件 |
+| 消息携带的文件或消息输入框将发送的文件 | 使用 [`attachment`](../elements/data.md#attachment)：消息中使用 `chip`，图片使用 `tile`，消息输入框的附件托盘中使用 `pill` | 每个文件放一张 `card` 或一个 `badge`；使用 `image` 表示非图片文件 |
 | 几张图片或几个面板供用户切换（屏幕截图、渲染结果、备选项） | 使用由 `image`（或任意类型）幻灯片组成的 [`carousel`](../elements/data.md#carousel) | 将全尺寸图片排成 `col`；用 `tabs` 切换图片 |
 | 向用户推荐接下来可以向 agent 提出的问题 | 在最后一个回答下方使用 [`suggestions`](../elements/work.md#suggestions)：少量简短提示用胶囊项；程序绑定 1–9 时用带数字键的 `rows`；每项都需要说明理由时用 `cards` | 一排 `button`；包含提示的项目符号 `md` 列表 |
 | 向用户提一个或多个选择题并等待回答 | 使用 [`questions`](../elements/work.md#questions)（在流程中只需快速问一个问题时使用 `inline`） | 在 `md` 中列出编号选项并要求用户输入答案 |
@@ -103,7 +103,7 @@ dock         key legend (and a confirm strip while one is open)
 | 带快捷键的搜索或筛选框 | 使用带 `icon: "search"`、`keys`、`clear` 的 [`input`](../elements/input.md#附加控件) | 将图标、`input` 和 `button` 排成一行 |
 | URL、尺寸、带单位的金额 | 使用带 `prefix`/`suffix` 的 `input`，或 `stepper` + `unit` | 在字段旁放文本；在字段旁放 `+`/`-` 按钮 |
 | 带 Send 按钮的消息框 | 使用带 `buttons` 的 `input`（或 `editor`），其中一个按钮设为 `primary` | 分开放置输入框和按钮行 |
-| token 或密码 | 使用带 `secret` 的 `input`（以及 `copy` 按钮） | 自己绘制 `•` |
+| 令牌或密码 | 使用带 `secret` 的 `input`（以及 `copy` 按钮） | 自己绘制 `•` |
 | 验证码或一次性代码 | 使用 [`otp`](../elements/input.md#otp)：由你的程序接收按键并设置 `text` | 使用占位符为 `______` 的 `input`；放六个 `input` |
 | 用户凭感觉设置的数字（透明度、尺寸、温度、时间窗口） | 使用 [`slider`](../elements/input.md#slider)，范围使用 `[lo, hi]` `value` | 让用户在 `input` 中键入数字；放置 `+`/`−` 按钮 |
 | 用户选择的某一天或日期范围 | 表单中使用 [`date`](../elements/input.md#date)；月份本身是视图时使用 [`calendar`](../elements/input.md#calendar) | 解析 `2026-10-30` 的 `input`；日期 `table` |
@@ -128,17 +128,17 @@ tern.block.define("deploys", {
 
 在无衬线 surface（[`font`](../protocol/surfaces.md#打开与关闭)）中，包括标识符在内的文字都使用 13px Geist 字体；只有代码和终端输出使用等宽字体：
 
-- 文本片段的 `mono`、`num`、`path` 和 `key` token 仍使用 Geist，其中 `mono` 和 `num` 使用等宽数字，例如 id、哈希值、版本、尺寸、时间、`+12 −3`；
+- 文本片段的 `mono`、`num`、`path` 和 `key` 标记仍使用 Geist，其中 `mono` 和 `num` 使用等宽数字，例如 id、哈希值、版本、尺寸、时间、`+12 −3`；
 - 设置 `mono: true` 的表格列，其单元格使用等宽数字；
-- `code` token 以及 `code`、`diff`、`ansi`、`json`、`editor` 和 `input` 使用等宽字体。
+- `code` 标记以及 `code`、`diff`、`ansi`、`json`、`editor` 和 `input` 使用等宽字体。
 
-**页面名称**使用 `title` token：Geist 15px，字重提高一级，仅用于页首行。页面内的标题使用卡片的 `head` 或标签的标签文字，不要使用更多 title。
+**页面名称**使用 `title` 标记：Geist 15px，字重提高一级，仅用于页首行。页面内的标题使用卡片的 `head` 或标签的标签文字，不要使用更多 title。
 
-**数字要对齐。** 设置 `align: "end"` 的表格列以及 `num` 和 `mono` tokens 使用等宽数字。每列中的数字都应右对齐。`kv` 值或正文中的数字使用 `mono`，而非 `num`：`num` 会以代码数字颜色绘制，看起来像语法高亮。
+**数字要对齐。** 设置 `align: "end"` 的表格列以及 `num` 和 `mono` 标记使用等宽数字。每列中的数字都应右对齐。`kv` 值或正文中的数字使用 `mono`，而非 `num`：`num` 会以代码数字颜色绘制，看起来像语法高亮。
 
 **强调使用更高一级字重**，而不是颜色：对重要的一个词使用 `strong`，对元信息（计数、单位、“updated 2 min ago”）使用 `muted`，对几乎不重要的内容使用 `dim`。所有文字都使用句首字母大写形式（“Error rate”，而不是“ERROR RATE”）；列标题不加冒号；要求进一步操作的命令以“…”结尾。
 
-**在最缺乏区分度的位置截断长字符串。** 路径、分支和引用从中间截断（列上设置 `truncate: "middle"`，或使用 `path` token），正文从末尾截断；完整值放在 `title` 中。
+**在最缺乏区分度的位置截断长字符串。** 路径、分支和引用从中间截断（列上设置 `truncate: "middle"`，或使用 `path` 标记），正文从末尾截断；完整值放在 `title` 中。
 
 ## 颜色只用于表达含义
 
@@ -155,10 +155,10 @@ tern.block.define("deploys", {
 | `muted` | 空闲、过时、关闭、跳过、已取消 |
 | `user` | 用户自己的内容 |
 
-- **节点**使用 `tone`（徽标、卡片、文本单元格的 `dot`、meter）；**文字**使用 span token（`{ t: '3 failed', s: 'error' }`）。span tokens 包括 `accent`、`info`、`pending`、`success`、`warning`、`error`、`muted` 和 `dim`：等待步骤名称旁边的 `pending` dot，其文字也可以使用 `pending`。
+- **节点**使用 `tone`（徽标、卡片、文本单元格的 `dot`、meter）；**文字**使用文本片段标记（`{ t: '3 failed', s: 'error' }`）。文本片段标记包括 `accent`、`info`、`pending`、`success`、`warning`、`error`、`muted` 和 `dim`：等待步骤名称旁边的 `pending` dot，其文字也可以使用 `pending`。
 - 给文字或圆点着色，而不是给整行着色。按状态为表格行着色会显得嘈杂；名称前的 6px 圆点一眼就能识别。
 - 仅当整张卡片代表相应含义时才给它设置 tone，例如失败的运行、确认栏。面板中只有一个数字异常时，保留中性的描边，只给数字着色。
-- 绝不使用十六进制值，也不要使用 `.ok { color: … }` 这类自定义 class：tones 和 tokens 会适配浅色、深色以及用户的主题，屏幕阅读器和复制操作也能在没有你的样式时获取文字内容。
+- 绝不使用十六进制值，也不要使用 `.ok { color: … }` 这类自定义 class：色调和标记会适配浅色、深色以及用户的主题，屏幕阅读器和复制操作也能在没有你的样式时获取文字内容。
 
 ## 密度
 
@@ -166,7 +166,7 @@ tern.block.define("deploys", {
 
 | 层级 | 位置 | 控件 | 文字 |
 | --- | --- | --- | --- |
-| 界面框架 | 页首行、工具栏、dock、表单、对话框、确认栏 | `md` 按钮（28px）、分段标签（28px） | 13px |
+| 界面外观 | 页首行、工具栏、dock、表单、对话框、确认栏 | `md` 按钮（28px）、分段标签（28px） | 13px |
 | 内容 | 表格、列表、树、行、详情卡片 | `sm` 按钮（22px）、徽标（18px）、圆点、迷你趋势图 | 12.5–13px，代码使用 12.5px 等宽字体 |
 
 - 使用 `gap` 控制间距（`xs` 2px、`sm` 6px、`md` 10px、`lg` 16px），不要使用外边距。`main` 已经让顶层节点间隔 16px：页首行、统计栏、标签页和视图无需额外间距。
@@ -186,7 +186,7 @@ tern.block.define("deploys", {
 
 - 行、表格和详情卡片中（包括其页首）使用 `size: "sm"`；页首行、工具栏、表单和确认栏中使用 `md`（默认值）。
 - `keys` 显示程序处理的快捷键（`keys: ['cmd', 'enter']`）；工具提示会重复显示该快捷键。
-- 操作正在执行时使用 `busy`：按钮保持宽度，显示 spinner，并且不再发送操作。通过带原因的字符串设置 `disabled`，说明禁用原因。
+- 操作正在执行时使用 `busy`：按钮保持宽度，显示加载指示器，并且不再发送操作。通过带原因的字符串设置 `disabled`，说明禁用原因。
 - 使用 `on` 表示切换状态（`Follow`、`Wrap`）。
 - 标签使用句首字母大写形式的动词（“Roll back”、“Open logs”），不要使用“OK”。
 - 不要为 `html.button` 添加样式：`button` kind 已经具备外观、按压效果、键帽和各种状态。表单中可使用 `el` `button`，它会采用相同的默认外观（[HTML 元素](../elements/el.md#默认外观)）。
@@ -234,7 +234,7 @@ ui.row({
 
 - `icon`：对象是什么（`server`、`branch`、`activity`），在有帮助时使用。
 - `head`：对象名称（`search`、`step-41`、“Couldn't fetch services”）。
-- `meta`：对象的低调事实（`3.2.0-rc.1`、“updated 2 min ago”）。
+- `meta`：弱化显示的对象信息（`3.2.0-rc.1`、“updated 2 min ago”）。
 - `end`：右侧控件，包括对象的主要操作（`sm`，并带快捷键）和状态 `badge`。点击这里不会折叠卡片。
 - `status` 用于显示运行中/已完成/失败的标记；`selected` 表示卡片当前持有快捷键；`collapsible` 表示用户可以折叠卡片。
 
@@ -371,7 +371,7 @@ tern.block.define("deploys", {
 
 ### 页首行
 
-应用名称使用 `title` token，身份信息以低调样式跟在其后；状态徽标和页面级控件以 `md` 尺寸放在右侧。
+应用名称使用 `title` 标记，身份信息以弱化样式跟在其后；状态徽标和页面级控件以 `md` 尺寸放在右侧。
 
 ```tsx
 function Head({ s }: { s: State }) {
@@ -444,7 +444,7 @@ end
 
 ### 视图：表格与详情
 
-Services 视图包含一个工具栏行（低调说明和分段筛选器）、一个带单列 `grow` 的全宽可选表格，以及与表格并排的所选服务卡片。表格的 `select` 设置选择项，`activate` 打开该服务，行菜单则发送 `action` 并将该行作为 `item`。卡片在页首中放置屏幕上唯一的 primary 操作 Promote，并绑定快捷键 `p`；其他操作以 `sm` 尺寸放在事实信息下方。表格行不放按钮：canary 的 `pending` dot 和状态文字表明它正在等待。
+Services 视图包含一个工具栏行（弱化显示的说明和分段筛选器）、一个带单列 `grow` 的全宽可选表格，以及与表格并排的所选服务卡片。表格的 `select` 设置选择项，`activate` 打开该服务，行菜单则发送 `action` 并将该行作为 `item`。卡片在页首中放置屏幕上唯一的 primary 操作 Promote，并绑定快捷键 `p`；其他操作以 `sm` 尺寸放在事实信息下方。表格行不放按钮：canary 的 `pending` dot 和状态文字表明它正在等待。
 
 ```tsx
 const TONE = { live: 'success', degraded: 'warning', down: 'error', canary: 'pending' } as const;
@@ -644,7 +644,7 @@ elseif ev.ev == "action" and ev.act == "rollback" then
 end
 ```
 
-`p`、`l`、⇧R 和 `b` 按键会对所选服务执行相应操作，如卡片中所示。即使没有选中任何服务，也要保留卡片并显示一行低调提示（“Select a service”），避免布局跳动。卡片若包含自己的列表（例如服务最近的部署记录），只显示从数据中截取的最后几行；长文本（报告、日志）则完整显示：卡片随之增高，页面滚动。
+`p`、`l`、⇧R 和 `b` 按键会对所选服务执行相应操作，如卡片中所示。即使没有选中任何服务，也要保留卡片并显示一行弱化显示的提示（“Select a service”），避免布局跳动。卡片若包含自己的列表（例如服务最近的部署记录），只显示从数据中截取的最后几行；长文本（报告、日志）则完整显示：卡片随之增高，页面滚动。
 
 ### 不使用详情卡片
 
@@ -675,7 +675,7 @@ act = promote and { button = promote } or "",
 
 ### 按键图例
 
-页面的快捷键放在 `dock` 中：使用低调的 `text` 和 `key` spans，并按用户操作时会用到它们的先后顺序排列。按钮上的快捷键也在此列出。
+页面的快捷键放在 `dock` 中：使用弱化显示的 `text` 和 `key` 文本片段，并按用户操作时会用到它们的先后顺序排列。按钮上的快捷键也在此列出。
 
 ```tsx
 const LEGEND: [string[], string][] = [
@@ -773,8 +773,8 @@ ui.card("Roll back " .. c.service .. " to " .. c.to .. "?", {
 将确认栏放在 `dock` 中、按键图例上方，这样页面滚动时它仍保持可见。需要超过一句话才能说明的决策，应使用带按钮 `foot` 的模态 [`overlay`](../elements/chrome.md#overlay)。
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-confirm.light.png" srcset="../assets/figures/guides-design-confirm.light.png 2x" alt="一张带红色描边和历史记录图标的卡片，询问 Roll back api-gateway to 2.3.0?；卡片标题栏右侧有带 esc 键帽的无底色的 Cancel 按钮和带回车键帽的红色调 Roll back 按钮；下方是一句低调说明，版本号使用等宽字体">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-confirm.dark.png" srcset="../assets/figures/guides-design-confirm.dark.png 2x" alt="一张带红色描边和历史记录图标的卡片，询问 Roll back api-gateway to 2.3.0?；卡片标题栏右侧有带 esc 键帽的无底色的 Cancel 按钮和带回车键帽的红色调 Roll back 按钮；下方是一句低调说明，版本号使用等宽字体">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-confirm.light.png" srcset="../assets/figures/guides-design-confirm.light.png 2x" alt="一张带红色描边和历史记录图标的卡片，询问 Roll back api-gateway to 2.3.0?；卡片标题栏右侧有带 esc 键帽的无底色的 Cancel 按钮和带回车键帽的红色调 Roll back 按钮；下方是一句弱化显示的说明，版本号使用等宽字体">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-confirm.dark.png" srcset="../assets/figures/guides-design-confirm.dark.png 2x" alt="一张带红色描边和历史记录图标的卡片，询问 Roll back api-gateway to 2.3.0?；卡片标题栏右侧有带 esc 键帽的无底色的 Cancel 按钮和带回车键帽的红色调 Roll back 按钮；下方是一句弱化显示的说明，版本号使用等宽字体">
 <figcaption>确认栏：用一句话说明后果；危险操作按钮采用淡色背景，而非饱和的实色填充。</figcaption>
 </figure>
 
@@ -784,9 +784,9 @@ ui.card("Roll back " .. c.service .. " to " .. c.to .. "?", {
 
 | 状态 | 显示 | 不要显示 |
 | --- | --- | --- |
-| 加载中 | 按最终页面的样子展示：在数据将要出现的视图位置放置形状相符的 [`skeleton`](../elements/motion.md#skeleton)，或用 `shimmer`、`spinner` 说明当前工作（“Fetching services…”） | 空窗格中单独一个 spinner；“Loading…” |
+| 加载中 | 按最终页面的样子展示：在数据将要出现的视图位置放置形状相符的 [`skeleton`](../elements/motion.md#skeleton)，或用 `shimmer`、`spinner` 说明当前工作（“Fetching services…”） | 空窗格中单独一个加载指示器；“Loading…” |
 | 空状态 | 表格的 `empty` 提示，或在视图原位置放置 [`empty`](../elements/layout.md#empty)：说明缺少什么、原因，以及唯一能解决问题的 `button` | 空框；缺少视图 |
-| 错误 | 在视图位置放一张 `tone: "error"` 的 `card`：在页首说明发生了什么错误，在 `code` 中显示工具自身的错误信息，并提供 Retry `button` | 会随滚动消失的红色文字；用于持久错误的 toast |
+| 错误 | 在视图位置放一张 `tone: "error"` 的 `card`：在页首说明发生了什么错误，在 `code` 中显示工具自身的错误信息，并提供 Retry `button` | 会随滚动消失的红色文字；用于持久错误的提示 |
 | 成功 | 展示变化本身：行的状态改变、计数更新。仅当效果不可见时才显示 `toast` | 对话框；一直保留的横幅 |
 
 ```tsx
@@ -821,8 +821,8 @@ end
 各状态使用相同的视图 key，这样内容变化时视图仍保持原位。页首行、统计栏和标签页始终保留。
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-states.light.png" srcset="../assets/figures/guides-design-states.light.png 2x" alt="Services 视图的三种状态，分别位于标注 Loading、Empty 和 Error 的分隔线下方：Loading 状态下，表格位置显示带流光效果的 Fetching services…；Empty 状态下，工具栏的分段筛选器选中 Needs attention，其下为表头和居中显示的低调文字 No service needs attention；Error 状态下是一张带红色描边、标题为 Couldn't fetch services 的卡片，卡片内以等宽字体显示工具错误，卡片标题栏带有 R 键帽的 Retry 按钮">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-states.dark.png" srcset="../assets/figures/guides-design-states.dark.png 2x" alt="Services 视图的三种状态，分别位于标注 Loading、Empty 和 Error 的分隔线下方：Loading 状态下，表格位置显示带流光效果的 Fetching services…；Empty 状态下，工具栏的分段筛选器选中 Needs attention，其下为表头和居中显示的低调文字 No service needs attention；Error 状态下是一张带红色描边、标题为 Couldn't fetch services 的卡片，卡片内以等宽字体显示工具错误，卡片标题栏带有 R 键帽的 Retry 按钮">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-states.light.png" srcset="../assets/figures/guides-design-states.light.png 2x" alt="Services 视图的三种状态，分别位于标注 Loading、Empty 和 Error 的分隔线下方：Loading 状态下，表格位置显示带流光效果的 Fetching services…；Empty 状态下，工具栏的分段筛选器选中 Needs attention，其下为表头和居中显示的弱化显示的文字 No service needs attention；Error 状态下是一张带红色描边、标题为 Couldn't fetch services 的卡片，卡片内以等宽字体显示工具错误，卡片标题栏带有 R 键帽的 Retry 按钮">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-states.dark.png" srcset="../assets/figures/guides-design-states.dark.png 2x" alt="Services 视图的三种状态，分别位于标注 Loading、Empty 和 Error 的分隔线下方：Loading 状态下，表格位置显示带流光效果的 Fetching services…；Empty 状态下，工具栏的分段筛选器选中 Needs attention，其下为表头和居中显示的弱化显示的文字 No service needs attention；Error 状态下是一张带红色描边、标题为 Couldn't fetch services 的卡片，卡片内以等宽字体显示工具错误，卡片标题栏带有 R 键帽的 Retry 按钮">
 <figcaption>加载中、空状态和错误状态，分别替代 Services 视图显示。</figcaption>
 </figure>
 
@@ -831,7 +831,7 @@ end
 所有可用指针触发的操作，也都应能通过按键触发，并显示相应快捷键。
 
 - 按键由你的程序负责：它们会传给 block 的 `key` 处理器或 TSP 程序的输入，而不会传给节点。`button` 不会获取焦点，因此点击按钮后，按键仍由你的程序接收。
-- 在操作对应的位置显示快捷键：在按钮上设置 `keys`，并在 `dock` 的按键图例中显示页面级快捷键（使用带 `key` spans 的低调 `text`，或 `status` segment）。
+- 在操作对应的位置显示快捷键：在按钮上设置 `keys`，并在 `dock` 的按键图例中显示页面级快捷键（使用弱化显示的 `text`，其中包含 `key` 文本片段，或 `status` 片段）。
 - 使用常见按键：Tab 和 ⇧Tab（或 `[` 和 `]`）切换视图，↑/↓ 和 j/k 移动选择项，Enter 打开所选项，`r` 刷新，`/` 筛选，⌘Enter 提交。
 - Escape 每次退回一层：先关闭确认栏，再退出筛选或搜索，最后关闭打开的详情。选择项不算一层，因此 Escape 不会清除选择项。无内容可退回时，Escape 和 `q` 退出全屏应用。
 - 按键移动选择项会更改 `selected`；表格会将其滚动到视野中。每天会发生上百次的操作不要添加动画。
@@ -842,10 +842,10 @@ end
 
 ## 何时编写 CSS
 
-很少需要写 CSS。先考虑使用 props：`tone`、span tokens、`gap`、`grow`、`min`/`max`、`variant`、`size`、`mono`、`align`。如果某项确实没有对应 prop：
+很少需要写 CSS。先考虑使用 props：`tone`、文本片段标记、`gap`、`grow`、`min`/`max`、`variant`、`size`、`mono`、`align`。如果某项确实没有对应 prop：
 
 - 将每条规则限定在自己的 surface（`[data-surface='plugin.<plugin>.<block>']`）或自定义 `role` 中；
-- 使用 tokens 设置颜色（`--t1`…`--t4`、`--l1`…`--l4`、`--accent`、`--ok`、`--warn`、`--bad`、`--tc`），色调使用 `rgb(from var(--accent) r g b / 10%)`；绝不使用十六进制色值或 `#fff`；
+- 使用标记设置颜色（`--t1`…`--t4`、`--l1`…`--l4`、`--accent`、`--ok`、`--warn`、`--bad`、`--tc`），色调使用 `rgb(from var(--accent) r g b / 10%)`；绝不使用十六进制色值或 `#fff`；
 - 细线使用 `box-shadow: inset 0 0 0 1px var(--l2)`，不要使用边框；
 - 不要重设 Tern kinds 的样式、设置 `cursor`，或从头编写 `button` 和 `table` 元素的样式：它们的默认外观已经合适。
 
@@ -870,9 +870,9 @@ end
 
 **给迷你趋势图或数字列设置 `grow`。** `{ id: 'trend', grow: 1 }` 会拉伸表格：多出的宽度落在名称和数字之间，趋势图旁边则留下空隙。改为：仅在名称列设置 `grow: 1`；数字列设置 `align: "end"` 和 `mono`。
 
-**用一张卡片承载页首的所有内容。** 第一张卡片放入名称、一行事实、徽标、统计区域和 Refresh 按钮，导致页面顶部既显得厚重，又显得空荡。改为：页首行中放置 `title` token、低调元信息、徽标和右侧的 Refresh；下方直接放统计栏，二者都属于页面本身。
+**用一张卡片承载页首的所有内容。** 第一张卡片放入名称、一行事实、徽标、统计区域和 Refresh 按钮，导致页面顶部既显得厚重，又显得空荡。改为：页首行中放置 `title` 标记、弱化显示的元信息、徽标和右侧的 Refresh；下方直接放统计栏，二者都属于页面本身。
 
-**同时显示所有面板。** 通道、worker、步骤、检查和模型全部上下或并排展示，每项都被挤压到只剩几行。改为：使用带计数的标签页（`Steps 1,240`），一次只显示活动视图，通过 Tab/⇧Tab 切换，并在按键图例中说明。
+**同时显示所有面板。** 泳道、任务执行者（worker）、步骤、检查和模型全部上下或并排展示，每项都被挤压到只剩几行。改为：使用带计数的标签页（`Steps 1,240`），一次只显示活动视图，通过 Tab/⇧Tab 切换，并在按键图例中说明。
 
 **用样式表手工绘制表格、按钮和颜色。** 用七十行 CSS 重建 kinds 已经绘制的内容，使用会破坏主题的字面值 `#fff`，且只有行带指针光标：
 
@@ -890,7 +890,7 @@ button.btn { padding: 0 9px; margin-left: 6px; border-radius: 5px; background: v
 button.btn.go { background: var(--accent-fill); color: #fff; box-shadow: none; }
 ```
 
-改为：不要样式表。`selectable` 和 `selected` 会提供悬停、手形指针和选中状态；tones 和 span tokens 负责颜色；`button` kind 和按钮单元格负责绘制按钮。
+改为：不要样式表。`selectable` 和 `selected` 会提供悬停、手形指针和选中状态；色调和文本片段标记负责颜色；`button` kind 和按钮单元格负责绘制按钮。
 
 **用单元格中带强调色块的 `html.table` 构建仪表板。** 行使用带 `onClick` 的 `html.tr`，在 `td` 中嵌入迷你趋势图，用 class 设置颜色，并将填充强调色的 `html.button` 挤在行内：
 
@@ -982,16 +982,16 @@ button.btn.go { background: var(--accent-fill); color: #fff; box-shadow: none; }
 </figure>
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-after.light.png" srcset="../assets/figures/guides-design-after.light.png 2x" alt="改造后：使用无衬线字体的 Kernel arena 页面：标题、低调显示的地址和运行时间，右侧有 Live judge 和 Connected 徽标；扁平统计栏包含四项（紫色 Awaiting approval 1、红色 Checks left 0/100、GPU queue、Cost）；带下划线的 Lanes、Steps 1,240、Checks 和 Models 标签页；全宽表格显示四个通道，数字使用等宽字体并右对齐，包含迷你趋势图和有颜色的差值；选中的 softmax 行在紫色圆点后显示其待处理步骤 step-41；旁边的 softmax 卡片标题栏有带 A 键帽的渐变 Approve step-41 按钮，下方是键值事实；底部有按键图例">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-after.dark.png" srcset="../assets/figures/guides-design-after.dark.png 2x" alt="改造后：使用无衬线字体的 Kernel arena 页面：标题、低调显示的地址和运行时间，右侧有 Live judge 和 Connected 徽标；扁平统计栏包含四项（紫色 Awaiting approval 1、红色 Checks left 0/100、GPU queue、Cost）；带下划线的 Lanes、Steps 1,240、Checks 和 Models 标签页；全宽表格显示四个通道，数字使用等宽字体并右对齐，包含迷你趋势图和有颜色的差值；选中的 softmax 行在紫色圆点后显示其待处理步骤 step-41；旁边的 softmax 卡片标题栏有带 A 键帽的渐变 Approve step-41 按钮，下方是键值事实；底部有按键图例">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/guides-design-after.light.png" srcset="../assets/figures/guides-design-after.light.png 2x" alt="改造后：使用无衬线字体的 Kernel arena 页面：标题、弱化显示的地址和运行时间，右侧有 Live judge 和 Connected 徽标；扁平统计栏包含四项（紫色 Awaiting approval 1、红色 Checks left 0/100、GPU queue、Cost）；带下划线的 Lanes、Steps 1,240、Checks 和 Models 标签页；全宽表格显示四个通道，数字使用等宽字体并右对齐，包含迷你趋势图和有颜色的差值；选中的 softmax 行在紫色圆点后显示其待处理步骤 step-41；旁边的 softmax 卡片标题栏有带 A 键帽的渐变 Approve step-41 按钮，下方是键值事实；底部有按键图例">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/guides-design-after.dark.png" srcset="../assets/figures/guides-design-after.dark.png 2x" alt="改造后：使用无衬线字体的 Kernel arena 页面：标题、弱化显示的地址和运行时间，右侧有 Live judge 和 Connected 徽标；扁平统计栏包含四项（紫色 Awaiting approval 1、红色 Checks left 0/100、GPU queue、Cost）；带下划线的 Lanes、Steps 1,240、Checks 和 Models 标签页；全宽表格显示四个通道，数字使用等宽字体并右对齐，包含迷你趋势图和有颜色的差值；选中的 softmax 行在紫色圆点后显示其待处理步骤 step-41；旁边的 softmax 卡片标题栏有带 A 键帽的渐变 Approve step-41 按钮，下方是键值事实；底部有按键图例">
 <figcaption>改造后：相同的数据改为页面布局：页首行、统计栏、标签页，以及与所选通道卡片并排的表格。</figcaption>
 </figure>
 
-**将事实堆成一串文字。** 页首一行使用低调标签和值（`tokens 1.2M in / 340k out · cost ≈ $4.10`），把数字堆在难以查找的位置。改为：页首行中在标题后以低调样式显示身份信息（arena URL、运行时间），并在右侧用徽标显示状态信息（实时或模拟评判、连接状态）；随后放置最多四个统计项的 `stats` 统计栏，单位和其他信息放进 `sub`。
+**将事实堆成一串文字。** 页首一行使用弱化显示的标签和值（`tokens 1.2M in / 340k out · cost ≈ $4.10`），把数字堆在难以查找的位置。改为：页首行中在标题后弱化显示身份信息（arena URL、运行时间），并在右侧用徽标显示状态信息（实时或模拟评判、连接状态）；随后放置最多四个统计项的 `stats` 统计栏，单位和其他信息放进 `sub`。
 
-**所有内容都用等宽字体。** surface 打开时没有设置 `font`，因此标签、页首和正文看起来都像终端输出。改为：设置 `font: "sans"`，并用 `mono: true` 或 `mono` token 让标识符使用等宽数字。
+**所有内容都用等宽字体。** surface 打开时没有设置 `font`，因此标签、页首和正文看起来都像终端输出。改为：设置 `font: "sans"`，并用 `mono: true` 或 `mono` 标记让标识符使用等宽数字。
 
-**手工设置颜色。** 使用 `.ok`、`.warn`、`.bad` 和 `.acc` class 覆盖 `--sf-c-*` 变量。改为：使用 `success`、`warning`、`error` 和 `accent` span tokens，或为节点设置 `tone`。
+**手工设置颜色。** 使用 `.ok`、`.warn`、`.bad` 和 `.acc` class 覆盖 `--sf-c-*` 变量。改为：使用 `success`、`warning`、`error` 和 `accent` 文本片段标记，或为节点设置 `tone`。
 
 **行显示手形指针，按钮显示箭头。** 只在 `tr.pick` 上设置 `cursor: pointer`。改为：什么都不设置；Tern 会为所有可点击内容显示手形指针。
 
@@ -999,8 +999,8 @@ button.btn.go { background: var(--accent-fill); color: #fff; box-shadow: none; }
 
 发布视图之前，请检查：
 
-- [ ] 应用使用 `font: "sans"` 打开；id、版本、路径、尺寸和时间使用等宽数字（`mono` 列、`mono`/`path` tokens）；`kv` 和正文中的数字使用 `mono`，而不是 `num`。
-- [ ] 页面从顶部开始阅读：页首行（名称使用 `title` token，之后是低调元信息，右侧是徽标和全局控件），接着最多四个 `stats` 统计项，再接超过两个面板时使用的标签页。
+- [ ] 应用使用 `font: "sans"` 打开；id、版本、路径、尺寸和时间使用等宽数字（`mono` 列、`mono`/`path` 标记）；`kv` 和正文中的数字使用 `mono`，而不是 `num`。
+- [ ] 页面从顶部开始阅读：页首行（名称使用 `title` 标记，之后是弱化显示的元信息，右侧是徽标和全局控件），接着最多四个 `stats` 统计项，再接超过两个面板时使用的标签页。
 - [ ] 没有卡片包裹表格、`stats` 统计栏或其他卡片；卡片用于承载对象（所选项目、确认栏、错误）。
 - [ ] 一次只显示一个全宽视图；只有主列表和详情并排放置，卡片宽度为 44–56ch。
 - [ ] 没有 `html.table` 用于数据；表单外没有 `html.button`；没有用样式表重建 kind。

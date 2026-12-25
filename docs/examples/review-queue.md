@@ -1,13 +1,13 @@
 # 审核队列
 
-`review-queue` 会将等待你审核的 pull request 保存在一个块中：它每两分钟运行一次 GitHub CLI 的 `gh search prs --review-requested=@me`，并列出结果及其仓库、标题、作者、创建至今的时长和草稿状态。它展示了如何通过后台进程为长期运行的块提供数据，以及如何通过窗口命令打开块。
+`review-queue` 会将等待你审核的拉取请求（pull request）保存在一个块（block）中：它每两分钟运行一次 GitHub CLI 的 `gh search prs --review-requested=@me`，并列出结果及其仓库、标题、作者、创建至今的时长和草稿状态。它展示了如何通过后台进程为长期运行的块提供数据，以及如何通过窗口命令打开块。
 
 ## 示例演示内容
 
 | 接口 | 端 | 用途 |
 | --- | --- | --- |
 | `tern.block.define` 与 `init`、`title`、`view`、`key`、`event`、`save` | Host | Review Queue 块 |
-| `tern.process.run` 与 `timeout_ms`、`env` | Host | 在工作线程之外运行 `gh` |
+| `tern.process.run` 与 `timeout_ms`、`env` | Host | 在工作线程（worker）之外运行 `gh` |
 | `tern.timer`、`TimerHandle:cancel`、`BlockCx:render`、`tern.pane.list` | Host | 每次块运行各自的一条轮询链，在重启或关闭时停止 |
 | `tern.json.decode` | Host | 读取 `gh` 的 JSON |
 | `ui.list` 与 `selected`、`max` 和带键的项目 | Host | 列表、光标和点击事件 |
@@ -19,7 +19,7 @@
 
 ## 安装
 
-该块会在运行窗格的机器（守护进程的 host）上运行 `gh`，因此请在该机器上安装 [GitHub CLI](https://cli.github.com)，并使用 `gh auth login` 登录。然后运行：
+该块在运行窗格的主机（host）上执行 `gh`，也就是在守护进程所在的机器上。请在这台机器上安装 [GitHub CLI](https://cli.github.com)，并使用 `gh auth login` 登录。然后运行：
 
 ```sh
 tern plugin install github.com/stencil-hq/tern-sdk/plugins/examples/review-queue
@@ -38,7 +38,7 @@ tern plugin link tern-sdk/plugins/examples/review-queue
 
 ### 运行 `gh` 而不阻塞
 
-每次调用 host 插件都会在其工作线程上运行，预算为 2 秒，而 GitHub 搜索可能耗时更久。`tern.process.run` 会在池线程上启动程序并立即返回；其回调稍后会在工作线程上携带结果运行。第一个结果到达前，块会显示进度条。每个回调首先检查其状态是否仍属于块的当前运行，然后以 `state.cx:render()` 结束，因为只有在处理器之后，Tern 才会自行重新运行 `view`。
+Tern 在插件的工作线程上执行每次 Host 端调用，时间预算（time budget）为 2 秒，而 GitHub 搜索可能耗时更久。`tern.process.run` 会在池线程上启动程序并立即返回；其回调稍后会在工作线程上携带结果运行。第一个结果到达前，块会显示进度条。每个回调首先检查其状态是否仍属于块的当前运行，然后以 `state.cx:render()` 结束，因为只有在处理器之后，Tern 才会自行重新运行 `view`。
 
 ```lua
 tern.process.run(argv, opts, function(result: ProcessResult, _)
@@ -114,7 +114,7 @@ tern.command({ id = "open", title = "Open review queue", icon = "merge", run = o
 tern.bind("alt+shift+cmd+r", "plugin.review-queue.open")
 ```
 
-每个已打开的队列都会轮询 GitHub，因此 `open_queue` 会先遍历 `cx.session:panes()`，查找标题为“Review Queue…”的窗格并聚焦它。否则，`cx:new_block("review-queue.queue", nil, "beside")` 会在当前聚焦窗格旁打开一个队列。如果运行窗口窗格的 host 没有该块类型（插件安装在当前窗口所在的机器上，却没有安装在该窗口所连接的远程 host 上），`new_block` 会返回 `nil`，命令会通过 toast 说明这一点。如果插件绑定的快捷键与键盘预设已有快捷键冲突，该绑定会被忽略，并在日志中发出警告；参见[命令、按键与覆盖](../guides/commands.md)。
+每个已打开的队列都会轮询 GitHub，因此 `open_queue` 会先遍历 `cx.session:panes()`，查找标题为“Review Queue…”的窗格并聚焦它。否则，`cx:new_block("review-queue.queue", nil, "beside")` 会在当前聚焦窗格旁打开一个队列。如果运行该窗口窗格的主机没有该块类型（插件安装在当前窗口所在的机器上，却没有安装在该窗口所连接的远程主机上），`new_block` 会返回 `nil`，命令会显示提示（toast）说明原因。如果插件绑定的快捷键与键盘预设已有快捷键冲突，该绑定会被忽略，并在日志中发出警告；参见[命令、按键与覆盖](../guides/commands.md)。
 
 ## 限制
 

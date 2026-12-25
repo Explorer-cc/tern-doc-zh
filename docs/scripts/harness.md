@@ -1,6 +1,6 @@
-# Harness 命令
+# 测试框架命令 {#harness-命令}
 
-测试框架命令驱动窗口本身：输入、视口、时间、捕获以及模拟的系统事件。将它们与 Tern 命令结合使用，以复现用户交互、捕获状态转换，或向无头窗口提供无法从操作系统接收的事件。
+测试框架（harness）命令用于控制窗口本身：输入、视口（viewport）、时间、捕获以及模拟的系统事件。将它们与 Tern 命令结合使用，以复现用户交互、捕获状态转换，或向无头窗口提供无法从操作系统接收的事件。
 
 ## 视口、时间与捕获
 
@@ -72,7 +72,7 @@ record stop
 | `commit <text> [combo]` | 提交 IME 文本，可选附带结束组合输入的按键。 |
 | `window-focus on\|off` | 使窗口获得或失去键窗口焦点。 |
 
-文本和组合键都是单个参数：包含空格的文本请加引号。按键名称格式示例：`Meta+k`、`Shift+Tab`、`Escape`、`ArrowLeft`、`F1` 和 `[`。未知按键或修饰键会导致失败。`preedit ""` 会结束组合输入。使用组合键时，`commit` 会在该按键按下时提交，并继续传递该按键，就像输入法处理 Enter、Tab 或 Escape 一样。`type` 发送字符输入而非 shell 命令；命令及其提示等待由 `run` 处理。
+文本和按键组合各占一个参数：包含空格的文本请加引号。按键名称格式示例：`Meta+k`、`Shift+Tab`、`Escape`、`ArrowLeft`、`F1` 和 `[`。未知按键或修饰键会导致失败。`preedit ""` 会结束组合输入。使用按键组合时，`commit` 会在该按键按下时提交，并继续传递该按键，就像输入法处理 Enter、Tab 或 Escape 一样。`type` 发送字符输入而非 Shell 命令；命令及其提示等待由 `run` 处理。
 
 状态：`focused_element`、`focused`、`palette`、`find` 和 `file_blocks` 会反映接收控件的更改。没有独立的 IME 或键窗口焦点字段。
 
@@ -223,7 +223,7 @@ shot browser-toolbar
 
 - [脚本](index.md)：运行、引号、时序与测试夹具。
 - [控制命令](control.md)：检查、时钟与系统状态。
-- [终端与窗格](terminal.md)：shell 命令与提示等待。
+- [终端与窗格](terminal.md)：Shell 命令与提示等待。
 - [文件块](file.md)：文件编辑与文件就绪状态。
 - [浏览器块](browser.md)：打开和控制浏览器块。
 - [调试](../guides/debugging.md#通过脚本驱动-window)。

@@ -1,6 +1,6 @@
 # 构建视图
 
-块和 Lens 视图是由普通 Lua 表构成的树，用于描述原生 UI 节点：表格、列表、卡片、图表、代码。`tern.ui` 使用与 Tern 内置 Lens 相同的函数构建视图，因此插件的表格看起来和表现都与内置视图一致。本页介绍节点模型、构建器、如何让节点具有交互性、色调和样式，以及用于读取命令输出的 `tern.parse`。
+块和 Lens 的视图（view）是由普通 Lua 表构成的树，用于描述原生 UI 节点（node）：表格、列表、卡片、图表、代码。`tern.ui` 使用与 Tern 内置 Lens 相同的函数构建视图，因此插件的表格看起来和表现都与内置视图一致。本页介绍节点模型、构建器、如何让节点具有交互性、色调和样式，以及用于读取命令输出的 `tern.parse`。
 
 ## 节点
 
@@ -14,7 +14,7 @@ type Node = {
 }
 ```
 
-构建器只返回这些表，不包含其他内容，因此你可以在交回树之前检查、修改和组合它们。文本由 span 构成：`{ t = "text", s = "style tokens", href = "link" }`。span 列表（`Spans`）是由 span 和字符串组成的列表，也可以是一个 span 或一个字符串。
+构建器（builder）只返回这些表，不包含其他内容，因此你可以在交回树之前检查、修改和组合它们。文本由一个或多个文本片段（span）构成：`{ t = "text", s = "style tokens", href = "link" }`。文本片段列表（`Spans`）是由文本片段和字符串组成的列表，也可以是一个文本片段或一个字符串。
 
 ```lua
 local ui = tern.ui
@@ -60,12 +60,12 @@ local node = ui.card({ ui.span("Build", "strong") }, {
 
 有几个构建器需要补充说明：
 
-- **`table(cols, rows, opts?)`。** 每列是 `{id, head, align?, priority?, grow?, truncate?, mono?}`。`rows[i][j]` 是 `cols[j]` 对应的单元格：span 列表、meter 单元格，或文本、徽章、按钮、spark 单元格；若行以 `{id, cells, disabled?, menu?, title?}` 形式给出，则会保留其 id。窗格过窄时，`priority` 最低的列最先隐藏；`grow` 用于分配剩余宽度；`truncate` 指定长单元格的截断位置（`"end"`、`"start"`、`"middle"`）。`opts`（`selectable`、`selected`、`empty`）可使行变为可选（见[数据](../elements/data.md#table)）。
-- **`path(p, cwd?)`。** 创建链接到文件的路径 span。相对路径根据 `cwd` 解析（在 Lens 中传入 `run.cwd`，在块中传入 `cx.cwd`）；若未提供，则 span 不会创建链接。
+- **`table(cols, rows, opts?)`。** 每列是 `{id, head, align?, priority?, grow?, truncate?, mono?}`。`rows[i][j]` 是 `cols[j]` 对应的单元格：文本片段列表、meter 单元格，或文本、徽标、按钮、spark 单元格；若行以 `{id, cells, disabled?, menu?, title?}` 形式给出，则会保留其 id。窗格过窄时，`priority` 最低的列最先隐藏；`grow` 用于分配剩余宽度；`truncate` 指定长单元格的截断位置（`"end"`、`"start"`、`"middle"`）。`opts`（`selectable`、`selected`、`empty`）可使行变为可选（见[数据](../elements/data.md#table)）。
+- **`path(p, cwd?)`。** 创建链接到文件的路径文本片段。相对路径根据 `cwd` 解析（在 Lens 中传入 `run.cwd`，在块中传入 `cx.cwd`）；若未提供，则文本片段不会创建链接。
 - **`ansi(text)`。** 用于显示未解析输出的简易终端，可显示包含转义序列的文本。
 - **`overflow(hidden)`。** 显示弱化的“……还有 N 项”行。内置 Lens 最多显示 5,000 行，并以此行结尾；你的视图也应采用相同上限。
 
-`node` 可使用 surface protocol 定义的所有节点类型，包括没有对应构建器的类型：
+`node` 可使用 Surface Protocol 定义的所有节点类型，包括没有对应构建器的类型：
 
 ```lua
 ui.node("spinner", { style = "dots", label = { ui.span("Fetching", "muted") } })
@@ -137,7 +137,7 @@ p.actions = { click = "sort=name" }
 
 - `act` 是第一个 `=` 之前的名称；`value` 是其余部分，仅当名称中包含 `=` 时才存在。请将操作目标（项目 id、列）放在此处，以免处理器依赖位置。
 - `mods` 列出按住的修饰键（`"shift"`、`"ctrl"`、`"alt"`、`"meta"`）；未按下修饰键时该字段不存在。
-- `id` 是节点的 id：在块中是 worker 提供的 id；在 Lens 中是 Tern 为该视图生成的 id。
+- `id` 是节点的 id：在块中是工作线程提供的 id；在 Lens 中是 Tern 为该视图生成的 id。
 
 `menu` 按顺序列出右键菜单提供的项目。如果列表中没有 `copy`，Tern 会在末尾追加 Copy（使用 `{ id = "copy", hidden = true }` 可将其隐藏；否则，当菜单含图标、按键或分隔符时，Copy 会放在分隔线之后）。字符串是根据名称生成标签的操作（`open-file` 显示为 Open file），`"-"` 表示分隔符，`{ header = "…" }` 表示弱化的分区标题。菜单项对象接受 [`menu`](../elements/lists.md#menu) 行的字段：`id`（操作）、`label`、`icon`、`keys`（仅显示；绑定由你完成）、`detail`（此处用作工具提示）、`checked`（用于复选行）、`radio`（指定单选行的分组）、`disabled`（字符串表示禁用原因）、`danger`、`hidden`（不显示）和 `items`（子菜单）。选择某一行会像点击一样执行其 `id`，但不会带有 `mods`；复选或单选行的事件还会携带 `checked`，表示该行的新状态。
 
@@ -244,7 +244,7 @@ end,
 
 来自 `el` 表单内节点的每个 `action`、`select`、`activate` 和 `change` 事件都会携带 `values`：当时该表单中已启用且带名称的控件值。单选组提供其已选中的 `value`（未选中时为 nil）；单个复选框提供布尔值；多个共享名称的复选框则提供已选中项的值数组。因此，按钮处理器可以读取整个表单，而无需逐一跟踪每个 `change`。[`button`](../elements/input.md#button) 类型在表单外也可用于操作：Tern 的外观、键帽、`busy` 和 `disabled` 原因均由其提供，无需 CSS（见[设计视图](design.md#按钮)）。单选按钮在表单内按 `name` 分组。点击 `label` 会切换其中第一个控件。在视图中设置 `checked` 会覆盖用户的选择；若保持不变，则会保留用户选择。
 
-使用块的 surface 和你自己的类，通过 manifest 的 `styles` 设置表单样式；已选控件匹配 `:checked`，禁用控件匹配 `:disabled`：
+使用块的 surface 和你自己的类，通过清单中的 `styles` 设置表单样式；已选控件匹配 `:checked`，禁用控件匹配 `:disabled`：
 
 ```css
 [data-surface='plugin.shop.order'] .opt {
@@ -256,11 +256,11 @@ end,
 }
 ```
 
-## 色调与 Span 样式
+## 色调与文本片段样式 {#色调与-span-样式}
 
-节点的 `tone` 根据主题为其界面装饰着色（例如徽章的胶囊、卡片边缘、列表行）：`neutral`、`accent`、`info`、`success`、`warning`、`error`、`pending`、`muted`、`user`。
+节点的 `tone` 根据主题为其界面装饰着色（例如徽标的胶囊、卡片边缘、列表行）：`neutral`、`accent`、`info`、`success`、`warning`、`error`、`pending`、`muted`、`user`。
 
-Span 的 `s` 是以空格分隔的 token 列表：
+文本片段的 `s` 是以空格分隔的标记（token）列表：
 
 | 标记 | 效果 |
 | --- | --- |
@@ -275,11 +275,11 @@ Span 的 `s` 是以空格分隔的 token 列表：
 
 完整列表（包括 omp 的主题标记及各自效果）见[文本与代码](../elements/text.md)。
 
-未知 token 会被忽略。色调和 token 表示角色，而非颜色：当前主题会提供颜色，因此视图在浅色和深色主题中都能正确显示，无需你额外处理。
+未知标记会被忽略。色调和标记表示角色，而非颜色：当前主题会提供颜色，因此视图在浅色和深色主题中都能正确显示，无需你额外处理。
 
 ## 使用 CSS 设置样式
 
-插件可以通过 manifest 的 `styles` 或 `tern.css` 添加全局 CSS（见 [Chrome 与样式](chrome.md#全局-css)）。插件样式表会在 Tern 自身样式之后应用于这台机器上的每个窗口。视图节点的样式钩子如下：
+插件可以通过清单中的 `styles` 或 `tern.css` 添加全局 CSS（见 [窗口外观与样式](chrome.md#全局-css)）。插件样式表会在 Tern 自身样式之后应用于这台机器上的每个窗口。视图节点的样式钩子如下：
 
 | 元素 | 选择器 |
 | --- | --- |
@@ -377,4 +377,4 @@ tern.lens.define("df", df)
 - [元素](../elements/index.md)：每种节点类型及其属性、事件和 DOM。
 - [设置视图样式](../styles/index.md)：所有样式钩子、CSS 变量和受支持的 CSS 功能。
 - [块](blocks.md)和[命令 Lens](lenses.md)：视图的归属位置。
-- [Chrome 与样式](chrome.md)：样式表、层叠和状态片段。
+- [窗口外观与样式](chrome.md)：样式表、层叠和状态栏片段。

@@ -1,6 +1,6 @@
 # Host API
 
-Host 上下文会在每个插件的一个工作线程中运行 `host.luau`，运行位置是机器的窗格所在处：在会话守护进程内，或在没有守护进程为窗格提供服务时的窗口内。它负责插件块、命令 Lens、带有 `spawn` 过滤器的 Host 事件、向窗格写入内容，以及在每个附加窗口中显示主机状态的小部件。每次调用的预算为 2 s（小部件的 `render` 为 4 ms）。关于工作线程所在位置，参见[架构](../concepts/architecture.md)；关于重新加载对运行中块和 Lens 的影响，参见[生命周期与重新加载](../concepts/lifecycle.md)。
+Host 上下文（Host context）在窗格所在的主机上运行 `host.luau`，每个插件各用一个工作线程（worker）。工作线程位于会话守护进程内；若没有守护进程为窗格提供服务，则位于窗口内。它负责插件块、命令 Lens（command lens）、Host 事件（包括 `spawn` 过滤器）、向窗格写入内容，以及在每个附加窗口中显示主机状态的小部件。每次调用的预算为 2 s（小部件的 `render` 为 4 ms）。关于工作线程所在位置，参见[架构](../concepts/architecture.md)；关于重新加载对运行中块和 Lens 的影响，参见[生命周期与重新加载](../concepts/lifecycle.md)。
 
 处理器通过 `cx` 发出的请求（渲染、保存、退出、帧、blob、提示、打开、复制）以及通过 `tern.pane.write` 发出的请求都会排队，并在处理器返回后应用，因此不会在另一个处理器内部运行。
 
@@ -10,7 +10,7 @@ Host 上下文会在每个插件的一个工作线程中运行 `host.luau`，运
 tern.block.define: (id: string, def: BlockDef<any>) -> ()
 ```
 
-实现块类型 `id`，该类型必须由 `plugin.toml` 中的 `[[blocks]]` 表声明。块的类型标识为 `<plugin>.<id>`；其 surface 角色为 `plugin.<plugin>.<id>`。
+实现块类型（block type） `id`，该类型必须由 `plugin.toml` 中的 `[[blocks]]` 表声明。块的类型标识（kind）为 `<plugin>.<id>`；其 surface 角色为 `plugin.<plugin>.<id>`。
 
 | 参数 | 类型 | 含义 |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ type BlockView = {
 
 `mode` 不是处理器，而是 surface 的 [`mode`](../protocol/surfaces.md#打开与关闭)。默认值 `"screen"` 让 surface 填满窗格；`"inline"` 则让它像终端记录一样沿窗格向下延伸，`main` 随窗格的回滚区滚动，`dock` 固定在窗格底部。内联块在清空后的窗格中启动。清空窗格（Clear screen and scrollback）会用完整视图重新打开块的 surface。块结束时，surface 会像程序退出时一样留在窗格中，作为记录保留（不含 `dock`）。
 
-`chat = true` 表示此 surface 是聊天界面（对应 `o` 消息中的 `chat`）：`main` 放聊天记录，`dock` 放输入框，两者的节点分别用 `chatPart` 和 `composerPart` 标记（参见[文档与帧](../protocol/documents.md)）。Tern 按用户的聊天样式绘制界面，并将窗格视为智能体：窗格上会显示 Agent 标记，Agents 小部件、`cx.agents` 和 Carly 都能访问它。还要在功能列表中加入 `"send"`，否则它们无法向该窗格发送提示词。
+`chat = true` 表示此 surface 是聊天界面（对应 `o` 消息中的 `chat`）：`main` 放聊天记录，`dock` 放消息输入框，两者的节点分别用 `chatPart` 和 `composerPart` 标记（参见[文档与帧](../protocol/documents.md)）。Tern 按用户的聊天样式绘制界面，并将窗格视为智能体：窗格上会显示 Agent 标记，Agents 小部件、`cx.agents` 和 Carly 都能访问它。还要在功能列表中加入 `"send"`，否则它们无法向该窗格发送提示词。
 
 `font` 也不是处理器：`"sans"` 会使用 UI 字体绘制块的区域（默认的 `"mono"` 则使用终端字体），与 TSP surface 的 [`font`](../protocol/surfaces.md#打开与关闭) 相同。应用应使用它；参见[设计视图](../guides/design.md#字体与排版)。
 
@@ -140,7 +140,7 @@ type Key = {
 | 字段 | 含义 |
 | --- | --- |
 | `name` | 按键：小写字符（`"a"`、`"+"`、`"é"`）、`"space"`，或下文列出的命名按键 |
-| `text` | 按键实际输入的内容（如 Shift+A 输入 `"A"`，Space 输入 `" "`）；命名按键和大多数组合键不会设置此字段 |
+| `text` | 按键实际输入的内容（如 Shift+A 输入 `"A"`，Space 输入 `" "`）；命名按键和大多数按键组合不会设置此字段 |
 | `ctrl`、`alt`、`shift`、`meta` | 当前按住的修饰键；macOS 上的 `meta` 是 Cmd，其他系统上是 Super |
 
 命名按键：`enter`、`tab`、`backspace`、`escape`、`space`、`up`、`down`、`left`、`right`、`home`、`end`、`begin`、`page_up`、`page_down`、`insert`、`delete`、`menu`、`f1` … `f35`、`caps_lock`、`scroll_lock`、`num_lock`、`print_screen`、`pause`。小键盘按键会报告其代表的字符。
@@ -169,7 +169,7 @@ type UiEvent = {
 | `undo` | 原生编辑下的 ⌃Z（macOS 上为 ⌘Z） | `id` |
 | `send` | Tern 向 `sendable` 编辑器提交提示词时 | `id`、`text` |
 
-只要守护进程知道发送事件的窗口键，每个事件就还会携带 `window` 字段，值为该窗口键。稍后在计时器或 fetch 回调中，可将 `{ window = ev.window }` 传给 [`cx:open`](#副作用上下文-cx)，让操作在该窗口键对应的窗口中执行。
+只要守护进程知道发送事件的窗口键，每个事件就还会携带 `window` 字段，值为该窗口键。稍后在定时器或 fetch 回调中，可将 `{ window = ev.window }` 传给 [`cx:open`](#副作用上下文-cx)，让操作在该窗口键对应的窗口中执行。
 
 `id` 是工作线程分配的节点 id（`main.0.2`，或子节点键为 `rows` 时的 `main.rows`；参见[视图模型](#视图模型)）。载荷对应 Surface Protocol 的[输入与事件](../protocol/input.md#事件)。Tern 只会向 hello 中列出 `edit` 功能的程序发送 `edit`，只向列出 `undo` 的程序发送 `undo`，也只向列出 `send` 的程序发送 `send`。块只有在其 `BlockDef` 中设置 `features = { "edit", "undo", "send" }` 才会收到这三种事件。
 
@@ -236,11 +236,11 @@ end
 
 块结束后，应用绑定到块的请求（`render`、`save`、`exit`、`frame` 和 `blob`）时，若该窗格中没有正在运行的块，则会忽略这些请求。`blob` 仍会计算并返回其 ID，但不会为已结束的块存储 blob。这些检查以窗格为依据，而不是为保留的上下文提供生命周期令牌。
 
-副作用有所不同：即使块结束，`toast`、`open` 和 `copy` 仍可转发到显示该窗格的窗口。它们不受块存活状态保护。应尽可能取消产生异步结果的任务，并在其回调执行操作前检查存活状态，尤其是在触发副作用之前。没有块关闭回调；关于使用 `tern.pane.list()` 检查，参见[在后台更新](../guides/blocks.md#后台更新)。当你自己的代码调用 `cx:exit()` 时，也应保留一个本地停止标记，因为请求只有在处理器返回后才会应用。
+副作用（effect）则不同：即使块结束，`toast`、`open` 和 `copy` 仍可转发到显示该窗格的窗口。它们不受块存活状态保护。应尽可能取消产生异步结果的任务，并在其回调执行操作前检查存活状态，尤其是在触发副作用之前。没有块关闭回调；关于使用 `tern.pane.list()` 检查，参见[在后台更新](../guides/blocks.md#后台更新)。当你自己的代码调用 `cx:exit()` 时，也应保留一个本地停止标记，因为请求只有在处理器返回后才会应用。
 
 | 成员 | 行为 |
 | --- | --- |
-| `cx.pane` | 此 Host 上窗格的 id |
+| `cx.pane` | 这台主机上窗格的 id |
 | `cx.cwd` | 块启动时窗格的工作目录，或 `nil` |
 | `cx.cols`、`cx.rows` | 窗格当前的单元格尺寸（在运行 `resize` 前更新） |
 | `cx:render()` | 将渲染排入队列：执行 `view`、标题更新和 `save`，与处理器之后的行为相同。在定时器、进程或获取数据的回调中更改状态后使用 |
@@ -368,7 +368,7 @@ type LensLink = {
 
 ### Lens 状态与重新水合
 
-工作线程会为每个插件保留最近 256 个捕获结果；超过此数量时，会先丢弃已结束的捕获，并按最近最少使用顺序处理。如果 Lens 块上的用户事件所对应的状态已丢失（被丢弃，或因重新加载或守护进程重启而丢失），则会重建状态：工作线程会用插件当前的 `match` 通配模式匹配该块保存的命令行，调用 `open`，以捕获时的宽度重新拆分已保存的原始输出并传给 `line`；若命令已结束，则调用 `finish`，随后运行 `event`。如果当前通配模式不再认领该命令行，事件会被丢弃。
+工作线程会为每个插件保留最近 256 个捕获结果；超过此数量时，会先丢弃已结束的捕获，并按最近最少使用顺序处理。如果 Lens 块上的用户事件所对应的状态已丢失（被丢弃，或因重新加载或守护进程重启而丢失），则会通过重新水合（rehydration）重建状态：工作线程会用插件当前的 `match` 通配模式匹配该块保存的命令行，调用 `open`，以捕获时的宽度重新拆分已保存的原始输出并传给 `line`；若命令已结束，则调用 `finish`，随后运行 `event`。如果当前通配模式不再认领该命令行，事件会被丢弃。
 
 ### 示例
 
@@ -450,7 +450,7 @@ tern.on: (name: string, fn: (...any) -> ...any) -> ()
 
 每个处理器的钩子名称就是事件名称。[事件](events.md#host-事件)介绍了各事件的字段和触发时机。
 
-### spawn 过滤器
+### `spawn` 过滤器 {#spawn-过滤器}
 
 ```lua
 type SpawnSpec = {
@@ -461,7 +461,7 @@ type SpawnSpec = {
 }
 ```
 
-此主机上的每个 Shell 窗格启动前，都会同步运行 `spawn` 处理器（插件块不会触发）。处理器接收启动规格，并返回要使用的启动规格；返回 `nil` 则保持不变。
+此主机上的每个 Shell 窗格启动前，都会同步运行 `spawn` 过滤器（spawn filter）。插件块不会触发此过滤器。处理器接收启动规格（`SpawnSpec`），并返回要使用的启动规格；返回 `nil` 则保持不变。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -562,11 +562,11 @@ type PaneInfo = {
 }
 ```
 
-返回此 Host 上所有程序尚未退出的窗格，信息以所有者最近一次报告的内容为准。块自身的窗格会在其 `init` 运行前列出。
+返回这台主机上所有程序尚未退出的窗格，信息以所有者最近一次报告的内容为准。块自身的窗格会在其 `init` 运行前列出。
 
 | 字段 | 含义 |
 | --- | --- |
-| `pane` | 此 Host 上的窗格 id（`tern.pane.write` 和事件载荷使用的 id） |
+| `pane` | 这台主机上的窗格 id（`tern.pane.write` 和事件载荷使用的 id） |
 | `cwd` | 窗格的工作目录 |
 | `program` | 程序名称；插件块则为其块类型 |
 | `title` | 窗格标题 |
@@ -621,5 +621,5 @@ end)
 ## 相关页面
 
 - [块](../guides/blocks.md)和[命令 Lens](../guides/lenses.md)：操作指南。
-- [Host Hooks 与 spawn 过滤器](../guides/hooks.md)。
+- [Host 钩子与 spawn 过滤器](../guides/hooks.md)。
 - [事件](events.md)和[限制](limits.md)。

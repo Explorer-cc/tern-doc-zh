@@ -1,8 +1,8 @@
-# Manifest 参考
+# 清单参考 {#manifest-参考}
 
-`plugin.toml` 声明一个软件包：其身份、入口、样式表，以及其 Host 端定义的块类型和命令 Lens。每个 Host 副本无需运行任何 Lua，便可从插件清单获知这些声明，因此 manifest 决定插件认领哪些命令，以及命令面板提供哪些块类型。
+清单（manifest）文件 `plugin.toml` 声明了包的标识、入口、样式表，以及插件的 Host 端定义的块类型和命令 Lens。主机的每个副本都能从插件目录（catalog）中获取这些声明，无需运行任何 Lua 代码。因此，清单决定了插件认领哪些命令，以及命令面板提供哪些块类型。
 
-本页列出每个键的类型、默认值和验证规则，以及每条规则失败时的确切文本。相关概念请参见[软件包与 Manifest](../concepts/packages.md)。
+本页列出每个键的类型、默认值和验证规则，以及每条规则失败时的确切文本。相关概念请参见[包与清单](../concepts/packages.md)。
 
 ## 示例
 
@@ -33,31 +33,31 @@ id = "get"
 match = ["kubectl get *", "k get *"]
 ```
 
-## 如何读取 manifest
+## 如何读取清单 {#如何读取-manifest}
 
-manifest 分两步检查：
+加载器分两步检查清单：
 
 1. **文本规则**，只需文件本身：大小、TOML 语法、schema、键名和类型、ID、名称长度、入口和样式路径，以及 `[[blocks]]`/`[[lenses]]` 规则。`tern plugin install` 和 `tern plugin link` 会在操作插件文件夹之前应用这些规则。
-2. **软件包规则**，需要软件包目录：具名入口文件存在，且样式表可读取并符合大小上限。加载器每次扫描插件文件夹时都会应用这些规则。
+2. **包规则**，需要包目录：清单指定的入口文件必须存在，且样式表可读取并符合大小上限。加载器每次扫描插件文件夹时都会应用这些规则。
 
-只报告第一个违反的规则。违反规则的软件包属于**问题项**，会连同消息列在 `tern plugin list`、Preferences › Plugins 和“plugins have problems”提示中；它不会加载任何内容。下文消息按加载器报告的文本引用；`tern plugin install` 和 `link` 会在前面加上 `<dir> is not a plugin: `（参见[命令行](cli.md#错误)）。
+只报告第一个违反的规则。违反规则的包会被列为**问题**（problem），会连同消息列在 `tern plugin list`、Preferences › Plugins 和“plugins have problems”提示中；它不会加载任何内容。下文消息按加载器报告的文本引用；`tern plugin install` 和 `link` 会在前面加上 `<dir> is not a plugin: `（参见[命令行](cli.md#错误)）。
 
-顶层以及每个 `[[blocks]]` 和 `[[lenses]]` 表中的未知键都会报错。键名拼错会导致软件包验证失败，而不是被忽略。
+顶层以及每个 `[[blocks]]` 和 `[[lenses]]` 表中的未知键都会报错。键名拼错会导致包验证失败，而不是被忽略。
 
 ## 顶层键
 
 | 键 | 类型 | 必填 | 默认值 | 规则 |
 | --- | --- | --- | --- | --- |
 | `schema` | integer | 是 | | 必须为 `1` |
-| `id` | string | 是 | | `^[a-z][a-z0-9-]{0,31}$`；已安装软件包之间必须唯一 |
+| `id` | string | 是 | | `^[a-z][a-z0-9-]{0,31}$`；已安装包之间必须唯一 |
 | `name` | string | 是 | | 1–64 个字符 |
 | `version` | string | 是 | | 任意格式 |
 | `description` | string | 否 | `""` | 任意格式，单行 |
 | `icon` | string | 否 | `"puzzle"` | Tern 图标名；未知名称会变成 `puzzle` |
-| `host` | string | `host`、`window` 中至少一个 | 缺省 | 软件包内的相对路径，以 `.luau` 或 `.lua` 结尾 |
-| `window` | string | `host`、`window` 中至少一个 | 缺省 | 软件包内的相对路径，以 `.luau` 或 `.lua` 结尾 |
-| `styles` | 字符串数组 | 否 | `[]` | 每项均为软件包内的相对路径；总计 256 KiB |
-| `locales` | string | 否 | 若存在该目录，则为 `"locales"` | 翻译目录相对于软件包根目录的路径 |
+| `host` | string | `host`、`window` 中至少一个 | 缺省 | 包内的相对路径，以 `.luau` 或 `.lua` 结尾 |
+| `window` | string | `host`、`window` 中至少一个 | 缺省 | 包内的相对路径，以 `.luau` 或 `.lua` 结尾 |
+| `styles` | 字符串数组 | 否 | `[]` | 每项均为包内的相对路径；总计 256 KiB |
+| `locales` | string | 否 | 若存在该目录，则为 `"locales"` | 翻译目录相对于包根目录的路径 |
 | `default_locale` | string | 否 | `"en"` | 有效的语言标签；插件消息的回退语言 |
 | `l10n` | table | 否 | `{}` | 按语言标签组织的插件和块的本地化元数据 |
 | `blocks` | 表数组（`[[blocks]]`） | 否 | `[]` | 需要 `host` |
@@ -65,7 +65,7 @@ manifest 分两步检查：
 
 ### `schema`
 
-manifest 格式版本。目前仅存在 `1`。此检查会在读取其他键之前运行，因此未来版本的 schema 会给出明确消息，而不是一串未知键错误。
+清单格式版本。目前仅存在 `1`。此检查会在读取其他键之前运行，因此未来版本的 schema 会给出明确消息，而不是一串未知键错误。
 
 | 清单 | 消息 |
 | --- | --- |
@@ -75,14 +75,14 @@ manifest 格式版本。目前仅存在 `1`。此检查会在读取其他键之�
 
 ### `id`
 
-插件在本机上的身份。它用于命名插件贡献的所有内容：块种类 `<id>.<block>`、Lens ID `plugin.<id>.<lens>`、操作 `plugin.<id>.<command>`、样式表 `plugin:local:<id>:…`，以及数据文件夹 `<state>/plugin-data/<id>`。参见[软件包与 Manifest](../concepts/packages.md#id-与名称)。
+插件在本机上的身份。它用于命名插件贡献的所有内容：块类型标识 `<id>.<block>`、Lens ID `plugin.<id>.<lens>`、操作 `plugin.<id>.<command>`、样式表 `plugin:local:<id>:…`，以及数据文件夹 `<state>/plugin-data/<id>`。参见[包与清单](../concepts/packages.md#id-与名称)。
 
 ID 必须为 1–32 字节：以小写 ASCII 字母开头，后接小写字母、数字或 `-`。
 
 | 清单 | 消息 |
 | --- | --- |
 | `id = "K8s"`、`id = "1x"`、33 字符的 ID | `invalid id "K8s" (lowercase letters, digits and -, 1-32 long)` |
-| 按名称顺序排在前面的另一个软件包具有相同 ID | `duplicate id k8s`（针对后面的目录报告） |
+| 按名称顺序排在前面的另一个包具有相同 ID | `duplicate id k8s`（针对后面的目录报告） |
 
 目录名无需与 ID 匹配；`tern plugin install` 会使用 ID 作为副本名称。
 
@@ -100,11 +100,11 @@ ID 必须为 1–32 字节：以小写 ASCII 字母开头，后接小写字母�
 
 ### `icon`
 
-Tern 图标集中的图标（[图标名称](../elements/data.md#图标名称)：`box`、`sparkle`、`terminal`、`chev-r`、…），或者 Tern 为 omp 接受的别名（`success`、`git-branch`）。最后一个 `.` 之前的内容都会忽略，因此 `icon.folder` 等同于 `folder`。未知或缺省的名称会变成 `puzzle`；这不会报错。插件清单中保存解析后的名称。
+Tern 图标集中的图标（[图标名称](../elements/data.md#图标名称)：`box`、`sparkle`、`terminal`、`chev-r`、…），或者 Tern 为 omp 接受的别名（`success`、`git-branch`）。最后一个 `.` 之前的内容都会忽略，因此 `icon.folder` 等同于 `folder`。未知或缺省的名称会变成 `puzzle`；这不会报错。插件目录中保存解析后的名称。
 
 ### `host`、`window`
 
-两个入口。至少必须提供一个。每个入口都是相对于软件包目录的路径，只能由普通路径组件和 `.` 组成（不能含 `..`、根路径或盘符），并以 `.luau` 或 `.lua` 结尾。
+`host` 和 `window` 指定两个入口（entry），至少要提供一个。每个入口都是相对于包目录的路径，只能由普通路径组件和 `.` 组成（不能含 `..`、根路径或盘符），并以 `.luau` 或 `.lua` 结尾。
 
 | 清单 | 消息 |
 | --- | --- |
@@ -117,7 +117,7 @@ Tern 图标集中的图标（[图标名称](../elements/data.md#图标名称)：
 
 ### `styles`
 
-CSS 文件，每项都是软件包内的相对路径（与入口规则相同，可使用任意扩展名）。文件按顺序读取，文件之间以换行符连接，并在每个允许该插件的窗口中安装为一个全局样式表 `plugin:local:<id>:styles`；安装发生在其 window 入口运行之前，无论是否存在该入口。参见[窗口装饰与样式](../guides/chrome.md)。
+CSS 文件，每项都是包内的相对路径（与入口规则相同，可使用任意扩展名）。文件按顺序读取，文件之间以换行符连接，并在每个允许该插件的窗口中安装为一个全局样式表 `plugin:local:<id>:styles`；如果有 Window 端入口，样式表会在入口运行前安装；没有该入口时也会安装。参见[窗口外观与样式](../guides/chrome.md)。
 
 | 清单 | 消息 |
 | --- | --- |
@@ -125,11 +125,11 @@ CSS 文件，每项都是软件包内的相对路径（与入口规则相同，�
 | 文件无法读取 | `cannot read style k8s.css: <io error>` |
 | 连接后的文本超过 256 KiB | `styles are larger than 256 KiB` |
 
-CSS 解析错误不属于 manifest 错误：样式表仍会安装，窗口会记录 `plugin style sheet has errors`。
+CSS 解析错误不属于清单错误：样式表仍会安装，窗口会记录 `plugin style sheet has errors`。
 
 ### 本地化
 
-翻译文件以 `<locale>.toml` 或 `<locale>.json` 命名（例如 `ja.toml` 或 `fr-CA.json`）。VM 会将这些文件加载到 [`tern.i18n`](api-shared.md#本地化) 中。`locales` 指定相对于软件包根目录的路径；若存在 `locales/` 目录，则默认使用该目录。`default_locale` 是语言标签，指定 `tern.i18n` 消息的回退语言。
+翻译文件以 `<locale>.toml` 或 `<locale>.json` 命名（例如 `ja.toml` 或 `fr-CA.json`）。VM 会将这些文件加载到 [`tern.i18n`](api-shared.md#本地化) 中。`locales` 指定相对于包根目录的路径；若存在 `locales/` 目录，则默认使用该目录。`default_locale` 是语言标签，指定 `tern.i18n` 消息的回退语言。
 
 可以将本地化元数据直接写入 `plugin.toml`：
 
@@ -149,7 +149,7 @@ title = "ポッド"
 
 ## `[[blocks]]`
 
-每个表声明一种块类型，种类为 `<plugin>.<id>`。Host 入口必须通过 [`tern.block.define`](api-host.md#tern-block-define) 定义它；每个副本上的命令面板、“Open with”菜单和路由决策所见的，正是这项声明。
+每个表声明一种块类型，类型标识（kind）为 `<plugin>.<id>`。Host 端入口必须通过 [`tern.block.define`](api-host.md#tern-block-define) 定义它；每个副本上的命令面板、“Open with”菜单和路由决策所见的，正是这项声明。
 
 | 键 | 类型 | 必填 | 默认值 | 规则与含义 |
 | --- | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ title = "ポッド"
 | `palette` | boolean | 否 | `true` | 命令面板是否提供“New *title* block” |
 | `fullscreen` | boolean | 否 | `false` | 块是否独占一个标签页 |
 
-`files` glob 仅与文件名匹配（不包括目录），且忽略 ASCII 大小写：`*.yaml` 会匹配 `Deploy.YAML`。“Open with *title*”会在焦点窗格旁边、文件所在文件夹中启动该块，并将文件路径作为唯一参数。菜单只列出当前会话所运行的 Host 上 Ready 插件的块类型。
+`files` glob 仅与文件名匹配（不包括目录），且忽略 ASCII 大小写：`*.yaml` 会匹配 `Deploy.YAML`。“Open with *title*”会在焦点窗格旁边、文件所在文件夹中启动该块，并将文件路径作为唯一参数。菜单只列出当前会话所在主机上 Ready 插件的块类型。
 
 `fullscreen` 块是所在标签页中唯一的块。无论请求在哪个位置打开，它都会独占一个标签页，不能分屏、浮动、暂存，也不能移入其他块所在的标签页。若尝试分屏、打开画中画，或在它旁边或上方打开另一个块，新块会改在单独的标签页中打开。它的标签页与其他标签页一样，可以命名、调整顺序、移到另一个会话或关闭。
 
@@ -172,7 +172,7 @@ title = "ポッド"
 | 缺少 `title` | ``missing field `title` `` |
 | 未知键 | ``unknown field `shape`, expected one of `id`, `title`, `icon`, `files`, `palette`, `fullscreen` `` |
 
-插件入口必须与声明一致；以下情况会导致插件（状态为 Failed）失败，而非软件包失败：
+插件入口必须与声明一致；以下情况会导致插件（状态为 Failed）失败，而非包失败：
 
 | 入口 | 错误 |
 | --- | --- |
@@ -181,7 +181,7 @@ title = "ポッド"
 
 ## `[[lenses]]`
 
-每个表声明一个命令 Lens，ID 为 `plugin.<plugin>.<id>`，并声明其认领的命令行 glob。Host 入口必须通过 [`tern.lens.define`](api-host.md#tern-lens-define) 定义它。
+每个表声明一个命令 Lens，ID 为 `plugin.<plugin>.<id>`，并声明其认领命令行所用的 glob 模式。Host 端入口必须通过 [`tern.lens.define`](api-host.md#tern-lens-define) 定义它。
 
 | 键 | 类型 | 必填 | 默认值 | 规则与含义 |
 | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ Shell 报告的命令（OSC 133）首先会作为简单命令读取：
 
 ### 认领顺序
 
-多个 Lens 匹配时，按 ID 排序的第一个 Ready 插件胜出；在该插件内，则由 manifest 顺序中第一个模式匹配的 Lens 胜出。Disabled 和 Failed 插件不会认领任何内容。插件的认领优先于 Tern 内置 Lens。Lens 应按从最具体到最宽泛的顺序排列。
+多个 Lens 匹配时，按 ID 排序的第一个 Ready 插件胜出；在该插件内，则按清单顺序取第一个模式匹配的 Lens。Disabled 和 Failed 插件不会认领任何内容。插件的认领（claim）优先于 Tern 内置 Lens。Lens 应按从最具体到最宽泛的顺序排列。
 
 | 清单 | 消息 |
 | --- | --- |
@@ -248,12 +248,12 @@ Shell 报告的命令（OSC 133）首先会作为简单命令读取：
 | `plugin.toml` 大于 64 KiB | `plugin.toml is larger than 64 KiB` |
 | 目录中没有 `plugin.toml` | `no plugin.toml` |
 | `plugin.toml` 无法读取（权限不足、非 UTF-8） | `cannot read plugin.toml: <io error>` |
-| 有效软件包超过 64 个 | 按 ID 排序后，每个超过第 64 个的软件包均报告 `too many plugins` |
+| 有效包超过 64 个 | 按 ID 排序后，每个超过第 64 个的包均报告 `too many plugins` |
 
-插件文件夹中的 `<name>.path` 文件可链接到保存在其他位置的软件包；其自身的消息（`cannot read link: …`、`link target "x" is not an absolute path`、`link target /x is not a directory`）列于[错误](errors.md#插件文件夹问题)。
+插件文件夹中的 `<name>.path` 文件可链接到保存在其他位置的包；其自身的消息（`cannot read link: …`、`link target "x" is not an absolute path`、`link target /x is not a directory`）列于[错误](errors.md#插件文件夹问题)。
 
 ## 相关页面
 
-- [软件包与 Manifest](../concepts/packages.md)：布局、文件夹和设置。
+- [包与清单](../concepts/packages.md)：布局、文件夹和设置。
 - [限制](limits.md)：所有大小和数量限制。
-- [命令行](cli.md)：安装和链接软件包。
+- [命令行](cli.md)：安装和链接包。

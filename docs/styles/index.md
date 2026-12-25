@@ -1,28 +1,28 @@
 # 为视图设置样式
 
-Tern 会将每个视图节点绘制为由 CSS 样式表设置样式的普通元素。你的插件可以添加自己的样式表，并重新设置它所绘制的任何内容的样式：块的区域、Lens 视图、带有 `role` 的单个节点。本页介绍样式表的来源、层叠方式、视图生成的 DOM、可定位的每个类和属性，以及常见样式改写示例。
+Tern 将每个视图节点（node）绘制为普通元素（element），用 CSS 样式表（stylesheet）设置外观。你的插件可以添加自己的样式表，并重新设置它所绘制的任何内容的样式：块的区域、Lens 视图、带有 `role` 的单个节点。本页介绍样式表的来源、层叠方式（cascade）、视图生成的 DOM、可定位的每个类和属性，以及常见样式改写示例。
 
 相关页面：
 
 - [CSS 变量](variables.md)：可用于着色的主题和 surface 变量，以及浅色和深色模式的工作方式。
 - [支持的 CSS](css.md)：Tern 支持的属性、值、选择器和 at 规则。
 - 元素页面（`../elements/*.md`）：每种节点类型的确切 DOM，从[元素](../elements/index.md)开始。
-- [Chrome 与样式](../guides/chrome.md#全局-css)：从插件安装样式表，以及设置状态片段的样式。
+- [窗口外观与样式](../guides/chrome.md#全局-css)：从插件安装样式表，以及设置状态栏片段的样式。
 
 ## 样式表的来源
 
 ### 插件样式表
 
-插件的样式表是**全局的**：它们应用于整个窗口，而不只应用于你的视图。Tern 会原样安装它们，不添加任何作用域限制。你编写的每个选择器都必须自行限定作用域，通常使用块的 `[data-surface]` 或节点的 `[data-role]`。
+插件的样式表是**全局的**：它们应用于整个窗口，而不只应用于你的视图。Tern 会原样安装它们，不添加任何作用域限制。你编写的每个选择器（selector）都必须自行限定作用域，通常使用块的 `[data-surface]` 或节点的 `[data-role]`。
 
 | 来源 | 样式表名称 | 作用范围 |
 | --- | --- | --- |
-| manifest `styles` | `plugin:local:<id>:styles` | 此计算机上的每个窗口。在加载时、窗口入口运行前安装；即使窗口入口失败也会保留。空的 styles 不会安装样式表。 |
+| 清单（manifest）中的 `styles` | `plugin:local:<id>:styles` | 此计算机上的每个窗口。加载插件时，先安装样式表，再运行 Window 端（Window half）入口；即使 Window 端入口失败也会保留。styles 为空时不安装样式表。 |
 | Window 端调用的 `tern.css(name, source)` | `plugin:local:<id>:<name>` | 此计算机上的每个窗口。`name` 由字母、数字、`_` 和 `-` 组成，且不能是 `styles`；其他名称会报错。再次使用相同名称调用会原位替换样式表；空的 source 会留下空样式表。 |
-| 已连接远程 Host 的 Ready 插件的 manifest `styles` | `plugin:<slot>:<id>:styles` | 连接到该 Host 的你的窗口。只有 manifest 样式会传输；`tern.css` 在 Window 端运行，而远程 Host 不运行 Window 端。 |
-| Web 标签页 | `plugin:0:<id>:styles` | Web 标签页不运行 Lua，因此会安装为其提供服务的守护进程的 Ready 插件所含 manifest `styles`。`tern.css` 样式表不会传到该标签页。 |
+| 已连接的远程主机上，Ready 插件清单中的 `styles` | `plugin:<slot>:<id>:styles` | 你连接到该主机的窗口。只传输清单中声明的样式；`tern.css` 在 Window 端运行，远程主机不运行 Window 端。 |
+| Web 标签页 | `plugin:0:<id>:styles` | Web 标签页不运行 Lua，因此只安装为它提供服务的守护进程上各个 Ready 插件在清单中声明的 `styles`。`tern.css` 样式表不会传到该标签页。 |
 
-名称、限制和重新加载顺序见[Chrome 与样式](../guides/chrome.md#全局-css)。解析错误不会引发异常：Tern 会记录 `plugin style sheet has errors` 及样式表名称，丢弃错误规则和声明，并应用其余内容。
+名称、限制和重新加载顺序见[窗口外观与样式](../guides/chrome.md#全局-css)。解析错误不会引发异常：Tern 会记录 `plugin style sheet has errors` 及样式表名称，丢弃错误规则和声明，并应用其余内容。
 
 插件样式表中的 `@keyframes` 名称也同样是全局的：若某个样式表定义了已被定义的名称，它会替换所有人使用的那些关键帧。请使用插件 id 作为前缀（`todo-pulse`）。
 
@@ -53,14 +53,14 @@ ESC _ tsp;s;{"sf":"s1","name":"main","css":"…"} ESC \
 | 错误 | Tern 记录日志 | 通过 `error` 事件发送给程序 |
 | 生命周期 | 直到插件重新加载或被移除 | 随 surface 存续，并重放到回滚区和快照中 |
 
-插件绝不发送 `s`：它的视图会以 Tern 为其创建的 surface 形式到达窗口，其样式通过 manifest `styles` 和 `tern.css` 处理。
+插件绝不发送 `s`：它的视图会以 Tern 为其创建的 surface 形式到达窗口，其样式通过清单中的 `styles` 和 `tern.css` 处理。
 
 ## 层叠
 
 Tern 按以下顺序排列作者规则：
 
 1. `!important` 优先于普通声明。
-2. 优先级（先是 id，然后是类、属性和伪类，最后是标签）。
+2. 选择器优先级（specificity）：先比较 id，再比较类、属性和伪类，最后比较标签。
 3. 样式表顺序：优先级相同的情况下，较晚的样式表胜出。
 4. 样式表中的位置：较晚的规则胜出。
 
@@ -73,7 +73,7 @@ Tern 窗口中的样式表顺序：
 3. Tern 自己的窗口样式表（标签页、窗格、设置），然后是文件编辑器的样式表。
 4. 插件样式表和程序样式表：每个样式表首次安装时都会放在最后。
 
-按名称替换样式表会保留其在层叠中的位置。重新加载插件会移除所有 `plugin:local:*` 样式表并重新安装（先安装 manifest 样式，再安装 `tern.css` 样式表），因此插件之间的顺序可能改变。不要依赖此顺序：应通过更高优先级胜出。
+按名称替换样式表会保留其在层叠中的位置。重新加载插件会移除所有 `plugin:local:*` 样式表并重新安装（先安装清单中声明的样式，再安装 `tern.css` 样式表），因此插件之间的顺序可能改变。不要依赖此顺序：应通过更高优先级胜出。
 
 由于你的样式表排在 Tern 样式表之后，优先级相同的规则会胜出。Tern 的大多数规则只有一个或两个类（`.sf-badge`、`.sf-card.inset > .sf-card-body`），因此，以块的区域 `.sf-main[data-surface='plugin.<p>.<b>']` 开头的选择器已经比它们优先级更高。
 
@@ -140,7 +140,7 @@ Lens 视图是绘制在终端命令块 `.sf-block[data-role='lens.plugin.<plugin
 | `.sf-chat-reader` / `.sf-chat-spine` / `.sf-chat-console` | Tern 的聊天样式设置。行内和屏幕 surface（omp 会话、插件块）会使用；流式输出和 Lens 块不会使用。见[聊天样式](#chat-skins)。 |
 | `.sf-paused` | 窗格隐藏：循环动画暂停，并从原位置恢复。 |
 | `.sf-unfocused` | 当前输入焦点不在该窗格：插入光标保持不动。 |
-| `.sf-folded` | 当前输入焦点不在该窗格，且 Tern 的“保持输入框展开”设置（`settings.json` 中的 `keep_composer_open`）已关闭（默认值）：omp 的输入框折叠为一行。 |
+| `.sf-folded` | 当前输入焦点不在该窗格，且 Tern 的“Keep composer open”设置（`settings.json` 中的 `keep_composer_open`）已关闭（默认值）：omp 的消息输入框折叠为一行。 |
 | `.sf-h-annotated` | Markdown 标题保持正文大小，并带有暗淡的 `#` 标记（Tern 的 Markdown 标题设置为关闭，这是默认值）。 |
 | `.sf-md-theme` | Tern 的 Markdown colors 设为 Theme（在 Console 中，Automatic 会选用 Theme）：聊天中的标题、行内代码和列表项目符号分别使用主题的 `--omp-mdHeading`、`--omp-mdCode` 和 `--omp-mdListBullet`。没有这个类时，Reader、Spine 和 Console 都用正文颜色绘制这些内容。 |
 | `.sf-thoughts-open` | Tern 的 Fold thinking 开关关闭（默认）：omp 的思考过程不会折叠；已完成的思考过程会去掉标题，并与回答齐平显示。 |
@@ -174,7 +174,7 @@ Tern 会添加一些并非节点的元素。它们都带有 `.sf-deco`，因此 
 | `div.sf-deco.sf-find > div.sf-find-mark` | 查找功能在当前匹配项上方绘制的高亮框。 |
 | `div.sf-deco.sf-work-head` | `main` 中一串折叠工作内容的标题（Tern 的折叠工作内容设置）。 |
 | `span.sf-deco.sf-thought-sum` | omp 对话记录中一串思考过程的首个标题上的摘要。 |
-| `.sf-deco.sf-caption`（`.sf-drafted`、`.sf-caption-name`、`.sf-caption-draft`） | 未聚焦 omp 窗格中已折叠输入框的标题。 |
+| `.sf-deco.sf-caption`（`.sf-drafted`、`.sf-caption-name`、`.sf-caption-draft`） | 未聚焦 omp 窗格中已折叠消息输入框的标题。 |
 | `div.sf-deco.sf-brand` | omp 的应用标记。 |
 
 ## 色调
@@ -197,7 +197,7 @@ Tern 会添加一些并非节点的元素。它们都带有 `.sf-deco`，因此 
 
 ## 文本片段标记类 {#span-token-classes}
 
-文本片段的 `s` 是由空格分隔的标记列表。每个已知语义标记都会成为文本片段上的 `.sf-t-<token>` 类。未知标记会被丢弃。
+文本片段（span）的 `s` 是由空格分隔的标记列表。每个已知语义标记都会成为文本片段上的 `.sf-t-<token>` 类。未知标记会被丢弃。
 
 | 标记 | 类 | 效果 |
 | --- | --- | --- |
@@ -223,7 +223,7 @@ Tern 会添加一些并非节点的元素。它们都带有 `.sf-deco`，因此 
 | `icon` | `.sf-t-icon` | 图标字形，带有 `aria-hidden`。当后续文本不以空格开头时，会添加 `.gap`，在图标后设置外边距 |
 | `hide` | `.sf-t-hide` | 隐藏 |
 
-omp 的主题标记（`toolTitle`、`statusLineModel`、`syntaxString`、…）也适用于 `s`：每个标记都映射到最接近的语义标记类。完整映射见[文本](../elements/text.md)，该页也介绍了文本片段。
+omp 的主题标记（`toolTitle`、`statusLineModel`、`syntaxString`、…）也适用于 `s`：每个标记都映射到最接近的语义标记类。完整映射见[文本与代码](../elements/text.md)，该页也介绍了文本片段。
 
 ## 聊天样式 {#chat-skins}
 
@@ -231,7 +231,7 @@ Tern 的聊天样式设置（阅读器 Reader，默认值；脊线 Spine；控�
 
 | 样式 | 对行内 surface 的 `main`（omp 对话记录）所做的处理 |
 | --- | --- |
-| Reader（阅读器） | 将 `main` 的子项居中显示，最大宽度为 880px，间隔 20px，内边距为 `24px 16px 20px`；输入框相对内容区向内缩进 144px（Chat width 选 Wide 时内容区宽 1000px，选 Full width 时与窗格等宽，区域上分别有 `.sf-width-wide` / `.sf-width-full`）。 |
+| Reader（阅读器） | 将 `main` 的子项居中显示，最大宽度为 880px，间隔 20px，内边距为 `24px 16px 20px`；消息输入框相对内容区向内缩进 144px（Chat width 选 Wide 时内容区宽 1000px，选 Full width 时与窗格等宽，区域上分别有 `.sf-width-wide` / `.sf-width-full`）。 |
 | Spine（脊线） | 单列布局，最大宽度 920px（Chat width 选 Wide 时为 1240px，选 Full width 时与窗格等宽，区域上分别有 `.sf-width-wide` / `.sf-width-full`），居中，并由 `main::before` 绘制竖线。 |
 | 控制台 | 单列布局，最大宽度 1040px，居中，左侧留出 3 个单元格的边距，子项间隔 0.75 行。 |
 
@@ -384,12 +384,12 @@ local card = ui.node("card", { head = "Today", role = "todo.day" }, {
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/styles-index-tone.light.png" srcset="../assets/figures/styles-index-tone.light.png 2x" alt="左侧是 Tern 紫色的 pending 徽章和进度条，右侧是相同的一对元素，但改成了青绿色">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/styles-index-tone.dark.png" srcset="../assets/figures/styles-index-tone.dark.png 2x" alt="左侧是 Tern 紫色的 pending 徽章和进度条，右侧是相同的一对元素，但改成了青绿色">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/styles-index-tone.light.png" srcset="../assets/figures/styles-index-tone.light.png 2x" alt="左侧是 Tern 紫色的 pending 徽标和进度条，右侧是相同的一对元素，但改成了青绿色">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/styles-index-tone.dark.png" srcset="../assets/figures/styles-index-tone.dark.png 2x" alt="左侧是 Tern 紫色的 pending 徽标和进度条，右侧是相同的一对元素，但改成了青绿色">
 <figcaption>左侧是没有 <code>ci.</code> 角色的 <code>pending</code> 节点；右侧的节点带有该角色。</figcaption>
 </figure>
 
-### 自定义徽章样式
+### 自定义徽标样式 {#自定义徽章样式}
 
 ```lua
 local ui = tern.ui
@@ -411,14 +411,14 @@ local badge = ui.node("badge", { text = "beta", tone = "accent", role = "todo.fl
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/styles-index-badge.light.png" srcset="../assets/figures/styles-index-badge.light.png 2x" alt="一个 accent 徽章显示 beta，旁边是 todo.flag 徽章：蓝色填充的小圆角矩形标签，白色文字为 BETA">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/styles-index-badge.dark.png" srcset="../assets/figures/styles-index-badge.dark.png 2x" alt="一个 accent 徽章显示 beta，旁边是 todo.flag 徽章：蓝色填充的小圆角矩形标签，白色文字为 BETA">
-<figcaption>左侧是 <code>ui.badge("beta", "accent")</code>；右侧是 <code>todo.flag</code> 徽章。</figcaption>
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/styles-index-badge.light.png" srcset="../assets/figures/styles-index-badge.light.png 2x" alt="一个 accent 徽标显示 beta，旁边是 todo.flag 徽标：蓝色填充的小圆角矩形标签，白色文字为 BETA">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/styles-index-badge.dark.png" srcset="../assets/figures/styles-index-badge.dark.png 2x" alt="一个 accent 徽标显示 beta，旁边是 todo.flag 徽标：蓝色填充的小圆角矩形标签，白色文字为 BETA">
+<figcaption>左侧是 <code>ui.badge("beta", "accent")</code>；右侧是 <code>todo.flag</code> 徽标。</figcaption>
 </figure>
 
 ### 调暗已完成的清单项
 
-`checklist` 项目行带有 `.st-<status>`（`pending`、`active`、`done`、`dropped`、`blocked`）；见[智能体、聊天和任务类型](../elements/work.md#checklist)。
+`checklist` 项目行带有 `.st-<status>`（`pending`、`active`、`done`、`dropped`、`blocked`）；见[智能体、聊天与任务类型](../elements/work.md#checklist)。
 
 ```css
 .sf-checklist[data-role='todo.steps'] .sf-ck-item.st-done {
@@ -453,8 +453,8 @@ local badge = ui.node("badge", { text = "beta", tone = "accent", role = "todo.fl
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/styles-index-lens.light.png" srcset="../assets/figures/styles-index-lens.light.png 2x" alt="两个 make 块：一个正在运行，左边缘为 accent 色；另一个运行失败，输出以淡红色填充为背景，下方是 exit 2 徽章">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/styles-index-lens.dark.png" srcset="../assets/figures/styles-index-lens.dark.png 2x" alt="两个 make 块：一个正在运行，左边缘为 accent 色；另一个运行失败，输出以淡红色填充为背景，下方是 exit 2 徽章">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/styles-index-lens.light.png" srcset="../assets/figures/styles-index-lens.light.png 2x" alt="两个 make 块：一个正在运行，左边缘为 accent 色；另一个运行失败，输出以淡红色填充为背景，下方是 exit 2 徽标">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/styles-index-lens.dark.png" srcset="../assets/figures/styles-index-lens.dark.png 2x" alt="两个 make 块：一个正在运行，左边缘为 accent 色；另一个运行失败，输出以淡红色填充为背景，下方是 exit 2 徽标">
 <figcaption>先是正在运行的块，接着是一个运行 4.2 s 后以状态 2 退出的块。</figcaption>
 </figure>
 

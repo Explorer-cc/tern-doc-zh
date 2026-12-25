@@ -1,12 +1,12 @@
 # 支持的 CSS
 
-Tern 使用自己的引擎绘制插件视图，而不是浏览器。它支持一个明确界定的 CSS 子集，以及少量 Stencil 扩展。本页准确列出引擎接受、忽略和拒绝的内容。关于样式表的来源以及应针对哪些类，请参阅[视图样式](index.md)。关于主题变量，请参阅[CSS 变量](variables.md)。
+Tern 使用自己的引擎绘制插件视图，而不是浏览器。它支持一个明确界定的 CSS 子集，以及少量 Stencil 扩展。本页准确列出引擎接受、忽略和拒绝的内容。关于样式表（stylesheet）的来源以及如何选择目标类，请参阅[为视图设置样式](index.md)。关于主题变量，请参阅[CSS 变量](variables.md)。
 
 ## CSS 的放置位置
 
 | 来源 | 样式表名称 | 作用范围 |
 | --- | --- | --- |
-| manifest `styles` | `plugin:<host>:<id>:styles`（在此机器上为 `plugin:local:<id>:styles`） | 全局作者样式表 |
+| 清单（manifest）中的 `styles` | `plugin:<host>:<id>:styles`（在此机器上为 `plugin:local:<id>:styles`） | 全局作者样式表 |
 | `tern.css(name, source)` | `plugin:local:<id>:<name>` | 全局作者样式表 |
 | TSP 程序的 surface 样式表 | `tsp:<scope>:<name>` | 限定在其 surface 内（见[作用域样式表](#作用域样式表)） |
 
@@ -78,7 +78,7 @@ Tern 使用自己的引擎绘制插件视图，而不是浏览器。它支持一
 
 CSS 主题（[主题](../guides/themes.md)）会将每条声明都视为 `!important`：它胜过所有作者规则和行内样式，只有行内 `!important` 能胜过它。
 
-正在运行的过渡、CSS 动画、脚本动画会依次绘制在级联值之上。关于这如何与 Tern 自有类配合使用，请参阅[视图样式](index.md)。
+正在运行的过渡、CSS 动画、脚本动画会依次绘制在级联值之上。关于这如何与 Tern 自有类配合使用，请参阅[为视图设置样式](index.md)。
 
 ### CSS 全局关键字
 
@@ -162,7 +162,7 @@ CSS 主题（[主题](../guides/themes.md)）会将每条声明都视为 `!impor
 - 色标接受一个或两个位置；渐变至少需要两个色标。色标颜色不能是 `currentColor`。
 - `repeating-` 形式会重复其色标范围：沿渐变线形成条纹，从中心向外形成同心环，或绕中心形成扇形。
 - 两个锥形渐变之间的动画会旋转 `from` 指定的起始角度：从 `conic-gradient(from 0deg, …)` 变到 `conic-gradient(from 360deg, …)` 会让各个颜色转一圈。
-- `background-image` 和 `mask-image` 可以加载 `data:` 图像，在插件的全局样式表中还可加载插件文件（[Chrome 与样式](../guides/chrome.md#图片-url)）。`mask-image` 还可用 `url(#id)` 引用本地 SVG `<mask>`。作用域样式表拒绝所有 `url()` 值。文档自行解码不含文本的 `data:` SVG；其他图像（文件、`data:` 位图、包含 `<text>` 的 `data:` SVG）则由宿主安装的 URL 加载器提供（`Document::set_url_loader`；应用在插件列表中列出 `stencil_ui_loaders::Files`）。加载器在 UI 线程之外读取并解码这些图像，加载完成后才绘制。SVG 图像中的 `<text>` 使用文档的字体（已安装的字体和应用注册的字体）绘制；没有加载器时，不绘制 `data:` SVG 中的文本。
+- `background-image` 和 `mask-image` 可以加载 `data:` 图像，在插件的全局样式表中还可加载插件文件（[窗口外观与样式](../guides/chrome.md#图片-url)）。`mask-image` 还可用 `url(#id)` 引用本地 SVG `<mask>`。作用域样式表拒绝所有 `url()` 值。文档自行解码不含文本的 `data:` SVG；其他图像（文件、`data:` 位图、包含 `<text>` 的 `data:` SVG）则由宿主安装的 URL 加载器提供（`Document::set_url_loader`；应用在插件列表中列出 `stencil_ui_loaders::Files`）。加载器在 UI 线程之外读取并解码这些图像，加载完成后才绘制。SVG 图像中的 `<text>` 使用文档的字体（已安装的字体和应用注册的字体）绘制；没有加载器时，不绘制 `data:` SVG 中的文本。
 
 ```css
 .linear  { background: linear-gradient(135deg, var(--a1), var(--a2)); }
@@ -189,7 +189,7 @@ CSS 主题（[主题](../guides/themes.md)）会将每条声明都视为 `!impor
 | `color-field(anchor(<color>, <x> <y>, <radius> [, <ax> <ay>, <fx> <fy>, <px> <py>])#)` | 柔和的色彩图斑，每个色斑都在其半径处渐隐。可选三元组使锚点漂移：振幅（长度）、频率（弧度/秒）和每个轴的相位，按 `-stencil-time` 采样。 |
 | `flux(<heat>, <color>, <color>)` | 从第一种颜色渐变到第二种颜色，能量流穿过渐变流向第二种颜色，按 `-stencil-time` 采样。`<heat>`（0–1）控制动态效果的强弱：0 时静止，随后出现漂移的噪点，逐渐变亮、加速；约从 0.3 开始出现明亮的光丝，接近 1 时出现火焰和闪烁的火花。所有运动都以 60 s 为周期重复，因此 `-stencil-time` 从 `0s` 到 `60s` 线性循环时不会跳变。 |
 | `mesh-gradient(vertices(vertex(<color>, <x> <y>)#), triangles(triangle(<i> <j> <k>)#))` | 顶点之间插值颜色的三角形。至少需要三个顶点；索引从 0 开始且互不相同。 |
-| `omp-intro(glyphs \| braille burst \| band \| mark, <ink>, <color>#{4} [, <x> <y> <width>, <clear> <sky>])` | 用 ASCII 字形或盲文点阵绘制 omp 的欢迎动画，每个方框一层。`burst` 覆盖整个窗格，地平线位于方框中央：一道波浪横穿画面，输入框上方显示放大的 omp 标志，随后标志缩小到组合标识中的位置（其中心从地平线中点向右偏移 `<x>`、向上偏移 `<y>`，标志图像宽 `<width>`），其余部分溶解消失。`<clear>` 和 `<sky>` 分别为从地平线向上到输入框顶部和窗格顶部的距离。动画随 `-stencil-time` 从 `0s` 运行到 `1.75s`，之后不再绘制。`band` 是地平线（方框底边）上方留下的天空，飘着字形组成的云朵或盲文点阵组成的山丘。`mark` 用所选的字形或点阵填充 omp 标志，标志像在原图中一样居于方框正中。`<ink>` 为单元格着色；四种颜色（omp 的粉色、紫色、青色和蓝色）照亮波浪并填充标志。天幕和标志也随 `-stencil-time` 运动。 |
+| `omp-intro(glyphs \| braille burst \| band \| mark, <ink>, <color>#{4} [, <x> <y> <width>, <clear> <sky>])` | 用 ASCII 字形或盲文点阵绘制 omp 的欢迎动画，每个方框一层。`burst` 覆盖整个窗格，地平线位于方框中央：一道波浪横穿画面，消息输入框上方显示放大的 omp 标志，随后标志缩小到组合标识中的位置（其中心从地平线中点向右偏移 `<x>`、向上偏移 `<y>`，标志图像宽 `<width>`），其余部分溶解消失。`<clear>` 和 `<sky>` 分别为从地平线向上到消息输入框顶部和窗格顶部的距离。动画随 `-stencil-time` 从 `0s` 运行到 `1.75s`，之后不再绘制。`band` 是地平线（方框底边）上方留下的天空，飘着字形组成的云朵或盲文点阵组成的山丘。`mark` 用所选的字形或点阵填充 omp 标志，标志像在原图中一样居于方框正中。`<ink>` 为单元格着色；四种颜色（omp 的粉色、紫色、青色和蓝色）照亮波浪并填充标志。天幕和标志也随 `-stencil-time` 运动。 |
 | `perimeter-gradient(<radius>, <phase>, <color-stops>)` | 沿圆角半径为 `<radius>` 的圆角矩形顺时针排列的色标；`<phase>`（圈数）用于旋转起点。 |
 
 ```css

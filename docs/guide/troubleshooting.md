@@ -19,7 +19,7 @@
 
 ## 关闭窗口后程序也结束了
 
-Settings › Sessions › Daemon 会显示会话守护进程是否正在运行。如果显示 **Unavailable**，程序就会随窗口关闭而结束。退出后重新打开 Tern，或在 Shell 中运行 `tern restart`，即可按当前安装的版本重新启动 Tern。**Restart session daemon** 会用你当前运行的版本重启正在运行的守护进程。在 macOS 和 Linux 上，你的程序会继续运行。
+Settings › Sessions › Daemon 会显示会话守护进程（session daemon）是否正在运行。如果显示 **Unavailable**，程序就会随窗口关闭而结束。退出后重新打开 Tern，或在 Shell 中运行 `tern restart`，即可按当前安装的版本重新启动 Tern。**Restart session daemon** 会用你当前运行的版本重启正在运行的守护进程。在 macOS 和 Linux 上，你的程序会继续运行。
 
 ## 远程主机
 

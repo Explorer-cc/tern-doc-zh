@@ -2,14 +2,14 @@
 
 ## Files 窗格 {#the-files-pane}
 
-按 **Show/hide files** ⌃⌘E (Ctrl+Shift+E) 可在各个块旁边显示当前焦点块所在目录的文件树。按 **Focus Files** ⇧⌘E (Ctrl+0) 可将键盘焦点移到文件树。文件树会跟随你正在使用的块切换目录。用 **Files: Pin folder / Follow block** 可将文件树固定在一个文件夹，用 **Files: Open folder…** 可选择文件夹。**Files: Filter…** 可按名称筛选文件树。
+按 **Show/hide files** ⌃⌘E (Ctrl+Shift+E) 可在各个块旁边打开 Files 窗格（Files pane），显示当前焦点块所在目录的文件树。按 **Focus Files** ⇧⌘E (Ctrl+0) 可将键盘焦点移到文件树。文件树会跟随你正在使用的块切换目录。用 **Files: Pin folder / Follow block** 可将文件树固定在一个文件夹，用 **Files: Open folder…** 可选择文件夹。**Files: Filter…** 可按名称筛选文件树。
 
-单击文件即可速览：Tern 会在各个块上方用卡片显示文件，直到你单击别处。按 ↑ 和 ↓ 可逐个浏览文件，按 Esc 关闭卡片。双击文件，或将它拖到窗格或标签页上，就能让文件以文件块的形式保持打开。可在 Settings › General › Files › Open on click 中关闭速览，这样单击只会选中文件（双击或按 Space 打开）。
+单击文件即可速览（glimpse）：Tern 会在各个块上方用卡片显示文件，直到你单击别处。按 ↑ 和 ↓ 可逐个浏览文件，按 Esc 关闭卡片。双击文件，或将它拖到窗格或标签页上，就能让文件以文件块的形式保持打开。可在 Settings › General › Files › Open on click 中关闭速览，这样单击只会选中文件（双击或按 Space 打开）。
 
 Settings › General › Files 还提供以下设置：
 
 - **Show hidden files**：显示以点开头的文件，但始终不显示 `.git` 和 `.DS_Store`。
-- **Show ignored files**：淡化显示 git 忽略的文件。
+- **Show ignored files**：淡化显示 Git 忽略的文件。
 - **Search ignored files**：筛选时也搜索 `node_modules` 等被忽略的文件夹内的内容。
 - **Compact folders**：如果文件夹里只有一个子文件夹，就把两者合并为一行显示。
 - **Reveal the active file**：文件树跟随你正在使用的文件块定位到相应文件。
@@ -20,7 +20,7 @@ Files 窗格还提供仓库的 Changes 和 Refs 标签页，参见 [Git](git.md)
 
 ## 文件块 {#file-blocks}
 
-文件块就是编辑器。你可以通过以下方式打开文件块：
+文件块（file block）就是编辑器。你可以通过以下方式打开文件块：
 
 - **Open file…** ⌘P (Ctrl+F12)，按名称查找文件。
 - **Search in project…** ⇧⌘F (Ctrl+Alt+Shift+F)，搜索文件内容。

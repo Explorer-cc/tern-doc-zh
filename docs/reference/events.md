@@ -1,6 +1,6 @@
 # 事件
 
-`tern.on(name, fn)` 将处理器订阅到某个事件。两种上下文拥有不同的事件集合：Host 事件描述在一台机器上运行的窗格，由该机器上的 Host 端接收；Window 事件描述一个 Tern 窗口所显示的内容，由该窗口中的 Window 端接收。本页列出每个事件及其载荷、触发时机和顺序。
+`tern.on(name, fn)` 为事件（event）注册处理器（handler）。两个上下文各有一组事件：Host 事件（Host event）描述在一台主机上运行的窗格，由该主机上的 Host 端接收；窗口事件（window event）描述一个 Tern 窗口所显示的内容，由该窗口中的 Window 端接收。本页列出每个事件及其载荷、触发时机和顺序。
 
 注册调用本身参见 [Host API](api-host.md#tern-on) 和 [Window API](api-window.md#tern-on)。
 
@@ -8,16 +8,16 @@
 
 有些事件在两种上下文中都存在，且名称相同。它们从不同位置描述同一件事：
 
-| | Host 事件 | Window 事件 |
+| | Host 事件 | 窗口事件 |
 | --- | --- | --- |
 | 接收方 | 运行窗格的机器上的 Host 端 | 每个显示该窗格的窗口中的 Window 端 |
-| 覆盖的窗格 | 该 Host 上的每个窗格，无论由哪些窗口显示，或当前没有窗口显示 | 该窗口会话中的每个窗格，无论位于哪台 Host |
+| 覆盖的窗格 | 该主机上的每个窗格，无论由哪些窗口显示，或当前没有窗口显示 | 该窗口会话中的每个窗格，无论位于哪台主机 |
 | 没有打开窗口时是否触发 | 是（守护进程会继续运行） | 否 |
-| 运行位置 | 插件的工作线程，预算 2 s | 窗口的 UI 线程，预算 50 ms |
+| 运行位置 | 插件的工作线程（worker），预算 2 s | 窗口的 UI 线程，预算 50 ms |
 | `cx` | [副作用上下文（cx）](api-host.md#副作用上下文-cx)：向显示该窗格的窗口发送提示、打开内容、复制内容 | [Window 上下文（cx）](api-window.md#window-上下文-cx)：会话、布局、命令 |
-| 窗格 ID | Host 自身的 ID，`tern.pane.write` 使用这些 ID | 窗口的 ID，带有远程 Host 的标签（[窗格和标签 ID](api-window.md#窗格和标签页-id)） |
+| 窗格 ID | 主机自身的 ID，`tern.pane.write` 使用这些 ID | 窗口的 ID，带有远程主机的标签（[窗格和标签页 ID](api-window.md#窗格和标签页-id)） |
 
-对于与机器相关的工作（记录命令历史、向窗格写入内容、运行本地工具），使用 Host 事件；对于与用户所见内容相关的工作（重排窗格、修改标题、仅在此窗口显示提示），使用 Window 事件。若同时打开两个窗口，Window 端会在每个窗口中分别接收一次该窗口的事件。
+对于与机器相关的工作（记录命令历史、向窗格写入内容、运行本地工具），使用 Host 事件；对于与用户所见内容相关的工作（重排窗格、修改标题、仅在此窗口显示提示），使用窗口事件。若同时打开两个窗口，Window 端会在每个窗口中分别接收一次该窗口的事件。
 
 ## Host 事件
 
@@ -31,7 +31,7 @@
 | `process_exit` | `(ev, cx)` | 见 [`unload` 和 `process_exit`](#unload-and-process_exit) |
 | `widget_action` | `(ev, cx)` | `{widget: string, row: string, act: string, window: string?}`；见 [`widget_action`](#widget_action) |
 | `unload` | `(cx)` | 无 |
-| `spawn` | `(spec) -> spec?` | 见[启动过滤器](#启动过滤器) |
+| `spawn` | `(spec) -> spec?` | 见[`spawn` 过滤器](#启动过滤器) |
 | `reopen` | `(ev) -> string?` | 见 [`reopen` 过滤器](#reopen-过滤器) |
 | `locale` | `(ev)` | `{locale: string, prev: string, dir: "ltr" \| "rtl"}` |
 
@@ -39,13 +39,13 @@
 
 ### `command_started`
 
-此 Host 上某个窗格中的 shell 开始运行一条命令行：shell 集成报告了 OSC 133;C。没有 shell 集成的窗格不会触发此事件。
+这台主机上某个窗格中的 Shell 开始运行一条命令行：Shell 集成报告了 OSC 133;C。没有 Shell 集成的窗格不会触发此事件。
 
 | 字段 | 含义 |
 | --- | --- |
 | `pane` | 窗格 |
-| `line` | shell 报告的命令行 |
-| `cwd` | 当时窗格的工作目录，取自其最近一次 OSC 7 报告；如果 shell 从未报告过，则为 `nil` |
+| `line` | Shell 报告的命令行 |
+| `cwd` | 当时窗格的工作目录，取自其最近一次 OSC 7 报告；如果 Shell 从未报告过，则为 `nil` |
 
 ### `command_finished`
 
@@ -55,12 +55,12 @@
 | --- | --- |
 | `pane` | 窗格 |
 | `line` | 命令行，与 `command_started` 中相同 |
-| `status` | shell 报告的退出状态 |
-| `took_ms` | 从开始报告到结束报告经过的毫秒数，由 Host 计时 |
+| `status` | Shell 报告的退出状态 |
+| `took_ms` | 从开始报告到结束报告经过的毫秒数，由主机计时 |
 
 ### `cwd`
 
-窗格的 shell 报告了新的工作目录（OSC 7）。重复报告相同目录不会触发；报告中没有可用路径也不会触发。若窗格正在运行的命令所用 shell 不报告目录（agent 块），则改为跟踪其程序：Tern 每隔几秒以及程序设置标题时读取其工作目录，并在目录发生变化时触发 `cwd`（macOS 和 Linux）。
+窗格的 Shell 报告了新的工作目录（OSC 7）。重复报告相同目录不会触发；报告中没有可用路径也不会触发。若窗格正在运行的命令所用 Shell 不报告目录（智能体块），则改为跟踪其程序：Tern 每隔几秒以及程序设置标题时读取其工作目录，并在目录发生变化时触发 `cwd`（macOS 和 Linux）。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -78,7 +78,7 @@
 
 ### `pane_exited`
 
-此 Host 上窗格中的程序已退出：可能是 shell、窗格运行的命令，或已结束的插件块。Host 注意到退出时，每个窗格触发一次。
+这台主机上窗格中的程序已退出：可能是 Shell、窗格运行的命令，或已结束的插件块。主机检测到程序退出时，每个窗格触发一次。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -91,14 +91,14 @@
 
 ### 传递与顺序
 
-- Host 将每个事件发送给每个插件的工作线程；没有注册该事件处理器的插件会忽略它。每个工作线程按顺序处理队列，因此插件看到同一窗格的事件时，顺序与事件发生顺序一致。
+- 主机将每个事件发送给每个插件的工作线程；没有注册该事件处理器的插件会忽略它。每个工作线程按顺序处理队列，因此插件看到同一窗格的事件时，顺序与事件发生顺序一致。
 - 各工作线程并行运行。不同插件的处理器会并发运行，彼此之间没有确定的顺序。
 - 在同一个插件内，事件处理器按注册顺序运行。它们收到相同的载荷表和相同的 `cx`：某个处理器修改的字段对下一个处理器可见。
 - 处理器抛出错误时，显示该窗格的窗口会报告 “Plugin *name*: *event* failed”，但仍会运行下一个处理器。处理器超出预算时，该插件对此事件注册的处理器会被禁用，直到下次重新加载（[运行时](../concepts/runtime.md#预算超限)）。
 - 事件在发往工作线程的其他请求之间处理：块收到按键，以及在它之前排队的 `command_finished`，会按到达顺序处理。
 - 事件由窗格所在位置决定发出方：会话守护进程为其窗格发出事件；未使用守护进程运行窗格的窗口则自行发出其本地窗格的事件。iOS 不运行 Host 端，因此不会在那里触发 Host 事件。
 
-## 启动过滤器
+## `spawn` 过滤器 {#启动过滤器}
 
 ```lua
 tern.on("spawn", function(spec)
@@ -107,7 +107,7 @@ tern.on("spawn", function(spec)
 end)
 ```
 
-`spawn` 不是通知，而是对此 Host 即将启动的每个进程窗格（shell，以及使用命令启动的窗格）同步执行的过滤器。插件块不会经过过滤。处理器接收一个 `SpawnSpec`，并返回要使用的 spec，或返回 `nil` 以保持不变。
+`spawn` 过滤器（spawn filter）不是通知。主机每次即将启动进程窗格（Shell 窗格或用命令启动的窗格）时，都会同步运行这个过滤器。插件块不会经过过滤。处理器接收启动规格（`SpawnSpec`），返回要使用的启动规格，或返回 `nil` 以保持原样。
 
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
@@ -128,12 +128,12 @@ end)
 
 语义：
 
-- 只有注册了 `spawn` 处理器的插件才会收到请求。插件按 ID 顺序运行；每个插件看到前一个插件返回的 spec。
+- 只有注册了 `spawn` 处理器的插件才会收到请求。插件按 ID 顺序运行；每个插件看到前一个插件返回的启动规格。
 - 在同一个插件内，其 `spawn` 处理器按注册顺序运行，每个处理器接收前一个处理器的结果。
-- 对每个插件，窗格最多等待其答复 50 ms。请求会排在该插件工作线程当前正在处理的工作之后，因此忙碌的工作线程可能错过时限。迟到的答复会被丢弃，spec 保持该插件处理前的值，并且 Host 会记录 `plugin spawn filter took over 50 ms; skipped`。处理器本身仍会在 2 s 预算内运行至完成。
-- 处理器返回表或 `nil` 以外的值时，会报告 `spawn must return a spec table or nil, got <type>`；字段类型不正确的表会报告转换错误。两种情况下都会忽略该处理器的结果。`spawn` 失败会在 Host 的每个窗口中显示提示。
+- 对每个插件，窗格最多等待其答复 50 ms。请求会排在该插件工作线程当前正在处理的工作之后，因此忙碌的工作线程可能错过时限。迟到的答复会被丢弃，启动规格保持该插件处理前的值，主机会记录 `plugin spawn filter took over 50 ms; skipped`。处理器本身仍会在 2 s 预算内运行至完成。
+- 处理器返回表或 `nil` 以外的值时，会报告 `spawn must return a spec table or nil, got <type>`；字段类型不正确的表会报告转换错误。两种情况下都会忽略该处理器的结果。`spawn` 失败会在该主机的每个窗口中显示提示。
 
-参见 [Host 钩子与 Spawn 过滤器](../guides/hooks.md)。
+参见 [Host 钩子与 spawn 过滤器](../guides/hooks.md)。
 
 ## `reopen` 过滤器
 
@@ -147,7 +147,7 @@ tern.on("reopen", function(ev)
 end)
 ```
 
-`reopen` 是同步过滤器，用于过滤 Tern 重新打开智能体聊天会话时使用的命令。以下两种情况会运行该过滤器：会话守护进程因崩溃、更新或系统重启而重新启动，恢复了先前运行 omp 或 `tern acp` 聊天的窗格；聊天中的 `/fork` 打开了自己的窗格。Tern 会运行命令（或在 Shell 的第一个提示符处输入命令），命令后依次跟着选项和会话，例如 `omp --restore '/…/session.jsonl'`。如果你通过包装程序运行聊天（`sandbox -k omp`），Tern 无法区分包装程序和聊天本身的命令，因此要用过滤器把包装程序加回去。
+`reopen` 过滤器（reopen filter）同步处理 Tern 重新打开智能体聊天会话时使用的命令。以下两种情况会运行该过滤器：会话守护进程因崩溃、更新或系统重启而重新启动，恢复了先前运行 omp 或 `tern acp` 聊天的窗格；聊天中的 `/fork` 打开了自己的窗格。Tern 会运行命令（或在 Shell 的第一个提示符处输入命令），命令后依次跟着选项和会话，例如 `omp --restore '/…/session.jsonl'`。如果你通过包装程序运行聊天（`sandbox -k omp`），Tern 无法区分包装程序和聊天本身的命令，因此要用过滤器把包装程序加回去。
 
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
@@ -201,7 +201,7 @@ end)
 | `stderr` | 写入标准错误的最后 64 KiB |
 | `timed_out` | 因 `timeout_ms` 超时而被强制终止时为 `true` |
 
-## Window 事件
+## 窗口事件 {#window-事件}
 
 | 事件 | 处理器 | 载荷 |
 | --- | --- | --- |
@@ -263,30 +263,30 @@ end)
 
 ### `command_started`, `command_finished`
 
-与同名 Host 事件相同，适用于此窗口会话中的每个窗格，无论本地还是远程；但 `command_started` 中不包含 `cwd`。需要时可通过 `cx.session:panes()` 读取窗格目录。`took_ms` 由 Window 计时，从它收到开始报告到收到结束报告。
+与同名 Host 事件相同，适用于此窗口会话中的每个窗格，无论本地还是远程；但 `command_started` 中不包含 `cwd`。需要时可通过 `cx.session:panes()` 读取窗格目录。`took_ms` 由窗口计时，从它收到开始报告到收到结束报告。
 
 ### `cwd`, `title`
 
-与同名 Host 事件相同，适用于此窗口会话中的每个窗格。远程窗格的 `path` 是其 Host 上的路径。
+与同名 Host 事件相同，适用于此窗口会话中的每个窗格。远程窗格的 `path` 是其所在主机上的路径。
 
 ### `agent_state`
 
-agent 块的状态发生变化，状态值与 `cx.agents:list()` 报告的相同：`working`、`waiting_input`（问题或权限提示正在等待回应，或提示无法送达）、`idle` 或 `exited`。窗口中每个会话里的 agent 每次状态变化都会触发一次。只有插件正在监听时，窗口才会在渲染后比较状态，最多每 250 ms 一次；加载后的首次比较只记录状态，若状态在下一次查看前恢复则不会触发。自上次查看后新出现的 agent 会以 `old` 为 `nil` 触发。已关闭的 agent 则触发 `agent_finished`。
+智能体块的状态发生变化，状态值与 `cx.agents:list()` 报告的相同：`working`、`waiting_input`（问题或权限提示正在等待回应，或提示无法送达）、`idle` 或 `exited`。窗口中每个会话里的智能体每次状态变化都会触发一次。只有插件正在监听时，窗口才会在渲染后比较状态，最多每 250 ms 一次；加载后的首次比较只记录状态，若状态在下一次查看前恢复则不会触发。自上次查看后新出现的智能体会以 `old` 为 `nil` 触发。已关闭的智能体则触发 `agent_finished`。
 
 | 字段 | 含义 |
 | --- | --- |
-| `pane` | agent 的窗格 |
+| `pane` | 智能体的窗格 |
 | `old` | 上次查看时的状态（`nil`：此后新出现） |
 | `new` | 当前状态 |
 
 ### `agent_finished`
 
-agent 块中的一轮结束，或 agent 本身结束。若一轮结束时仍有提示等待 agent 处理，则不会报告。
+智能体块中的一轮结束，或智能体本身结束。若一轮结束时仍有提示等待智能体处理，则不会报告。
 
 | 字段 | 含义 |
 | --- | --- |
-| `pane` | agent 的窗格 |
-| `result` | agent 报告的 `"done"` 或 `"failed"`；其程序退出时为 `"exited"`；程序仍在运行而块关闭时为 `"closed"` |
+| `pane` | 智能体的窗格 |
+| `result` | 智能体报告的 `"done"` 或 `"failed"`；其程序退出时为 `"exited"`；程序仍在运行而块关闭时为 `"closed"` |
 
 ### `float_moved`
 
@@ -303,7 +303,7 @@ agent 块中的一轮结束，或 agent 本身结束。若一轮结束时仍有�
 
 ### `session_ended`
 
-此窗口中的会话消失：在此窗口中关闭（Close session、`cx.sessions:close`）、由使用 `--end-on-success` 启动且以状态 0 退出的块结束，或由同一会话中的另一个窗口或 `tern kill session` 关闭。若在此窗口中关闭，会在其中内容的 `tab_closed` 和 `pane_closed` 事件之后触发。关闭会话的最后一个标签页会留下空会话，不会触发此事件；关闭窗口唯一的会话也不会触发；Host 断开连接也不会结束其会话。
+此窗口中的会话消失：在此窗口中关闭（Close session、`cx.sessions:close`）、由使用 `--end-on-success` 启动且以状态 0 退出的块结束，或由同一会话中的另一个窗口或 `tern kill session` 关闭。若在此窗口中关闭，会在其中内容的 `tab_closed` 和 `pane_closed` 事件之后触发。关闭会话的最后一个标签页会留下空会话，不会触发此事件；关闭窗口唯一的会话也不会触发；主机断开连接也不会结束其会话。
 
 若结束的是窗口当前显示的会话，窗口会切换到它之前显示且仍存在的最近会话，否则切换到列表中的下一个会话；处理器运行时，`cx.sessions:current()` 已返回该会话。
 
@@ -315,24 +315,24 @@ agent 块中的一轮结束，或 agent 本身结束。若一轮结束时仍有�
 
 ### `budget`
 
-此插件自己的某个 hook 超出预算而暂停，或暂停结束（[运行时、预算与 JIT](../concepts/runtime.md#预算超限)）。只有拥有该 hook 的插件会在发生超限的窗口中接收到事件。Host 端的暂停不会在此处传递；可通过 `tern plugin list` 查看。
+插件的某个钩子（hook）因预算超限而暂停，或暂停结束（[运行时、预算与 JIT](../concepts/runtime.md#预算超限)）。只有拥有该钩子的插件会在发生超限的窗口中接收到事件。Host 端的暂停不会在此处传递；可通过 `tern plugin list` 查看。
 
 | 字段 | 含义 |
 | --- | --- |
-| `hook` | hook（`timer`、`command <id>`、`status`、…） |
+| `hook` | 钩子（`timer`、`command <id>`、`status`、…） |
 | `state` | `"paused"` 或 `"resumed"` |
 | `ms` | 超出的预算（仅 `paused` 时） |
 | `paused_ms` | 暂停时长（仅 `paused` 时） |
 
 ### `canvas_action`
 
-仅在发生点击的窗口中，点击此插件拥有的画布中带有自定义 `actions` 名称的节点时触发（[画布上下文（cx）](api-window.md#画布上下文-cx)）。只有拥有者的处理器会运行，按注册顺序执行；第一个返回真值的处理器会消费点击；若没有处理器消费，窗口会显示提示：`Nothing handles “<act>” here`。`cx.session:event(pane, {ev = "action", id = node, act = name})` 可在没有指针操作时投递相同的动作，并在调用处理器返回后送达；`id` 是点击报告的节点 ID，`text`、`title` 和 `about` 按该调用结束时画布的状态读取，包含调用前刚刚完成的更新。切换、选择以及 Tern 自带的动作（`copy`、`open`、`zoom`）不会送达；但若没有可折叠、打开或缩放的内容，`toggle`、`open` 或 `zoom` 会作为自定义动作送达。
+在此插件拥有的画布上点击带有自定义 `actions` 名称的节点时，只有发生点击的窗口会触发此事件。参见[画布上下文（cx）](api-window.md#画布上下文-cx)。只有拥有者的处理器会运行，按注册顺序执行；第一个返回真值的处理器会消费点击；若没有处理器消费，窗口会显示提示：`Nothing handles “<act>” here`。`cx.session:event(pane, {ev = "action", id = node, act = name})` 可在没有指针操作时投递相同的操作，并在调用处理器返回后送达；`id` 是点击报告的节点 ID，`text`、`title` 和 `about` 按该调用结束时画布的状态读取，包含调用前刚刚完成的更新。切换、选择以及 Tern 自带的操作（`copy`、`open`、`zoom`）不会送达；但若没有可折叠、打开或缩放的内容，`toggle`、`open` 或 `zoom` 会作为自定义操作送达。
 
 | 字段 | 含义 |
 | --- | --- |
 | `pane` | 画布窗格 |
 | `owner` | 打开它的插件 ID |
-| `act`, `value` | 动作名称（截至第一个 `=`）及其余部分 |
+| `act`, `value` | 操作名称（截至第一个 `=`）及其余部分 |
 | `node` | 点击节点的 ID |
 | `mods` | 按下的修饰键（若有） |
 | `text` | 点击节点的文本 |
@@ -372,6 +372,6 @@ agent 块中的一轮结束，或 agent 本身结束。若一轮结束时仍有�
 
 ## 相关页面
 
-- [Host 钩子与 Spawn 过滤器](../guides/hooks.md)：Host 端示例。
+- [Host 钩子与 spawn 过滤器](../guides/hooks.md)：Host 端示例。
 - [布局与工作区](../guides/layout.md#窗口事件)：Window 端示例。
 - [限制](limits.md)：预算与等待时限。

@@ -1,6 +1,6 @@
 # 输入与按钮
 
-有两种控件会绘制文本字段，字段中的文本由你的程序持有：`editor` 用于多行文本（消息输入框、消息框、代码草稿），`input` 用于单行文本（筛选器、表单字段），还可以带图标、井槽、按钮和步进器。Tern 会绘制文本、插入光标、选区和装饰；它绝不会自行编辑文本。按键会传给你的程序，由你的程序通过新的 `text` 和 `cursor` 属性作出响应。`otp` 也会以相同方式绘制一次性验证码，每个字符占一个单元格。
+有两种控件用于绘制文本字段（text field），字段内容由你的程序管理：`editor` 用于多行文本，如消息输入框（composer）、消息框和代码草稿；`input` 用于单行文本，如筛选器和表单字段，还可以带图标、井槽、按钮和步进器。Tern 会绘制文本、插入光标（caret）、选区和装饰；它绝不会自行编辑文本。按键会传给你的程序，由你的程序通过新的 `text` 和 `cursor` 属性作出响应。`otp` 也会以相同方式绘制一次性验证码，每个字符占一个单元格。
 
 其他控件保存的是值而非文本：`select` 从一组选项中选择一个值，`calendar` 和 `date` 选择某一天或一个日期范围，`slider` 沿轨道设置数值，`switch` 则打开或关闭某项设置。它们只能通过指针操作：点击后立即显示结果并发送事件，按键仍由你的程序接收，而你下一次发送的属性值会覆盖用户的选择。`button` 是它们旁边的操作控件：采用 Tern 自有的按钮外观，并带有表示同一操作快捷键的键帽；`buttons` 将多个按钮绘制成一个控件。`field` 则会在任一控件周围放上标签、帮助文本和错误信息。
 
@@ -89,11 +89,11 @@ Tern 会在自己的隐藏文本区域中组合 IME 输入，并将组合窗口�
 
 ## `editor`
 
-这是一个多行字段。文本会软换行（`white-space: pre-wrap`，可在任意位置断行），因此长行不会横向滚动；`nowrap` 则会像终端行一样裁剪长行。未设置 `maxLines` 时，字段会随文本增长；设置 `maxLines = N` 后，字段会增长到 N 行，然后在内部滚动，并在每帧之后确保插入光标仍在视野内（消息输入框 `omp.editor*` 超过 12 行后开始滚动，窗格较矮时会更早）；`topline` 会将滚动控制权交给程序（指定行显示在顶部，插入光标不再改变滚动位置）。`gutter` 跨度（行号、标记）绘制在每行开头，`virt` 跨度（内嵌提示、诊断信息）绘制在每行末尾；它们会与文本一起布局，但不属于文本，因此 `cursor`、`decor` 和原生编辑都不会将它们纳入处理。设置 `lang` 后，文本会被视为代码：Tern 会在后台为其着色（编辑过的行会保留旧颜色，直到新颜色生成，因此输入时不会闪回纯文本），并为字段添加 `.code`。每个 surface 默认都使用等宽字体，因此 `lang` 只会改变颜色，不会改变字体。
+这是一个多行字段。文本会软换行（`white-space: pre-wrap`，可在任意位置断行），因此长行不会横向滚动；`nowrap` 则会像终端行一样裁剪长行。未设置 `maxLines` 时，字段会随文本增长；设置 `maxLines = N` 后，字段会增长到 N 行，然后在内部滚动，并在每帧之后确保插入光标仍在视野内（消息输入框 `omp.editor*` 超过 12 行后开始滚动，窗格较矮时会更早）；`topline` 会将滚动控制权交给程序（指定行显示在顶部，插入光标不再改变滚动位置）。每行开头绘制 `gutter` 文本片段（span），如行号和标记；每行末尾绘制 `virt` 文本片段，如内嵌提示和诊断信息；它们会与文本一起布局，但不属于文本，因此 `cursor`、`decor` 和原生编辑都不会将它们纳入处理。设置 `lang` 后，文本会被视为代码：Tern 会在后台为其着色（编辑过的行会保留旧颜色，直到新颜色生成，因此输入时不会闪回纯文本），并为字段添加 `.code`。每个 surface 默认都使用等宽字体，因此 `lang` 只会改变颜色，不会改变字体。
 
 **构建方式：** `tern.ui.node("editor", { text = …, cursor = … })`。
 
-对于由程序管理的代码视口，发送完整文本，并按逻辑行索引 `gutter` 和 `virt`（每个条目是字符串或跨度数组）：
+对于由程序管理的代码视口，发送完整文本，并按逻辑行索引 `gutter` 和 `virt`（每个条目是字符串或文本片段数组）：
 
 ```lua
 tern.ui.node("editor", {
@@ -110,17 +110,17 @@ tern.ui.node("editor", {
 })
 ```
 
-`topline` 从零开始计数；发送前请将从一开始计数的缓冲区行号转换为零基行号。省略 `topline` 并设置 `followCursor = false`，会保留现有滚动位置，但不会固定在某一行。`decor`、`gutter` 和 `virt` 中的颜色使用与普通文本相同的跨度标记。
+`topline` 从零开始计数；发送前请将从一开始计数的缓冲区行号转换为零基行号。省略 `topline` 并设置 `followCursor = false`，会保留现有滚动位置，但不会固定在某一行。`decor`、`gutter` 和 `virt` 中的颜色使用与普通文本相同的文本片段标记。
 
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
 | `text` | string | `""` | 文本。主文本：如果差异仅为追加内容，则会发送 append 操作 |
 | `cursor` | number (UTF-16) | 文本末尾 | 插入光标位置；会钳制到文本范围内 |
 | `anchor` | number (UTF-16) or nil | nil | 选区锚点；选区范围为 `anchor`..`cursor`，顺序不限；两者相等或为 nil 时没有选区 |
-| `decor` | `{ {from, to, s, fx?, blob?} }` | `{}` | 装饰：将 UTF-16 范围 `from`..`to` 应用跨度标记 `s`（以空格分隔，见 [文本](text.md)）；`fx` 是跨度效果（`shimmer`、`pulse`）；`blob` 是你发送的图片 blob 的 id（与 [`image`](data.md#image) 相同），该范围代表这张图片，例如以标记形式显示的附件。复制该范围会复制图片（见[原生编辑](#原生编辑、edit-与-undo)）。空范围会被忽略；重叠条目会按顺序合并标记。`typo` 用于标记拼写错误 |
+| `decor` | `{ {from, to, s, fx?, blob?} }` | `{}` | 装饰：为 UTF-16 范围 `from`..`to` 应用文本片段标记 `s`（以空格分隔，见 [文本与代码](text.md)）；`fx` 是文本片段效果（`shimmer`、`pulse`）；`blob` 是你发送的图片 blob 的 id（与 [`image`](data.md#image) 相同），该范围代表这张图片，例如以标记形式显示的附件。复制该范围会复制图片（见[原生编辑](#原生编辑、edit-与-undo)）。空范围会被忽略；重叠条目会按顺序合并标记。`typo` 用于标记拼写错误 |
 | `ghost` | string | `""` | 在插入光标右侧紧接着以暗色绘制的内联补全后缀 |
-| `placeholder` | string or spans | `""` | 当 `text` 为空（且没有 `ghost`）时显示的暗色文本；可用跨度标记设置样式（`em` 表示斜体）。其纯文本也会作为 `aria-placeholder` |
-| `prompt` | spans | none | 第一行前的跨度（例如 `> `，Shell 提示符） |
+| `placeholder` | string or spans | `""` | 当 `text` 为空（且没有 `ghost`）时显示的低对比度文本；可用文本片段标记设置样式（`em` 表示斜体）。其纯文本也会作为 `aria-placeholder` |
+| `prompt` | spans | none | 第一行前的文本片段（例如 `> `，Shell 提示符） |
 | `mode` | string | none | vim 模式标签：在模式标记中显示（`title` 为 `Mode: <label>`），并在字段和标记上设置小写的 `data-mode`；同时关闭原生编辑。模式标记是中性色胶囊样式；`insert` 标记会着上强调色。所有模式下插入光标都保持为光束形态 |
 | `lang` | string | none | 指定文本所用的代码语言：除非 `highlight` 为 false，否则会高亮；并添加 `.code` |
 | `highlight` | boolean | `true` | 设为 false 可停用 Tern 语法高亮，改用程序提供的 `decor` 颜色，同时保留 `lang` 对应的代码呈现样式 |
@@ -131,8 +131,8 @@ tern.ui.node("editor", {
 | `nowrap` | boolean | `false` | 长行不会软换行，而是像终端行一样裁剪（`white-space: pre`）；添加 `.nowrap`。受行数限制的字段仍会垂直滚动 |
 | `topline` | number (0-based line) | none | 由程序控制滚动：指定行显示在顶部，插入光标不再滚动字段。未设置时：Tern 会确保插入光标在视野内（设有 `maxLines` 时） |
 | `followCursor` | boolean | `true` | 设为 false 后，插入光标移动时不改变滚动位置。无论此标记为何值，只要设置了 `topline`，就以它为准 |
-| `gutter` | `{ TspText }` (one per line) | `{}` | 公用且不换行的侧栏列中的跨度；对齐到每个逻辑行的第一个视觉行，即使文本发生换行也如此（`span.sf-ed-gutter`、`aria-hidden`）。最宽条目决定列宽。不属于 `text`；缺少条目的行不会绘制任何内容 |
-| `virt` | `{ TspText }` (one per line) | `{}` | 绘制在每行末尾的跨度（`span.sf-ed-virt`），用于内嵌提示和诊断信息；最后一行的条目也会绘制。不属于 `text`；缺少条目的行不会绘制任何内容 |
+| `gutter` | `{ TspText }` (one per line) | `{}` | 公用且不换行的侧栏列中的文本片段；对齐到每个逻辑行的第一个视觉行，即使文本发生换行也如此（`span.sf-ed-gutter`、`aria-hidden`）。最宽条目决定列宽。不属于 `text`；缺少条目的行不会绘制任何内容 |
+| `virt` | `{ TspText }` (one per line) | `{}` | 绘制在每行末尾的文本片段（`span.sf-ed-virt`），用于内嵌提示和诊断信息；最后一行的条目也会绘制。不属于 `text`；缺少条目的行不会绘制任何内容 |
 | `variant` | `"well"` \| `"field"` | 含 `buttons` 时为 `"field"`，否则为 `"well"` | `field` 会采用 kit 的文本字段外观为 editor 加框（参见 [附加控件](#附加控件)） |
 | `buttons` | `{ Button }` | none | 显示在 editor 右下角的按钮；默认按钮为低调的圆角图标：用于提示输入框的 Attach 和 Send（参见 [附加控件](#附加控件)） |
 | `aria` | string | `"Message"` | 无障碍名称（通用属性） |
@@ -185,7 +185,7 @@ tern.ui.node("editor", {
 | 侧栏文本片段 | `.sf-ed-gutter`（内部结构，可能变化） |
 | 行尾虚拟文本 | `.sf-ed-virt`（内部结构，可能变化） |
 | 选中文本片段 | `.sf-ed-sel`（内部结构，可能变化） |
-| 装饰文本片段 | `.sf-t-<token>`（稳定的标记类，参见 [文本](text.md)） |
+| 装饰文本片段 | `.sf-t-<token>`（稳定的标记类，参见 [文本与代码](text.md)） |
 | 高亮代码片段 | `.tk-<token>`（kit 高亮器） |
 | 插入光标 | `.sf-caret`（内部结构，可能变化） |
 | Ghost 后缀 | `.sf-ed-ghost`（内部结构，可能变化） |
@@ -400,7 +400,7 @@ end
 
 在 sans 区域（`font: "sans"`）中，`field` 是应用自己的控件：其文本和占位文本会使用 kit 的 13 px UI 字体，而不是终端等宽字体；但对于机器值（URL、令牌、id），可使用 `mono: true` 保持等宽字体。字段只有获得焦点时才显示插入光标；空闲时从开头显示内容（长值只有在字段获得焦点时才会滚动到插入光标处），与 kit 字段的行为一致；`well` 外观则保留暗色的空闲插入光标和滚动行为。
 
-**字段内部。** `icon` 会显示在文本前面（颜色为 `--t3`；获得焦点时为 `--t2`）。当字段处于空闲且内容为空时，`keys` 会在末尾绘制一个表示组合键的键帽（`["cmd","f"]` 显示为 ⌘F）；它用于说明如何访问字段，因此字段获得焦点或有文本后就会消失。`clear: true` 会在字段有文本且不是 `readonly` 时，在末尾绘制一个实心圆圈中的 ×；点击后会发送 `action` `clear`，由你的程序清空 `text`。`unit` 是显示在文本后的单位词（`bytes`、`ms`、`MB`）。
+**字段内部。** `icon` 会显示在文本前面（颜色为 `--t3`；获得焦点时为 `--t2`）。当字段处于空闲且内容为空时，`keys` 会在末尾绘制一个表示按键组合（chord）的键帽（`["cmd","f"]` 显示为 ⌘F）；它用于说明如何访问字段，因此字段获得焦点或有文本后就会消失。`clear: true` 会在字段有文本且不是 `readonly` 时，在末尾绘制一个实心圆圈中的 ×；点击后会发送 `action` `clear`，由你的程序清空 `text`。`unit` 是显示在文本后的单位词（`bytes`、`ms`、`MB`）。
 
 **附着在边框上。** `prefix` 和 `suffix` 是淡色调的井槽，与边框相连，并用细线与文本隔开：它们表示值中的固定部分，不属于 `text`。`stepper: true` 会在末尾附加一个 ⌃⌄ 分段控件；两个部分分别发送 `action` `inc` 和 `dec`，由你的程序设置新的 `text`。`buttons` 用于附加操作按钮：`default` 按钮是带细线的分段（显示图标或短词），`primary`、`quiet` 和 `danger` 则是嵌入边框内的小按钮（`input` 中为 22 px，`editor` 中为 24 px；其中可放置一个 `primary` Send 按钮）。每次点击都会发送 `action`，其值为按钮的 `act`；内置操作与其他指针操作一样执行，因此 `copy` 会复制字段文本（密码字段复制其实际文本，而非圆点）。
 
@@ -491,8 +491,8 @@ TypeScript SDK 中的相同示例（TSX）：
 </figure>
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-input-input-addons-states.light.png" srcset="../assets/figures/elements-input-input-addons-states.light.png 2x" alt="各种状态。左侧：获得焦点的搜索字段显示强调色环、alice 和清除 ×，键帽已消失；已显示的密码以等宽字体显示 sk-live-4f9a2c，眼睛图标为划线状态；只读字段显示淡化的步进器和 512 MB。右侧：字段带褪色的 Attach 分段和忙碌中的 Send 按钮；Search issues 字段带 ⌘K 键帽和低调的筛选按钮；等宽字体的长 URL 位于 https:// 井槽之后，文本在字段末端被裁剪，并带 Open 分段。下方：多行 editor 采用 field 外观，右下角带 Attach 图标和带 ⏎ 键帽的 Send 按钮">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-input-input-addons-states.dark.png" srcset="../assets/figures/elements-input-input-addons-states.dark.png 2x" alt="各种状态。左侧：获得焦点的搜索字段显示强调色环、alice 和清除 ×，键帽已消失；已显示的密码以等宽字体显示 sk-live-4f9a2c，眼睛图标为划线状态；只读字段显示淡化的步进器和 512 MB。右侧：字段带褪色的 Attach 分段和忙碌中的 Send 按钮；Search issues 字段带 ⌘K 键帽和低调的筛选按钮；等宽字体的长 URL 位于 https:// 井槽之后，文本在字段末端被裁剪，并带 Open 分段。下方：多行 editor 采用 field 外观，右下角带 Attach 图标和带 ⏎ 键帽的 Send 按钮">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-input-input-addons-states.light.png" srcset="../assets/figures/elements-input-input-addons-states.light.png 2x" alt="各种状态。左侧：获得焦点的搜索字段显示强调色环、alice 和清除 ×，键帽已消失；已显示的密码以等宽字体显示 sk-live-4f9a2c，眼睛图标为划线状态；只读字段显示淡化的步进器和 512 MB。右侧：字段带淡化的 Attach 分段和忙碌中的 Send 按钮；Search issues 字段带 ⌘K 键帽和低调的筛选按钮；等宽字体的长 URL 位于 https:// 井槽之后，文本在字段末端被裁剪，并带 Open 分段。下方：多行 editor 采用 field 外观，右下角带 Attach 图标和带 ⏎ 键帽的 Send 按钮">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-input-input-addons-states.dark.png" srcset="../assets/figures/elements-input-input-addons-states.dark.png 2x" alt="各种状态。左侧：获得焦点的搜索字段显示强调色环、alice 和清除 ×，键帽已消失；已显示的密码以等宽字体显示 sk-live-4f9a2c，眼睛图标为划线状态；只读字段显示淡化的步进器和 512 MB。右侧：字段带淡化的 Attach 分段和忙碌中的 Send 按钮；Search issues 字段带 ⌘K 键帽和低调的筛选按钮；等宽字体的长 URL 位于 https:// 井槽之后，文本在字段末端被裁剪，并带 Open 分段。下方：多行 editor 采用 field 外观，右下角带 Attach 图标和带 ⏎ 键帽的 Send 按钮">
 <figcaption>焦点、<code>reveal</code>、<code>readonly</code>、<code>mono</code>、禁用状态、忙碌与低调按钮，以及带 <code>buttons</code> 的 <code>editor</code>。</figcaption>
 </figure>
 
@@ -502,7 +502,7 @@ TypeScript SDK 中的相同示例（TSX）：
 | --- | --- | --- | --- |
 | `variant` | `"well"` \| `"field"` | 有任一附加控件时为 `"field"`，否则为 `"well"` | 外观；未知值会按默认值处理 |
 | `icon` | string (icon name) | none | 前置图标；未知名称不绘制图标 |
-| `keys` | string \| string[] (key names) | none | 字段处于空闲且内容为空时，在末尾显示表示组合键的一个键帽（`["cmd","f"]` 显示为 ⌘F） |
+| `keys` | string \| string[] (key names) | none | 字段处于空闲且内容为空时，在末尾显示表示按键组合的一个键帽（`["cmd","f"]` 显示为 ⌘F） |
 | `mono` | boolean | `false` | 在 sans 区域中，`field` 保持使用终端等宽字体绘制文本（例如 URL、令牌） |
 | `clear` | boolean | `false` | 当文本非空且字段不是 `readonly` 时，在末尾显示圆圈中的 ×；发送 `action` `clear` |
 | `prefix` | string | none | 文本前的井槽，附着在边框上 |
@@ -1701,7 +1701,7 @@ TypeScript SDK 中的设置列表和对话框网格示例（TSX）：
 | `labelWidth` | 尺寸（`"14ch"` 或 `0.3` 等比例值） | `"12ch"` | 仅适用于 `grid`：标签列宽度，以区域字符单元（`--sf-cw`）或字段宽度比例表示。同一表单中的每个字段都应使用相同值 |
 | `variant` | `"stacked"` \| `"row"` \| `"grid"` | `"stacked"` | 外观（见下文）。其他值按 `stacked` 处理 |
 
-通用属性也可用（`title`、`aria`、`tone`、`actions`、flex 属性，以及 `w` / `min` / `max`）。文本属性可以使用 spans，因此提示文本可带有 `code` 或 `path` 标记。
+通用属性也可用（`title`、`aria`、`tone`、`actions`、flex 属性，以及 `w` / `min` / `max`）。文本属性可以使用文本片段，因此提示文本可带有 `code` 或 `path` 标记。
 
 **变体。**
 
@@ -1756,4 +1756,4 @@ TypeScript SDK 中的设置列表和对话框网格示例（TSX）：
 
 `.sf-field.bad .sf-field-ctl .mine { box-shadow: inset 0 0 0 1px var(--sf-field-tc) }`
 
-参见[设置视图样式](../styles/index.md)，了解如何限定样式表的作用范围；关于规则可使用的属性，参见[支持的 CSS](../styles/css.md)。
+参见[为视图设置样式](../styles/index.md)，了解如何限定样式表的作用范围；关于规则可使用的属性，参见[支持的 CSS](../styles/css.md)。

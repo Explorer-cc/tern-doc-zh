@@ -2,7 +2,7 @@
 
 Tern 会读取当前工作目录所在的仓库。你可以在三个地方使用 Git：
 
-- **Git 块**：选择 **New git block** ⌥⌘G (Ctrl+Alt+Shift+G)，即可在当前聚焦的块旁边打开一个 Git 块，使用同一份检出副本。你可以查看提交图、分支、各次提交的详情和差异，以及工作区的改动。
+- **Git 块**（Git block）：选择 **New git block** ⌥⌘G (Ctrl+Alt+Shift+G)，即可在当前聚焦的块旁边打开一个 Git 块，使用同一份检出副本。你可以查看提交图（commit graph）、分支、各次提交的详情和差异，以及工作区的改动。
 - **Files 窗格** 的 Changes 和 Refs 标签页：在文件旁边执行同样的操作（参见[文件与编辑器](files.md#the-files-pane)）。
 - **Review changes**：在标签页上方打开审查界面，查看当前聚焦的块所用检出副本中的改动。点击分支小部件也可以打开这个界面。
 

@@ -1,6 +1,6 @@
 # UI 构建器
 
-`tern.ui` 用于构建插件视图所包含的节点，`tern.parse` 则将命令输出读取为这些构建器接受的数据结构。两者在两个上下文中都可用，且与 Tern 内置 Lens 使用的是同一份代码，因此插件表格看起来与内置表格完全一致。块会按区域从 `view` 返回节点；Lens 会从 `view` 返回一个节点。参见[构建视图](../guides/views.md)。
+`tern.ui` 用于构建插件视图（view）中的节点（node），`tern.parse` 则将命令输出读取为这些构建器接受的数据结构。两者在两个上下文中都可用，且与 Tern 内置 Lens 使用的是同一份代码，因此插件表格看起来与内置表格完全一致。块会按区域从 `view` 返回节点；Lens 会从 `view` 返回一个节点。参见[构建视图](../guides/views.md)。
 
 ## 节点与文本片段
 
@@ -75,7 +75,7 @@ return details -- lens view; for a block use { main = ui.col({ details }) }
 | ``expected a node (a table with a string `k`)`` |  |
 | `expected a table of props, got <type>` | `node` 的属性不是映射表 |
 
-文本片段列表（`Spans`）可以是按顺序排列的文本片段与字符串列表、单个文本片段表，或单个字符串；`nil` 表示空。字符串会变成无样式的文本片段。
+文本片段列表（`Spans`）可以是按顺序排列的文本片段（span）与字符串列表、单个文本片段表，或单个字符串；`nil` 表示空。字符串会变成无样式的文本片段。
 
 ## 文本片段
 

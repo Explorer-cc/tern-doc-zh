@@ -1,6 +1,6 @@
 # 文件、进程与存储
 
-两端共享同一套 I/O API：同步文件访问、小型键值存储、带回调的子进程和 HTTP 请求、计时器、JSON、环境变量和日志。每次调用都作用于其上下文运行所在的机器：Host 端作用于其服务窗格所在的机器，Window 端作用于显示该窗口的机器。
+插件的 Host 端（Host half）和 Window 端（Window half）共用一套 I/O API：同步文件访问、小型键值存储（key-value store）、带回调的子进程和 HTTP 请求、计时器、JSON、环境变量和日志。每次调用都作用于相应上下文所在的机器：Host 端访问窗格运行所在的机器，Window 端访问显示窗口的机器。
 
 ```lua
 tern.process.run({ "git", "rev-parse", "--abbrev-ref", "HEAD" }, { cwd = "/srv/api" }, function(result, cx)
@@ -15,9 +15,9 @@ end)
 | | Host 端 | Window 端 |
 | --- | --- | --- |
 | 机器 | 窗格运行所在的位置（会话守护进程所在的机器；远程主机窗格则是远程主机）。 | 显示窗口的机器；即使窗格属于远程主机也是如此。 |
-| 线程 | 插件的工作线程。 | 窗口的 UI 线程。 |
-| 每次调用的预算 | 2 s Lua 执行时间。 | 50 ms Lua 执行时间（chrome 格式化器和 `available` 中为 4 ms）。 |
-| 回调 `cx` | 无。 | 一个新的 window `cx`。 |
+| 线程 | 插件的工作线程（worker）。 | 窗口的 UI 线程。 |
+| 每次调用的预算 | 2 s Lua 执行时间。 | 50 ms Lua 执行时间（窗口外观格式化器和 `available` 中为 4 ms）。 |
+| 回调 `cx` | 无。 | 一个新的 Window 端 `cx`。 |
 
 `tern.fs` 和 `tern.kv` 是同步的：磁盘操作完成后调用才会返回。这段时间属于原生操作，因此不会计入调用处理器的 Lua 预算，只受十倍预算的墙钟时间限制；在 Window 端，它仍然占用 UI 线程，此时窗口不会绘制任何内容。读取小型配置文件没有问题；遍历目录树、读取大文件或访问网络文件系统应放在进程中，或放到 Host 端。绝不要阻塞 UI 线程：如果 `tern.fs.read` 没有设置 `max_bytes`，而读取对象是 FIFO 或挂载点已停止响应的文件，它会一直等到数据到来，预算无法中断它，窗口因此会卡住；对于任何可能不是普通文件的对象，都应传入 `max_bytes`。
 
@@ -38,7 +38,7 @@ end)
 
 ## 存储：`tern.kv`
 
-`tern.kv.get(key)` 和 `tern.kv.set(key, value)` 按字符串键在 `<data>/kv.json` 中保存 JSON 值，其中 `<data>` 是 `tern.plugin.data`（`<state>/plugin-data/<id>/`，加载时创建）。使用 `nil`（或 `tern.json.null`）调用 `set` 会删除该键。
+`tern.kv.get(key)` 和 `tern.kv.set(key, value)` 按字符串键在 `<data>/kv.json` 中保存 JSON 值，其中 `<data>` 是插件的数据文件夹（data folder）`tern.plugin.data`（`<state>/plugin-data/<id>/`，加载时创建）。使用 `nil`（或 `tern.json.null`）调用 `set` 会删除该键。
 
 ```lua
 local runs = (tern.kv.get("runs") or 0) + 1
@@ -54,7 +54,7 @@ tern.kv.set("last", { line = "cargo test", status = 0 })
 
 ## 机密信息：`tern.secrets`
 
-`kv.json` 是任何以你的身份运行的程序都可以读取的普通文件。Window 端改用系统钥匙串保存凭据（API 密钥、OAuth 令牌），通过 `tern.secrets.get(name)` 和 `tern.secrets.set(name, value)` 操作；传入 `nil` 值会删除机密信息。每个插件只能看到自己的机密信息。钥匙串解锁提示可能会阻塞，因此这两个调用都在 UI 线程之外运行，并返回 awaitable：
+`kv.json` 是任何以你的身份运行的程序都可以读取的普通文件。Window 端改用系统钥匙串（keychain）保存凭据（API 密钥、OAuth 令牌），通过 `tern.secrets.get(name)` 和 `tern.secrets.set(name, value)` 操作；传入 `nil` 值会删除机密信息（secret）。每个插件只能看到自己的机密信息。钥匙串解锁提示可能会阻塞，因此这两个调用都在 UI 线程之外运行，并返回可等待对象（awaitable）：
 
 ```lua
 tern.secrets.set("api.token", token):next(function(_, err, cx)
@@ -71,18 +71,18 @@ tern.process.run(argv, opts?, callback)
 tern.process.run(argv, opts?) -> Awaitable<ProcessResult>
 ```
 
-它会在调用线程之外运行程序，并在程序退出时于所属线程调用 `callback(result, cx?)`。不传回调时，它会改为返回一个 [awaitable](../reference/api-shared.md#awaitable-与-tern-sleep)：程序退出时运行 `:next(function(result, err, cx) … end)`。
+它会在调用线程之外运行程序，并在程序退出时于所属线程调用 `callback(result, cx?)`。不传回调时，它会改为返回一个[可等待对象](../reference/api-shared.md#awaitable-与-tern-sleep)：程序退出时运行 `:next(function(result, err, cx) … end)`。
 
 | 参数 | 含义 |
 | --- | --- |
-| `argv` | 程序及其参数，`{program, arg, …}`。不使用 shell：管道和通配符应写成 `{"sh", "-c", line}`。程序会从上下文进程的 `PATH` 中查找。 |
+| `argv` | 程序及其参数，`{program, arg, …}`。不使用 Shell：管道和通配符应写成 `{"sh", "-c", line}`。程序会从上下文进程的 `PATH` 中查找。 |
 | `opts.cwd` | 工作目录。相对路径相对于插件目录解析，插件目录也是默认值。 |
 | `opts.env` | 添加到继承环境中的变量。 |
 | `opts.stdin` | 写入进程 stdin 的文本，写入后 stdin 会关闭。不设置时，stdin 会立即关闭。 |
 | `opts.timeout_ms` | 经过这么多毫秒后终止进程。 |
-| `callback` | 可选。`fn(result, cx?)`；不传回调时调用会返回 awaitable。 |
+| `callback` | 可选。`fn(result, cx?)`；不传回调时调用会返回可等待对象。 |
 
-每个进程还会获得 `TERN_PLUGIN_DATA`，即插件的数据目录。Window 端的进程还会获得 `TERN_WINDOW_KEY`，即插件窗口的键（`cx:window_key()`），因此它们运行的 `tern ls`、`tern split` 和其他 `tern …` 命令会作用于该窗口，而不是第一个窗口。它们的 `TERN_PANE` 和 `TERN_PANE_SOCKET` 为空：即使 Tern 自身是从某个窗格启动的，这些命令也不会因此作用于该窗格所属的窗口。
+每个进程还会获得 `TERN_PLUGIN_DATA`，即插件的数据文件夹。Window 端的进程还会获得 `TERN_WINDOW_KEY`，即插件所在窗口的窗口键（window key），也可通过 `cx:window_key()` 获取。因此，这些进程运行的 `tern ls`、`tern split` 和其他 `tern …` 命令会作用于该窗口，而不是第一个窗口。它们的 `TERN_PANE` 和 `TERN_PANE_SOCKET` 为空：即使 Tern 自身是从某个窗格启动的，这些命令也不会因此作用于该窗格所属的窗口。
 
 结果：
 
@@ -97,7 +97,7 @@ tern.process.run(argv, opts?) -> Awaitable<ProcessResult>
 
 在 `tern.process.run` 返回之前，进程会在调用线程上启动；只有等待和读取操作会在其他位置进行。启动通常很快，但 Window 端启动缓慢时（例如环境变量很多，或 Windows 上的杀毒软件扫描），UI 线程会被占用相应时间。这会计入调用的墙钟时间，而非 Lua 预算。
 
-回调会像任意处理器一样在上下文自己的线程上运行，并使用该上下文的预算；它作为 `process` 钩子运行（awaitable 的 `:next` 回调则作为 `await` 钩子运行）：Window 回调会获得新的 `cx` 和 50 ms；Host 回调不会获得 `cx`，预算为 2 s。
+回调（callback）和其他处理器一样在上下文自己的线程上运行，并使用该上下文的预算；它作为 `process` 钩子（hook）运行（可等待对象的 `:next` 回调则作为 `await` 钩子运行）：Window 端的回调会获得新的 `cx` 和 50 ms；Host 端的回调不会获得 `cx`，预算为 2 s。
 
 重新加载不会终止进程。重新加载时被丢弃的 VM 不再执行回调，但进程会继续运行（`timeout_ms` 也继续计时）。进程结束时，插件的新 VM 会收到 [`process_exit` 事件](../reference/events.md#unload-and-process_exit)，其中包含进程 ID、状态和每个流最后的 64 KiB 数据。在 Unix 上，守护进程原地升级时也是如此：新的守护进程会接管 Host 端的进程。负责管理程序的插件应在 `tern.on("unload")` 处理器中停止该程序，否则每次重新加载后都会再启动一个实例。
 
@@ -195,7 +195,7 @@ tern.fetch(url, opts?, callback)
 tern.fetch(url, opts?) -> Awaitable<FetchResult>
 ```
 
-它会在调用线程之外发送一个 HTTP 请求，并在完整响应到达或请求失败时，于所属线程调用 `callback(result, cx?)`；不传回调时，它会返回一个 awaitable。使用它与 Web API、webhook 和本地服务器通信，而不必启动 `curl`。与进程不同，它在 iOS 上也可用，因此 iPad 上的 Window 端可通过这种方式访问网络。
+它会在调用线程之外发送一个 HTTP 请求，并在完整响应到达或请求失败时，于所属线程调用 `callback(result, cx?)`；不传回调时，它会返回一个可等待对象。使用它与 Web API、webhook 和本地服务器通信，而不必启动 `curl`。与进程不同，它在 iOS 上也可用，因此 iPad 上的 Window 端可通过这种方式访问网络。
 
 请求从上下文所在的机器发出：Host 端从会话守护进程所在的机器发出（远程主机的插件则从该主机发出），Window 端从显示窗口的机器发出。
 
@@ -234,7 +234,7 @@ end)
 
 网络故障绝不会抛出异常。只有调用格式错误时才会抛出异常：参数形状错误、URL 不是绝对的 `http://` 或 `https://` URL，或 URL、方法或标头格式错误。URL 必须已进行百分号编码。重定向最多跟随 10 次；HTTPS 证书会根据系统信任存储进行验证，并遵循上下文进程的代理变量。所有细节请参阅 [共享 API](../reference/api-shared.md#网络)。
 
-回调与进程回调一样，作为 `fetch` hook 运行：Window 回调会获得新的 `cx` 和 50 ms；Host 回调不会获得 `cx`，预算为 2 s。重新加载时被丢弃的 VM，其回调不会运行；请求本身仍会继续，直到结束。
+回调与进程回调一样，作为 `fetch` 钩子运行：Window 端的回调会获得新的 `cx` 和 50 ms；Host 端的回调不会获得 `cx`，预算为 2 s。重新加载时被丢弃的 VM，其回调不会运行；请求本身仍会继续，直到结束。
 
 ### 流式响应 {#streaming-responses}
 
@@ -262,7 +262,7 @@ end)
 
 ## 计时器与时间
 
-`tern.timer(ms, fn)` 会在从现在起 `ms` 毫秒后调用 `fn` 一次（负数按 0 处理），并返回一个调用 `cancel()` 后可丢弃计时器的句柄；计时器触发后再取消则没有效果。在 Window 端，`fn` 会收到一个新的 `cx`。要创建重复计时器，请在回调中重新安排：
+计时器（timer）`tern.timer(ms, fn)` 会在从现在起 `ms` 毫秒后调用 `fn` 一次（负数按 0 处理），并返回一个调用 `cancel()` 后可丢弃计时器的句柄；计时器触发后再取消则没有效果。在 Window 端，`fn` 会收到一个新的 `cx`。要创建重复计时器，请在回调中重新安排：
 
 ```lua
 local function tick(cx: WindowCx?)
@@ -305,16 +305,16 @@ tern.json.encode(doc) --> {"tags":[]}
 
 ## 环境变量与日志
 
-`tern.getenv(name)` 会读取上下文进程的环境变量：Host 端读取会话守护进程（或在没有会话守护进程时运行窗格的窗口）的环境；Window 端读取 Tern 应用的环境。从 Dock 或桌面启动器启动的应用，其环境可能比你的 shell 更精简；不要依赖 shell 配置文件添加的 `PATH` 项。
+`tern.getenv(name)` 会读取上下文进程的环境变量：Host 端读取会话守护进程（或在没有会话守护进程时运行窗格的窗口）的环境；Window 端读取 Tern 应用的环境。从 Dock 或桌面启动器启动的应用，其环境可能比你的 Shell 更精简；不要依赖 Shell 配置文件添加的 `PATH` 项。
 
 `tern.log.debug|info|warn|error(...)` 会将内容写入 Tern 日志，目标为 `tern::plugin`，字段为 `plugin = <id>`；参数会经过 `tostring` 转换并以制表符连接。全局 `print` 等同于 `tern.log.info`。除非 `STENCIL_LOG` 要求记录更多内容，否则该目标只记录警告和错误；参见[调试](debugging.md#日志)。
 
 ## 绝不阻塞 UI 线程
 
-Window 处理器运行在 UI 线程上，只有它返回后窗口才会绘制。50 ms 预算会阻止处理器失控，但如果某个处理器在每次紧邻按键的事件中都耗时 30 ms，用户已经能明显感觉到卡顿。
+Window 端处理器运行在 UI 线程上，只有它返回后窗口才会绘制。50 ms 预算会阻止处理器失控，但如果某个处理器在每次紧邻按键的事件中都耗时 30 ms，用户已经能明显感觉到卡顿。
 
 - 使用 `tern.process.run` 运行程序；如果程序持续输出数据，则使用 `tern.process.spawn`。绝不要循环等待文件出现。
-- Window 处理器中的 `tern.fs` 调用应限于小型本地文件；网络挂载上的路径可能会卡住数秒。
+- Window 端处理器中的 `tern.fs` 调用应限于小型本地文件；网络挂载上的路径可能会卡住数秒。
 - 将工作分散到多个 `tern.timer` 回调中，或移至 Host 端；其工作线程只会让自身停滞。
 - 缓存格式化器所需的数据：格式化器会在窗口绘制时运行，时间预算不到 4 ms。
 

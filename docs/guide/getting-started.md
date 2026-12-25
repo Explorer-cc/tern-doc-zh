@@ -11,7 +11,7 @@
 
 ## 首次启动 {#first-launch}
 
-Tern 会打开一个窗口，里面有一个 Shell 块，也就是在起始文件夹中运行登录 Shell 的终端。你无需做任何配置：
+Tern 会打开一个窗口，里面有一个 Shell 块（shell block），也就是在起始文件夹中运行登录 Shell 的终端。你无需做任何配置：
 
 - 默认使用你的登录 Shell。可在 Settings › General › Shell › Shell 中改用其他 Shell。
 - Tern 会在你的启动文件执行完毕后自动加载 [Shell 集成](../guides/shell.md)，从中获取提示符、命令及其退出状态、目录和标题。

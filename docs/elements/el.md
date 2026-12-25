@@ -1,6 +1,6 @@
 # HTML 元素
 
-`el` 使用你自己的 CSS 绘制固定标签列表中的普通 HTML 元素。当没有其他类型能描述你想要的内容时，使用它：包含复选框和单选按钮的表单、自定义小部件、自己设计的网格。对于内置类型已能绘制的内容（列表、表格、键值对、徽章、按钮），优先使用该类型：它自带 Tern 的外观、键盘和复制行为（参见[设计视图](../guides/design.md#应该选择什么)）。
+`el` 使用你自己的 CSS 绘制固定标签列表中的普通 HTML 元素（element）。当没有其他类型能描述你想要的内容时，使用它：包含复选框和单选按钮的表单、自定义小部件（widget）、自己设计的网格。对于内置类型已能绘制的内容（列表、表格、键值对、徽标、按钮），优先使用该类型：它自带 Tern 的外观、键盘和复制行为（参见[设计视图](../guides/design.md#应该选择什么)）。
 
 | 类型 | 构建器 | 绘制内容 |
 | --- | --- | --- |
@@ -31,7 +31,7 @@
 | `role` | `data-role="…"`，供你的选择器使用（不是 ARIA role；要设置该值请用 `attrs.role`） |
 | `tone` | 对已知 tone 设置 `data-tone="…"`（`neutral`、`accent`、`info`、`success`、`warning`、`error`、`pending`、`muted`、`user`）；其他值不设置任何内容 |
 | `mark` | `data-mark="…"` |
-| `href` | `data-href="…"`：按住 ⌘ 并点击会打开它，行为与 `href` span 相同 |
+| `href` | `data-href="…"`：按住 ⌘ 并点击会打开它，行为与 `href` 文本片段（span）相同 |
 | `title` | `title="…"`：悬停提示 |
 | `hovercard` | 悬停时显示该节点树的浮动卡片，替代 `title` 提示 |
 | `aria` | `aria-label="…"`：元素的可访问名称 |
@@ -98,7 +98,7 @@ Tern 为每个标签创建的元素、其用户代理默认样式，以及辅助
 - **`button`** 是真正的 `button` 元素（button role，名称来自其内容），但除非为其设置 `actions`，否则不会执行任何操作。它开箱即用的外观与[`button` kind](input.md#button)相同，`primary`、`quiet`、`danger` 和 `sm` 类用于选择变体和尺寸（参见[默认外观](#默认外观)）。在表单外，请直接使用 `button` kind：它会添加图标、键帽、`busy` 和 `disabled` 原因。
 - **表格部分**（`table`、`thead`、`tbody`、`tr`、`th`、`td`）会构建真实的表格布局。`colspan`（通过 `attrs` 设置）与 HTML 一样用于跨列：单元格从本行上一个单元格之后起，占据 `colspan` 列。`colspan` 缺失、为零或不是数字时按 1 计算，最大为 1000。跨列单元格的宽度等于所占各列宽度与列间距之和；若内容需要更多空间，各列会按各自内容宽度的占比增宽。Tern 接受 `rowspan`，但会忽略它：每个单元格只占一行。`scope` 不在允许列表中，因此所有 `th` 都会被读取为列标题。默认使用 Tern 的细线和标题字体。数据表请使用[`table` kind](data.md#table)，它会调整尺寸、选择、滚动和复制。
 - **`hr`** 不接受子元素或 `text`。
-- 不支持 `a`、`img`、`textarea` 或 `select`。链接使用通用 prop `href` 或 [`text` 节点](text.md)中的 `href` span；图片使用[`image` kind](data.md#image)。
+- 不支持 `a`、`img`、`textarea` 或 `select`。链接使用通用 prop `href` 或 [`text` 节点](text.md)中的 `href` 文本片段；图片使用[`image` kind](data.md#image)。
 - **在区域顶层**，`el` 是一个 flex 项目：`main` 是节点间距为 16px 的 flex 列，`ui.col` 也是 flex 列。此处的行内标签会拉伸至全宽（顶层 `mark` 会涂满整行），外边距不会折叠，`hr` 的 `auto` 左右外边距会使其自身宽度缩至零。像示例中那样，将元素放入一个容器 `el`（`div` 或 `form`）中，即可获得正常的块级流式布局。
 
 文本标签仅使用上述默认样式，并置于一个 `div` 中：
@@ -156,7 +156,7 @@ ui.el("p", { class = "lead", text = "Deploy to " }, {
 -- <p class="sf sf-el lead">Deploy to <strong class="sf sf-el">production</strong><span class="sf sf-el">?</span></p>
 ```
 
-`text` 是纯文本：不支持 span、tone 或链接。要使用带样式的文本片段，请将[`text` 节点](text.md)作为子元素。
+`text` 是纯文本：不支持文本片段、tone 或链接。要使用带样式的文本片段，请将[`text` 节点](text.md)作为子元素。
 
 ### 控件
 
@@ -167,7 +167,7 @@ ui.el("p", { class = "lead", text = "Deploy to " }, {
 **点击行为。**
 
 - 点击复选框会切换其状态。
-- 点击单选按钮会选中它；发送其 `change` 时，同组的其他单选按钮会在下一次同步中取消选中。已选中的单选按钮再次点击仍保持选中（不会产生事件）。
+- 点击单选按钮会选中它；发送其 `change` 时，同组的其他单选按钮会在下一次同步（sync）时取消选中。已选中的单选按钮再次点击仍保持选中（不会产生事件）。
 - 点击 `label` 中其他位置会翻转其中第一个绘制出来的控件。点击标签内的控件只作用于该控件，因此含两个控件的标签只会翻转被点击的控件（若点击标签文本，则翻转第一个控件）。
 - 点击禁用控件不会产生任何效果，即使它位于包含其他控件的标签中也是如此。若标签的第一个控件被禁用，点击该标签也不会产生效果。
 
@@ -319,11 +319,11 @@ ui.el("label", {}, {
 | 色调 | `[data-tone='warning']` |
 | 仅限你的块 | 使用 `[data-surface='plugin.<plugin>.<block>']` 作为前缀 |
 
-这些都是稳定的钩子：`.sf-el`、标签、你的类和属性、`[data-id]`、`[data-role]`、`[data-tone]`、`[data-mark]`、`[data-href]`，以及区域的 `[data-surface]`。标签自动生成的 `id` 不稳定：不要依据它进行选择。Tern 的样式表没有 `:has()`；如同下方示例，通过相邻兄弟选择器（`:checked + span`）根据已选中的控件为标签设置样式。参见[视图样式设置](../styles/index.md)、[CSS 变量](../styles/variables.md)和[支持的 CSS](../styles/css.md)。
+这些都是稳定的钩子：`.sf-el`、标签、你的类和属性、`[data-id]`、`[data-role]`、`[data-tone]`、`[data-mark]`、`[data-href]`，以及区域的 `[data-surface]`。标签自动生成的 `id` 不稳定：不要依据它进行选择。Tern 的样式表没有 `:has()`；如同下方示例，通过相邻兄弟选择器（`:checked + span`）根据已选中的控件为标签设置样式。参见[为视图设置样式](../styles/index.md)、[CSS 变量](../styles/variables.md)和[支持的 CSS](../styles/css.md)。
 
 ## 示例：带样式的表单
 
-插件 `deploy` 的块 `ask` 会询问部署目标和选项，并根据 manifest 设置样式。
+插件 `deploy` 的块 `ask` 会询问部署目标和选项，并按清单（manifest）中的配置设置样式。
 
 `plugin.toml`：
 

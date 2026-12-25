@@ -1,7 +1,7 @@
 # 终端与窗格
 
-这些命令用于驱动 Shell、窗格拆分、标签页和终端外观。
-你可以用它们安排窗口、等待输出、触发注意提示，或重放插件界面，而无需运行生成该界面的程序。
+这些命令可用于操作 Shell、拆分窗格（pane）、管理标签页和调整终端外观。
+你可以用它们安排窗口、等待输出、触发注意提示，或重放插件的 surface，而无需运行生成该 surface 的程序。
 
 ## Shell 与等待
 
@@ -94,7 +94,7 @@ shot split-status
 `theme` 只有一个参数时，该参数始终视为名称，即使是 `dark` 或 `light` 也一样。
 更改一种外观的主题会保留另一种外观的选择。未知主题名称会失败。`themes` 有多个参数时会打开选择器但不选择名称；`copy` 会忽略参数。
 
-内联 surface 会随终端滚动。对于独立滚动的 surface 覆盖层或叠加列表，请先使用 `move X Y`，再使用 `wheel DX DY`。
+内联 surface 会随终端滚动。对于独立滚动的 surface 覆盖层或覆盖层列表，请先使用 `move X Y`，再使用 `wheel DX DY`。
 没有焦点窗格时，`scroll` 会失败；没有终端的窗格不会滚动。没有焦点时，`copy` 不执行任何操作。
 
 状态：`theme_dark`、`theme_light`、`theme_preview` 和 `theme` 显示主题选项及预览。`focused.selection` 提供所选终端文本；没有顶层滚动位置或剪贴板字段。
@@ -107,27 +107,27 @@ shot split-status
 | `alert done <status> "<command>" [<seconds>]` | 记录命令完成情况，包含有符号退出状态和可选的非负整数秒数。 |
 | `alert exited <status>` | 记录程序退出及其有符号状态。 |
 | `alert waiting "<message>"` | 记录注意请求。 |
-| `alert agent-done` | 使用焦点窗格的标签记录代理完成。 |
+| `alert agent-done` | 用焦点窗格的标签记录智能体完成任务的事件。 |
 | `inbox` | 打开注意事项收件箱。 |
 | `inbox go` | 跳转到所选条目的窗格。 |
 | `inbox clear` | 清除所有条目。 |
 | `inbox close` | 关闭收件箱。 |
 | `peek [strip\|mission\|close]` | 打开标签页条或 Mission Control，或返回终端。默认值为 `strip`。 |
-| `park` | 将焦点窗格停放到当前会话的已停放窗格中。 |
-| `park hand` | 打开已停放窗格，直接显示分列排好的卡片，并选中最左侧非空列的第一张卡片。 |
-| `park pick <n>` | 在展开的已停放窗格中选中第 `n` 张卡片，从 1 开始，逐列从上到下编号。 |
-| `park deal` | 将所选卡片放回焦点窗格旁边（若已停放窗格已关闭，则使用第一张卡片）。 |
-| `park close` | 关闭静置状态的已停放窗格。 |
+| `park` | 将焦点窗格加入当前会话的暂存窗格（parked pane）列表。 |
+| `park hand` | 打开暂存窗格，直接显示分列排好的卡片，并选中最左侧非空列的第一张卡片。 |
+| `park pick <n>` | 在展开的暂存窗格中选中第 `n` 张卡片，从 1 开始，逐列从上到下编号。 |
+| `park deal` | 将所选卡片放回焦点窗格旁边（若暂存窗格已关闭，则使用第一张卡片）。 |
+| `park close` | 关闭静置状态的暂存窗格。 |
 | `park at <percent>` | 将叠放区静置，使其中心位于底边从左到右的 `percent`% 处（50 为中间），效果等同于将其滑到那里。 |
 | `park size <percent>` | 将叠放区大小设为自身大小的 `percent`%（50 到 200），效果等同于用次要按钮上下拖动卡片。 |
 | `power-off [<progress>]` | 关闭当前会话，并将关闭效果播放到指定进度（0–1）。默认值为 1。 |
 
 `alert` 需要焦点窗格，但不会运行所命名的命令，也不会退出其程序。收件箱关闭或没有选中项时，`inbox go` 会失败。
-`peek` 会静止打开，不播放过渡动画，并等待概览截图准备就绪。没有焦点窗格时 `park` 会失败；没有已停放窗格时 `park hand` 和 `park deal` 会失败；`park pick` 超过最后一张卡片、`park at` 超过 100、`park size` 超出 50 到 200 范围时也会失败；这些命令都会等待卡片图像完成捕获。`power-off 0` 仍会关闭会话；参数只控制效果时间轴。进度会四舍五入到千分位。
+`peek` 会静止打开，不播放过渡动画，并等待概览截图准备就绪。没有焦点窗格时 `park` 会失败；没有暂存窗格时 `park hand` 和 `park deal` 会失败；`park pick` 超过最后一张卡片、`park at` 超过 100、`park size` 超出 50 到 200 范围时也会失败；这些命令都会等待卡片图像完成捕获。`power-off 0` 仍会关闭会话；参数只控制效果时间轴。进度会四舍五入到千分位。
 
-当窗口失去焦点（`window-focus off`）时，`alert waiting` 条目也会发布 id 为 `pane:<id>` 的系统通知；启用 `agents.notify_turn_finished` 后（Settings › Agents › Notifications），`alert finished` 和 `alert failed` 也会发布通知。`system` 会在 `notifications` 中列出它。`notification-click pane:<id>` 会将 Tern 切换到前台并聚焦该窗格：`system` 日志会显示 `activate-app`，而 `focused` 是该窗格。
+当窗口失去焦点（`window-focus off`）时，`alert waiting` 条目也会发布 ID 为 `pane:<id>` 的系统通知；启用 `agents.notify_turn_finished` 后（Settings › Agents › Notifications），`alert finished` 和 `alert failed` 也会发布通知。`system` 会在 `notifications` 中列出它。`notification-click pane:<id>` 会将 Tern 切换到前台并聚焦该窗格：`system` 日志会显示 `activate-app`，而 `focused` 是该窗格。
 
-状态：`inbox` 提供条目和选择状态，`tabs[].alert` 提供标签页注意提示，`peek` 描述概览层级和卡片，`park` 列出已停放卡片及其叠放关系和状态、叠放区位置、大小（`size`，相对于自身大小的倍数，0.5–2）、显示的卡片数量（`cards`，最多六张）、未显示数量（`more`）以及展开的卡片组。`screen_effect` 提供当前效果及进度。`sessions` 反映已关闭的会话。
+状态：`inbox` 提供条目和选择状态，`tabs[].alert` 提供标签页注意提示，`peek` 描述概览层级和卡片，`park` 列出暂存卡片及其叠放关系和状态、叠放区位置、大小（`size`，相对于自身大小的倍数，0.5–2）、显示的卡片数量（`cards`，最多六张）、未显示数量（`more`）以及展开的卡片组。`screen_effect` 提供当前效果及进度。`sessions` 反映已关闭的会话。
 
 ### 程序状态报告
 
@@ -174,7 +174,7 @@ shot chat
 | 命令 | 作用 |
 | --- | --- |
 | `plugins fixtures` | 加载源代码树的测试插件，重新加载其 Host 端和 Window 端入口，并等待加载完成。 |
-| `plugins run <action>` | 运行指定名称的键映射操作，包括插件操作，例如 `plugin.hello.ask`。 |
+| `plugins run <action>` | 运行指定名称的按键映射操作，包括插件操作，例如 `plugin.hello.ask`。 |
 | `plugins expect "<text>"` | 等待属于焦点终端的 surface 中出现指定文本。 |
 
 测试夹具插件位于 `crates/plugins/fixtures`。加载需要测试夹具根目录；当窗口连接到会话守护进程时会失败，因为其插件由独立机制管理。即使在无头运行中，该命令也会从已保存设置恢复插件启用/禁用选项。无效操作语法会失败。`plugins expect` 等待的是 surface 内容，而不是终端行；如果文本始终未出现，20 秒后超时。
@@ -186,6 +186,6 @@ shot chat
 - [脚本](index.md)：运行、引用、测试夹具和时序。
 - [测试框架命令](harness.md)：输入、截图和文档时间。
 - [标签页与导航](navigation.md)：导航和窗格排列。
-- [会话与块](sessions.md)：会话和块操作。
+- [会话和块](sessions.md)：会话和块操作。
 - [调试](../guides/debugging.md)：通过脚本驱动插件。
 - [命令行](../reference/cli.md)：管理已安装的插件。

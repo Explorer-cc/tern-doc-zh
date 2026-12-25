@@ -1,10 +1,10 @@
 # 远程主机与手机
 
-Tern 可以在你的窗口中显示另一台机器上的会话，用起来就像本地会话一样。Shell 和智能体在那台机器上运行，文件也在那台机器上。手机和平板电脑的用法相同，由你的电脑充当主机。
+Tern 可以在你的窗口中显示另一台机器上的会话，用起来就像本地会话一样。Shell 和智能体在那台机器上运行，文件也在那台机器上。手机和平板电脑的用法相同，由你的电脑充当主机（host）。
 
 ## 添加主机
 
-**Add remote host…** ⌃⌘N (Ctrl+Shift+Y) 通过你自己的 `ssh` 配置远程机器，因此会沿用你的 `~/.ssh/config`、密钥和跳板机。Tern 会登录远程机器，按需安装 Tern（装在你的主目录中，绝不使用 `sudo`），以你的用户身份启动 Tern 远程服务，将本设备的密钥添加到主机的 `authorized_keys`，并固定主机密钥。在 Shell 中也可以执行同样的操作：
+**Add remote host…** ⌃⌘N (Ctrl+Shift+Y) 通过你自己的 `ssh` 配置远程机器，因此会沿用你的 `~/.ssh/config`、密钥和跳板机。Tern 会登录远程机器，按需安装 Tern（装在你的主目录中，绝不使用 `sudo`），以你的用户身份启动 Tern 远程服务，将本设备的密钥添加到主机的 `authorized_keys`，并固定主机密钥（host key）。在 Shell 中也可以执行同样的操作：
 
 ```sh
 tern remote setup [user@]HOST[:SSH-PORT]
@@ -64,7 +64,7 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/so.stencil.tern.remote.pl
 
 ### 主机密钥与端点 ID
 
-主机使用后量子主机密钥证明身份，同时采用 Ed448 和 ML-DSA-44 签名。**端点 ID** 标识这把密钥，因此设备通过端点 ID 连接时（使用 `user@<endpoint id>`，经由中继服务），无需提示用户确认信任。`tern remote host-key` 输出的端点 ID 是以 `01` 开头的 66 位十六进制数；同一个 ID 也可以用 53 个小写字母和数字表示，配对码采用的就是这种形式：
+主机使用后量子主机密钥证明身份，同时采用 Ed448 和 ML-DSA-44 签名。**端点 ID**（endpoint ID）标识这把密钥，因此设备通过端点 ID 连接时（使用 `user@<endpoint id>`，经由中继服务），无需提示用户确认信任。`tern remote host-key` 输出的端点 ID 是以 `01` 开头的 66 位十六进制数；同一个 ID 也可以用 53 个小写字母和数字表示，配对码采用的就是这种形式：
 
 ```json
 {"endpoint_id":"01…","fingerprint":"SHA256:…"}

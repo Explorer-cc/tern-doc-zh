@@ -1,6 +1,6 @@
 # 浏览器与其他块
 
-除了 Shell 和智能体，块还可以容纳网页、白板、数据库等。每个块都会在当前聚焦的块旁边打开，拆分、移动和关闭方式与其他块相同。
+除了 Shell 和智能体，块（block）还可以容纳网页、白板、数据库等。每个块都会在当前聚焦的块旁边打开，拆分、移动和关闭方式与其他块相同。
 
 ## 浏览器块 {#browser-blocks}
 
@@ -44,4 +44,4 @@
 
 ## 画中画 {#pictures-in-picture}
 
-选择 **Picture in picture** ⌃⌘P (Ctrl+Alt+Shift+P) 可让任意块悬浮在其他块上方。**Hide pictures in picture** ⌃⌥⌘P (Ctrl+Shift+;) 可将标签页中的画中画收起到标签页边缘，或让它们重新显示。使用 **Dock picture in picture** 系列命令可以将画中画放回拆分窗格。
+选择 **Picture in picture** ⌃⌘P (Ctrl+Alt+Shift+P) 可让任意块以画中画（picture in picture）的形式悬浮在其他块上方。**Hide pictures in picture** ⌃⌥⌘P (Ctrl+Shift+;) 可将标签页中的画中画收起到标签页边缘，或让它们重新显示。使用 **Dock picture in picture** 系列命令可以将画中画放回拆分窗格。

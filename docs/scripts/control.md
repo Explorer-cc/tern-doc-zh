@@ -1,13 +1,13 @@
 # 控制命令
 
-控制命令通过 `tern ctl` 检查并驱动正在运行的 Tern 窗口或无头服务器。你可以用它们检查插件 UI、查看应用状态、无需重新构建即可调整窗口样式，或测量渲染性能。与普通场景命令不同，大多数检查会立即回复，而不是等待动画稳定。
+控制命令（control command）通过 `tern ctl` 检查并驱动正在运行的 Tern 窗口或无头服务器（headless server）。你可以用它们检查插件 UI、查看应用状态、无需重新构建即可调整窗口样式，或测量渲染性能。与普通场景命令不同，大多数检查会立即回复，而不是等待动画稳定。
 
 ## 连接与回复
 
 | 命令 | 作用 |
 | --- | --- |
 | `tern serve [--control <endpoint>] [--out <dir>]` | 启动无头控制服务器。 |
-| `tern --control <endpoint> [ARGS]` | 打开带有控制端点的桌面窗口。 |
+| `tern --control <endpoint> [ARGS]` | 打开带有控制端点（control endpoint）的桌面窗口。 |
 | `tern ctl [--control <endpoint>] <command...>` | 发送一行命令并打印其 JSON 回复。 |
 | `tern ctl [--control <endpoint>] --file <scenario>` | 在一个连接上逐行发送每条非空、非注释行，并等待其回复后再发送下一行。 |
 
@@ -42,9 +42,9 @@
 
 坐标和无障碍边界使用视口 CSS 像素。`pick` 必须且只能接收两个数字。无效的选择器会导致回复失败。不带参数的命令会拒绝参数；带参数的 `a11y` 则会执行测试框架的无障碍操作，详见[测试框架命令](harness.md)。
 
-无障碍节点包含 `id`、`role`，以及可选的 `name`、`description`、`value`、`placeholder`、`states`、`level`、`posinset`、`setsize`、`bounds`、`actions` 和 `children`。空字段和文本字段的文本片段会省略。菜单操作包含 id、标签、启用/选中状态和快捷键；子菜单包含 `items`。`system` 包含对话框、通知、徽章、进度、标题、已编辑/所代表的文档、近期文档、快捷键、睡眠、安全输入、强调色、显示器、机密信息和请求日志。无头模式下的系统集成是模拟的；检查它们不会应答对话框。
+无障碍节点包含 `id`、`role`，以及可选的 `name`、`description`、`value`、`placeholder`、`states`、`level`、`posinset`、`setsize`、`bounds`、`actions` 和 `children`。空字段和文本字段的文本片段会省略。菜单操作包含 ID、标签、启用/选中状态和快捷键；子菜单包含 `items`。`system` 包含对话框、通知、徽标、进度、标题、已编辑/所代表的文档、近期文档、快捷键、睡眠、安全输入、强调色、显示器、机密信息和请求日志。无头模式下的系统集成是模拟的；检查它们不会应答对话框。
 
-这些快照描述 UI 和 host 状态，而不是单独的 Tern `state` 字段。例如，使用 `stats` 查看指针或传出拖动，使用 `menus` 查看原生菜单，使用 `system` 查看待处理的对话框。
+这些快照描述 UI 和主机（host）状态，而不是单独的 Tern `state` 字段。例如，使用 `stats` 查看指针或传出拖动，使用 `menus` 查看原生菜单，使用 `system` 查看待处理的对话框。
 
 ### Tern 状态字段
 
@@ -65,7 +65,7 @@
 | `git_blocks`, `notebook_blocks`, `carly` | 仅桌面版的块和助手状态；Web 和 iOS 上不存在。 |
 | `update` | 更新状态；iOS 上不存在。 |
 
-`focused` 包含窗格 id、标签、工作目录、git 状态、运行中的命令、忙碌状态、上一个命令/状态、退出/错误状态、提示符就绪状态和选中的终端文本。`viewport` 反映调整大小；CSS 补丁、性能分析和 web 调用没有专用的 Tern 状态字段。
+`focused` 包含窗格 ID、标签、工作目录、Git 状态、运行中的命令、忙碌状态、上一个命令/状态、退出/错误状态、提示符就绪状态和选中的终端文本。`viewport` 反映调整大小；CSS 补丁、性能分析和 Web 调用没有专用的 Tern 状态字段。
 
 ## 桌面宠物（Clawdi）
 
@@ -199,7 +199,7 @@ JSON 对象必须包含 `op`。除非另有说明，可选字段可以缺失或�
 - `{"type":"key","action":"down|up","key":"..."}`，可选字符串 `code` 和 `text`。
 - `{"type":"text","text":"..."}`。
 
-鼠标、滚轮和按键事件接受 `mods`，这是一个包含 `shift`、`ctrl|control`、`alt|option` 和 `meta|cmd|command` 的数组（默认为空）。原生页面能力因平台而异；成功解析调用并不保证宿主支持它。macOS、Linux 和 Windows 上都可以驱动页面。在 Windows（WebView2）上，另一进程渲染的框架（例如跨站框架）无法访问：对其使用 `frame` 的 `eval` 会失败，且不会报告其消息；`credentials` 只响应 HTTP 基本身份验证。这里不接受 `snapshot` 和 `act` 等 Tern 浏览器操作；请使用[浏览器块](browser.md)。
+鼠标、滚轮和按键事件接受 `mods`，这是一个包含 `shift`、`ctrl|control`、`alt|option` 和 `meta|cmd|command` 的数组（默认为空）。原生页面能力因平台而异；成功解析调用并不保证主机支持该调用。macOS、Linux 和 Windows 上都可以驱动页面。在 Windows（WebView2）上，另一进程渲染的框架（例如跨站框架）无法访问：对其使用 `frame` 的 `eval` 会失败，且不会报告其消息；`credentials` 只响应 HTTP 基本身份验证。这里不接受 `snapshot` 和 `act` 等 Tern 浏览器操作；请使用[浏览器块](browser.md)。
 
 ## 另请参阅
 

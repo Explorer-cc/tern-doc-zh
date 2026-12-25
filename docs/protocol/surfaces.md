@@ -1,6 +1,6 @@
 # 界面表面
 
-**surface** 是程序在其窗格中显示的一份文档。实时 surface 中的所有内容始终都可编辑，包括已经滚入历史记录的部分：滚屏内容属于文档，而不是封存的旧行记录。一个窗格的滚屏内容中可以有任意多个已关闭的 surface，但每个屏幕缓冲区中，每种模式最多只能有一个实时 surface。
+**界面表面（surface）** 是程序在其窗格中显示的一份文档。实时 surface（live surface）中的所有内容始终都可编辑，包括已经滚入历史记录的部分：回滚区（scrollback）属于文档，而不是封存的旧行记录。一个窗格的回滚区中可以有任意多个已关闭的 surface，但每个屏幕缓冲区中，每种模式最多只能有一个实时 surface。
 
 ## 模式
 
@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `inline`（默认） | 在窗格中运行会话的程序（omp） | 主屏幕光标所在行；实时期间占用窗格 | 在下一个 shell 提示符处丢弃 |
 | `screen` | 全屏视图（应用、全屏覆盖层） | 覆盖整个窗格，如同备用屏幕 | 关闭时丢弃 |
-| `flow` | 非全屏程序：打印表格、提问或显示进度后退出的 CLI（`flow` 功能） | 主屏幕光标所在行，与周围输出并列 | 保留在滚屏内容中，如同普通输出 |
+| `flow` | 非全屏程序：打印表格、提问或显示进度后退出的 CLI（`flow` 功能） | 主屏幕光标所在行，与周围输出并列 | 保留在回滚区中，如同普通输出 |
 
 ## 打开与关闭
 
@@ -29,10 +29,10 @@
 | `chat` | `true` 表示该 surface 是聊天会话（见下文）。默认为 `false`；角色为 `omp.session` 时隐含启用。 |
 | `font` | `"sans"` 使用 UI 字体绘制 surface，`"mono"` 使用终端字体（见下文）。默认为 `"mono"`；其他任何值都按 `"mono"` 处理。 |
 
-- **Inline。** 锚定在主屏幕光标所在行；随滚屏内容一起流动。实时期间它会像备用屏幕一样占用窗格（**干净窗格**）：shell 的行、启动程序的命令、滚屏内容和较早关闭的 surface 都不会绘制，也不会有内容滚到 surface 首行上方。surface 关闭或暂停时，这些内容会恢复。在备用屏幕上打开 inline surface 会报错。
+- **Inline。** 锚定在主屏幕光标所在行；随回滚区一起流动。实时期间它会像备用屏幕一样占用窗格（**干净窗格**）：shell 的行、启动程序的命令、回滚区和较早关闭的 surface 都不会绘制，也不会有内容滚到 surface 首行上方。surface 关闭或暂停时，这些内容会恢复。在备用屏幕上打开 inline surface 会报错。
 - **Screen。** 像备用屏幕一样填满窗格，包括覆盖层。关闭时会丢弃，不受 `keep` 设置影响。
-- **Flow。** 像 `inline` 一样锚定在主屏幕光标所在行（在备用屏幕上打开会报错），但它不会占用窗格：其上方的 shell 行和下方的输出都会保留；它像这些行一样横跨窗格，但不会采用对话记录的聊天样式。它属于命令输出：关闭它（`x` 携带 `keep:true`，或程序退出）会使其留在原处；下一个 shell 提示符也会先关闭仍然打开的 flow surface，再保留它。它会一直保留，直到其锚点行离开滚屏内容。打开期间它是实时 surface，与 inline surface 一样具有帧、事件、`dock` 和 `layer`。
-- **聊天。** 带 `chat:true` 的 `o` 会打开聊天会话：`main` 是聊天记录，`dock` 是消息输入框。Tern 采用用户选择的聊天样式绘制会话，在标签页、收件箱和 Agents 小部件中将其窗格视为智能体，并通过消息输入框的 `send` 事件向它发送提示词。omp 的 `omp.session` 角色隐含启用此功能。执行 `adopt` 时以新的 `o` 为准。
+- **Flow。** 像 `inline` 一样锚定在主屏幕光标所在行（在备用屏幕上打开会报错），但它不会占用窗格：其上方的 shell 行和下方的输出都会保留；它像这些行一样横跨窗格，但不会采用对话记录的聊天样式。它属于命令输出：关闭它（`x` 携带 `keep:true`，或程序退出）会使其留在原处；下一个 shell 提示符也会先关闭仍然打开的 flow surface，再保留它。它会一直保留，直到其锚点行离开回滚区。打开期间它是实时 surface，与 inline surface 一样具有帧、事件、`dock` 和 `layer`。
+- **聊天。** 带 `chat:true` 的 `o` 会打开聊天会话：`main` 是聊天记录，`dock` 是消息输入框（composer）。Tern 采用用户选择的聊天样式绘制会话，在标签页、收件箱和 Agents 小部件中将其窗格视为智能体，并通过消息输入框的 `send` 事件向它发送提示词。omp 的 `omp.session` 角色隐含启用此功能。执行 `adopt` 时以新的 `o` 为准。
 - **安全关闭。** 将 **Confirm before closing** 设为 **Running programs**（`confirm_close`，默认值）时，Tern 会在关闭仍有程序运行的窗格前询问。若程序关闭时不会丢失任何内容（例如查看器、仪表盘），则打开 surface 时设置 `closable:true`：该 surface 打开期间，关闭窗格无需提示。此设置仅适用于这一个 surface；surface 关闭后，或者 `adopt` 时未再次设置该选项，程序就会重新启用关闭保护。若程序有时存在未保存的工作，则改用 Program Status 序列报告状态：`ESC ] 7501 ; state=idle ESC \`（也可以用 `BEL` 代替 `ESC \`）。程序报告状态后，只有最近一次报告为 `state=working` 或 `state=blocked` 时，Tern 才会询问；因此，有未保存内容时发送 `state=working`，安全后发送 `state=idle`。
 - **不监听输入。** `listen:false`（适用于任何模式）表示程序永远不会读取输入。此时 Tern 不会发送任何与该 surface 有关的内容：没有确认（发送帧时无需等待额度）、没有事件、错误或答复；直到你下次发送 `q` 或打开一个监听输入的 surface（`o`）才会恢复。其中的控件不会切换状态。以这种方式打印静态视图的程序无需启用原始模式，也不会在输入队列中留下任何内容供 shell 读取：
 
@@ -59,7 +59,7 @@
   <figcaption>已关闭的 flow surface：表格像周围的行一样横跨窗格。</figcaption>
   </figure>
 
-- **字体。** 默认情况下，surface 使用终端的等宽字体绘制，适合与 shell 输出并列的内容。设置 `font:"sans"`（`font` 功能）则改用 UI 字体，如同 Tern 自带应用；应用（仪表盘、表单、会话）应使用此设置打开（[设计视图](../guides/design.md#字体与排版)）。它的三个区域元素会获得 `sf-sans` 类：文本采用 13px/18px 的 Geist（`--sans`），随界面缩放；区域行高（`--sf-lh`、`"lines"` 范围、列表行、表格行）为 18px，而不是终端行高。只有代码仍用等宽字体：标有 `code` 的文本片段和 Markdown 行内代码使用终端字体，字号为 12.5px；显示代码或输出的种类（`code`、`diff`、`ansi`、`rows`、`editor`、`input`、`json`、`math`，以及 `md` 中的围栏代码）保留终端字体、字号和行高。标识符（标有 `mono`、`num` 和 `path` 的文本片段，以及带有 `mono` 的表格列）沿用正文字体，数字等宽显示；按键则显示为采用无衬线字体的键帽。其余内容（`text`、`md` 正文、卡片和分区标题、`kv`、列表、标签页、徽章、表格、树）都遵循区域设置。通过 `adopt` 打开的 `o` 会采用其携带的 `font`。
+- **字体。** 默认情况下，surface 使用终端的等宽字体绘制，适合与 shell 输出并列的内容。设置 `font:"sans"`（`font` 功能）则改用 UI 字体，如同 Tern 自带应用；应用（仪表盘、表单、会话）应使用此设置打开（[设计视图](../guides/design.md#字体与排版)）。它的三个区域元素会获得 `sf-sans` 类：文本采用 13px/18px 的 Geist（`--sans`），随界面缩放；区域行高（`--sf-lh`、`"lines"` 范围、列表行、表格行）为 18px，而不是终端行高。只有代码仍用等宽字体：标有 `code` 的文本片段和 Markdown 行内代码使用终端字体，字号为 12.5px；显示代码或输出的种类（`code`、`diff`、`ansi`、`rows`、`editor`、`input`、`json`、`math`，以及 `md` 中的围栏代码）保留终端字体、字号和行高。标识符（标有 `mono`、`num` 和 `path` 的文本片段，以及带有 `mono` 的表格列）沿用正文字体，数字等宽显示；按键则显示为采用无衬线字体的键帽。其余内容（`text`、`md` 正文、卡片和分区标题、`kv`、列表、标签页、徽标、表格、树）都遵循区域设置。通过 `adopt` 打开的 `o` 会采用其携带的 `font`。
 
   ```text
   ESC _ tsp;o;{"id":"app","mode":"screen","title":"Deploys","font":"sans"} ESC \
@@ -68,7 +68,7 @@
 - **Screen 覆盖 inline。** 不使用备用屏幕的程序可以在 inline surface 处于实时状态时打开 screen surface，以显示全屏视图。screen surface 会覆盖窗格：网格行、inline surface 的 `main`、`dock` 和覆盖层都会隐藏；指针输入、插入符和视图事件（`resize`、`visible`）会发送给 screen surface。它不会关闭或更改 inline surface：其文档、`dock`、`layer`、焦点和帧序列都保持原样，发给它的帧仍会生效。screen surface 关闭后，inline surface 会原样重新显示。无需重新发送任何内容。
 - **替换。** 新的 `o` 会替换缓冲区中同模式的实时 surface：inline 或 flow surface 会像设置 `keep:true` 一样关闭，screen surface 则会丢弃。新的 inline `o`（程序启动会话时）也会丢弃仍覆盖该缓冲区的 screen surface。screen `o` 不会影响 inline surface，二者都不会影响 flow surface。
 - **关闭。** `x` 携带 `{"id":"s1","keep":true}` 会关闭 surface：仅在实时期间存在的区域（`dock`、覆盖层、焦点）会移除，而 `main` 会留在回滚区中；inline surface 会保留到 shell 下一个提示符出现，flow surface 则会永久保留。`keep:false` 会将其移除。对于 inline surface，Tern 还会像 shell 提示符出现时一样立即撤销锚点行（见下文），这样程序后续写入的内容就会从程序启动时光标所在的位置开始。`keep` 默认为 `true`。
-- **重新接管。** `o` 携带 `{"id":"s1","adopt":true}` 会重新打开此窗格滚屏内容中、仍然存在且 ID 相同的最新已关闭 inline surface：文档保持不变，并再次完全可编辑，但不带 `dock` 或 `layer`（关闭时已移除；需要时请重新添加）。`mode` 会被忽略；若提供了 `title` 和 `role`，则会替换旧值；`listen` 的行为与任何 `o` 一样。与新的 inline `o` 一样，它会关闭缓冲区中实时的 inline surface（如同 `keep:true`），并丢弃 screen surface；若重新接管的 ID 已处于实时状态，则不做任何操作。程序在停止/重新启动周期（例如外部编辑器）后重新接管 surface，使对话记录能在原处继续，而不是再打印一份。如果该 ID 不在此窗格中，Tern 会答复 `{"ev":"gone","ids":["s1"]}`（除非 `o` 设置了 `listen:false`），此时应打开新的 surface。
+- **重新接管。** `o` 携带 `{"id":"s1","adopt":true}` 会重新打开此窗格回滚区中、仍然存在且 ID 相同的最新已关闭 inline surface：文档保持不变，并再次完全可编辑，但不带 `dock` 或 `layer`（关闭时已移除；需要时请重新添加）。`mode` 会被忽略；若提供了 `title` 和 `role`，则会替换旧值；`listen` 的行为与任何 `o` 一样。与新的 inline `o` 一样，它会关闭缓冲区中实时的 inline surface（如同 `keep:true`），并丢弃 screen surface；若重新接管的 ID 已处于实时状态，则不做任何操作。程序在停止/重新启动周期（例如外部编辑器）后重新接管 surface，使对话记录能在原处继续，而不是再打印一份。如果该 ID 不在此窗格中，Tern 会答复 `{"ev":"gone","ids":["s1"]}`（除非 `o` 设置了 `listen:false`），此时应打开新的 surface。
 - **暂停。** 帧操作 `["suspend"]` 和 `["resume"]` 会暂时把窗格交还给网格（例如运行交互式 shell 命令或外部 `$EDITOR`）。暂停的 surface 保留原位且不会取得指针焦点；网格输出会出现在它下方。
 - **崩溃安全。** 窗格进程退出时，所有实时 surface 都会关闭：inline 和 flow surface 按 `keep:true` 处理（已退出的窗格仍可供查看），screen surface 则会丢弃。RIS（`ESC c`）会清除屏幕及其上的 surface。此后程序会被视为已退出，Tern 不再发送任何内容，直到有操作请求（`q`）或打开 surface（`o`）。
 - **回到提示符。** shell 提示符（OSC 133;A）表示程序已退出。Tern 会丢弃窗格中的所有 inline 和 screen surface，包括通过 `keep:true` 关闭的 surface，因此退出会话程序会将其对话记录从窗格中移除，并让 shell 行恢复原样。如果程序没有在 inline surface 锚点下方的网格中写入任何内容，锚点行会撤销，shell 光标也会回到程序启动前的位置。flow surface 和 Tern 自己的命令 Lens 块会保留：它们属于命令输出。
@@ -80,13 +80,13 @@
 
 ## 在网格中锚定
 
-inline 或 flow surface 恰好占据一个网格行，即它的**锚点**。执行 `o` 时，如果光标所在行有内容（光标位于第 0 列之后、存在文本或另一个锚点），Tern 会先结束该行；随后将光标行变为锚点，并把光标移到下一行起始处。锚点是 surface 在网格布局中唯一占用的行，因此，即使滚屏内容深处的节点增长、缩小、出现或消失，也不会移动、插入或重新折行任何网格行。调整大小时，锚点不会与折行后的行合并，不会作为空行被裁剪，并且像其他行一样滚入历史记录。快照会连同文档一起保存锚点。
+inline 或 flow surface 恰好占据一个网格行，即它的**锚点（anchor）**。执行 `o` 时，如果光标所在行有内容（光标位于第 0 列之后、存在文本或另一个锚点），Tern 会先结束该行；随后将光标行变为锚点，并把光标移到下一行起始处。锚点是 surface 在网格布局中唯一占用的行，因此，即使回滚区深处的节点增长、缩小、出现或消失，也不会移动、插入或重新折行任何网格行。调整大小时，锚点不会与折行后的行合并，不会作为空行被裁剪，并且像其他行一样滚入历史记录。快照会连同文档一起保存锚点。
 
-surface 的生命周期与其锚点行完全相同。该行从滚屏内容末尾滚出、被擦除（`ESC [2J`、`clear`）、在滚动区域内滚走，或滚屏内容被清空时，surface 也会随之消失；如果其程序正在监听，打开状态的 surface 会收到 `{"ev":"gone","sf":"s1","ids":["s1"]}`。
+surface 的生命周期与其锚点行完全相同。该行从回滚区末尾滚出、被擦除（`ESC [2J`、`clear`）、在滚动区域内滚走，或回滚区被清空时，surface 也会随之消失；如果其程序正在监听，打开状态的 surface 会收到 `{"ev":"gone","sf":"s1","ids":["s1"]}`。
 
 Tern 将窗格绘制为固定高度的网格行序列，各序列之间穿插自然高度的 surface 块。选择、鼠标报告、链接、查找和光标都会遵循这一布局。
 
-**滚动锚定。** 当用户正在查看的内容上方发生高度变化时（例如滚屏内容中的折叠卡片展开、过去的条目被替换），视图会继续停留在视口中原本显示的内容上，不会跳动。在 surface 内，滚动位置由 `main` 中的子节点及其内部偏移决定，因此上方子节点高度变化时，滚动位置也会相应调整。当视图跟随实时末尾时，尾部则会保持固定。对视野之外节点执行的操作会立即应用到文档；其布局会等节点进入视野后再计算，在此之前使用估算值。
+**滚动锚定（scroll anchoring）。** 当用户正在查看的内容上方发生高度变化时（例如回滚区中的折叠卡片展开、过去的条目被替换），视图会继续停留在视口中原本显示的内容上，不会跳动。在 surface 内，滚动位置由 `main` 中的子节点及其内部偏移决定，因此上方子节点高度变化时，滚动位置也会相应调整。当视图跟随实时末尾时，尾部则会保持固定。对视野之外节点执行的操作会立即应用到文档；其布局会等节点进入视野后再计算，在此之前使用估算值。
 
 ## 区域
 
@@ -122,7 +122,7 @@ ESC _ tsp;f;{"sf":"s1","s":1,"ops":[
 <figcaption>一个 inline surface：上方是 <code>main</code>，底部是 <code>dock</code>，<code>layer</code> 中的覆盖层位于二者之上。</figcaption>
 </figure>
 
-每个区域都会绘制到自己的元素中，而不是绘制到某种 kind 的节点中：区域节点的 kind 及除 `role` 外的 props 都会被忽略（`col` 不会绘制 `.sf-col`，其 `gap` 或 `class` 也不起作用），其子节点会直接放入区域元素。可通过以下选择器设置区域样式：
+每个区域都会绘制到自己的元素中，而不是绘制到某种类型（kind）的节点中：区域节点的类型及除 `role` 外的属性（props）都会被忽略（`col` 不会绘制 `.sf-col`，其 `gap` 或 `class` 也不起作用），其子节点会直接放入区域元素。可通过以下选择器设置区域样式：
 
 ```html
 <div class="sf-region sf-main" data-scope="sf1" data-surface="omp.session" data-role="…">…</div>
@@ -136,7 +136,7 @@ ESC _ tsp;f;{"sf":"s1","s":1,"ops":[
 | 单个区域 | `.sf-main`、`.sf-dock`、`.sf-layer` |
 | 按 `o` 的 `role` 选择 | `[data-surface='omp.session']`（全部三个区域） |
 | 按程序的 `hello` `app` 选择 | `[data-app='hermes']`（全部三个区域） |
-| 按区域节点的 `role` prop 选择 | `.sf-main[data-role='…']` |
+| 按区域节点的 `role` 属性选择 | `.sf-main[data-role='…']` |
 | 位于模态框、全屏覆盖层或 `picker` 下方 | `.sf-main.sf-covered`、`.sf-dock.sf-covered` |
 
 screen surface 的区域共享其覆盖范围：`main` 占据全部高度并自行滚动（`reveal` 会滚动它，而不是窗格），`dock` 位于 `main` 下方。

@@ -1,10 +1,10 @@
 # 进度与动态效果
 
-这些元素种类用于展示进行中的工作和数量。Tern 会自行运行所有动画，因此你的插件无需发送帧：只需发送一次 `spinner`、`shimmer` 或 `elapsed`，Tern 就会持续让它动起来，直到节点发生变化或消失。要表达“忙碌”，使用 `spinner` 或 `shimmer`；要展示数据尚未到达的视图形状，使用 `skeleton`；要显示运行中的计时器，使用 `elapsed`；要显示吞吐量数值，使用 `rate`；要显示已知（或未知）的完成比例，使用 `progress`；要显示用量等水平或整体的组成，使用 `meter`；要显示一组数据或组成部分，使用 `chart`；要显示 omp 的思考力度字形，使用 `effort`。
+这些元素用于显示工作进度（progress）和数量。Tern 会自行运行所有动画，因此你的插件无需发送帧：只需发送一次 `spinner`、`shimmer` 或 `elapsed`，Tern 就会持续播放动画，直到节点发生变化或消失。要表达“忙碌”，使用 `spinner` 或 `shimmer`；要展示数据尚未到达的视图形状，使用 `skeleton`；要显示运行中的计时器，使用 `elapsed`；要显示吞吐量数值，使用 `rate`；要显示已知（或未知）的完成比例，使用 `progress`；要显示用量等水平或整体的组成，使用 `meter`；要显示一组数据或组成部分，使用 `chart`；要显示 omp 的思考力度字形，使用 `effort`。
 
 | 种类 | 构建器 | 绘制内容 |
 | --- | --- | --- |
-| [`spinner`](#spinner) | `tern.ui.node("spinner", …)` | 活动指示器，可带可选标签 |
+| [`spinner`](#spinner) | `tern.ui.node("spinner", …)` | 加载指示器，可带可选标签 |
 | [`shimmer`](#shimmer) | `tern.ui.node("shimmer", …)` | 有一道亮光扫过的文本 |
 | [`skeleton`](#skeleton) | `tern.ui.node("skeleton", …)` | 内容仍在加载时显示的占位形状（线条、头像、行、磁贴或块） |
 | [`elapsed`](#elapsed) | `tern.ui.node("elapsed", …)` | 实时计时器或倒计时（`12.3s`、`4:05`） |
@@ -37,16 +37,16 @@ Tern 会在每个区域（`.sf-main`、`.sf-dock`、`.sf-layer`）上设置状�
 
 ## `spinner`
 
-行内活动指示器，可选地在后面跟一个标签。它按内容确定尺寸，且不会收缩（`flex: none`）。指示器使用 `tone` 指定的颜色；未指定时使用强调色。标签使用文本颜色。
+行内加载指示器（spinner）后面可以带一个标签。它按内容确定尺寸，且不会收缩（`flex: none`）。指示器使用 `tone` 指定的颜色；未指定时使用强调色。标签使用文本颜色。
 
-没有标签的 spinner 在指示器后没有间距，因为其标签元素在有内容之前保持隐藏（`.sf-hidden`）。如果未设置 `aria`，spinner 会获得 `role="img"`，并将 `aria-label` 设为标签的纯文本；没有标签时则设为 `"Working"`。
+加载指示器没有标签时，后面不留间距，因为其标签元素在有内容之前保持隐藏（`.sf-hidden`）。如果未设置 `aria`，加载指示器会获得 `role="img"`，并将 `aria-label` 设为标签的纯文本；没有标签时则设为 `"Working"`。
 
 **构建：** `tern.ui.node("spinner", { style = "dots", label = "Fetching" })`。没有专用构建器。
 
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
 | `style` | `"braille"` \| `"dots"` \| `"starburst"` \| `"orbit"` | `"braille"` | 指示器。未知值会绘制为 `braille` |
-| `label` | Spans（字符串或 span 列表） | 无 | 指示器后的文本。Span token 和 `fx` 的用法与 [`text`](text.md) 相同 |
+| `label` | Spans（字符串或文本片段列表） | 无 | 指示器后的文本。文本片段（span）的标记和 `fx` 的用法与 [`text`](text.md) 相同 |
 | `tone` | Tone | accent | 指示器颜色（`[data-tone]`） |
 | `aria` | string | 标签文本或 `"Working"` | 无障碍名称。设置此项也会移除自动添加的 `role="img"` |
 
@@ -108,8 +108,8 @@ return ui.col({
 ```
 
 <figure class="tn-figure">
-<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-motion-spinner.light.png" srcset="../assets/figures/elements-motion-spinner.light.png 2x" alt="四种 spinner 样式：braille、starburst、dots 和 orbit，每种都以自身名称作为标签并使用强调色；下方是 info 色调的 dots spinner，标签为 Syncing 3 repos">
-<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-motion-spinner.dark.png" srcset="../assets/figures/elements-motion-spinner.dark.png 2x" alt="四种 spinner 样式：braille、starburst、dots 和 orbit，每种都以自身名称作为标签并使用强调色；下方是 info 色调的 dots spinner，标签为 Syncing 3 repos">
+<img class="tn-light" loading="lazy" decoding="async" src="../assets/figures/elements-motion-spinner.light.png" srcset="../assets/figures/elements-motion-spinner.light.png 2x" alt="四种加载指示器样式：braille、starburst、dots 和 orbit，每种都以自身名称作为标签并使用强调色；下方是 info 色调的 dots 加载指示器，标签为 Syncing 3 repos">
+<img class="tn-dark" loading="lazy" decoding="async" src="../assets/figures/elements-motion-spinner.dark.png" srcset="../assets/figures/elements-motion-spinner.dark.png 2x" alt="四种加载指示器样式：braille、starburst、dots 和 orbit，每种都以自身名称作为标签并使用强调色；下方是 info 色调的 dots 加载指示器，标签为 Syncing 3 repos">
 <figcaption>每种样式在循环中的一个瞬间，以及带色调和样式化标签的 spinner。</figcaption>
 </figure>
 
@@ -117,18 +117,18 @@ return ui.col({
 
 一道亮光从左向右扫过标签。用于表达“正在工作”的消息。无论标签多长，光带都会在 2 s 内扫过整个标签，然后重新开始。文本会保留空白（`white-space: pre`）。节点的 `aria-label` 是纯文本。
 
-任何 span 也可以使用同样的效果，写作 `fx = "shimmer"`（参见[文本](text.md)）。
+任何文本片段也可以使用同样的效果，写作 `fx = "shimmer"`（参见[文本与代码](text.md)）。
 
 **构建：** `tern.ui.node("shimmer", { text = "Thinking…" })`。
 
 | 属性 | 类型 | 默认值 | 含义 |
 | --- | --- | --- | --- |
-| `spans` | span 列表 | 无 | 样式化文本。当它是数组时优先于 `text` |
+| `spans` | 文本片段列表 | 无 | 样式化文本。当它是数组时优先于 `text` |
 | `text` | string | 无 | 纯文本；`spans` 不是数组时使用 |
 | `mode` | `"classic"` \| `"kitt"` | `"classic"` | `classic` 从左向右扫过后重新开始。`kitt` 来回反弹（`animation-direction: alternate`，class `.kitt`） |
-| `palette` | 由 span token 构成的 `{ low?, mid?, high? }` | 主题文本颜色 | 三种扫光颜色。每个值的第一个 span token 会将 `--sh-lo` / `--sh-mid` / `--sh-hi` 设为 `var(--sf-c-<token>)`。使用颜色 token（`muted`、`dim`、`accent`、`info`、`success`、…）；omp 主题 token 会映射为对应 token（`toolDiffAdded` → `ins`）。缺少键、未知 token 或不代表颜色的 token（`strong`）都会回退到默认值 |
+| `palette` | 由文本片段标记构成的 `{ low?, mid?, high? }` | 主题文本颜色 | 三种扫光颜色。每个值的第一个文本片段标记会将 `--sh-lo` / `--sh-mid` / `--sh-hi` 设为 `var(--sf-c-<token>)`。使用颜色标记（`muted`、`dim`、`accent`、`info`、`success`、…）；omp 主题标记会映射为对应标记（`toolDiffAdded` → `ins`）。缺少键、未知标记或不代表颜色的标记（`strong`）都会回退到默认值 |
 
-每个 span 的样式 token 会成为包裹该 span 文本的 `sf-t-<token>` class。扫光会绘制在文本上，因此扫动时 span 上的颜色 token 不会显示。其他 token（如 `strong`）仍会生效。
+每个文本片段的样式标记会成为包裹该片段文本的 `sf-t-<token>` class。扫光会绘制在文本上，因此扫动时文本片段上的颜色标记不会显示。其他标记（如 `strong`）仍会生效。
 
 **子节点：**无（忽略）。
 
@@ -481,7 +481,7 @@ return ui.col({
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
 | `value` | number | 该部分占整体的比例。各部分按顺序限制，确保总和不超过 1：溢出的部分会被截断，之后的部分值为 0 |
-| `token` | string | 颜色：span token（`success`、`error`、`muted`、…）或 omp 主题 token（`toolDiffAdded`、…），后者会映射为语义 token。填充使用该 token 所绘制文本的颜色。`"track"` 表示间隔：该部分保留位置，但绘制为空轨道 |
+| `token` | string | 颜色：文本片段标记（`success`、`error`、`muted`、…）或 omp 主题标记（`toolDiffAdded`、…），后者会映射为语义标记。填充使用该标记所绘制文本的颜色。`"track"` 表示间隔：该部分保留位置，但绘制为空轨道 |
 | `label` | string | 该部分的工具提示，也用于 meter 的默认 `title` |
 | `hatch` | boolean | 在填充上绘制斜线，用于标示预留或估算部分 |
 
@@ -601,7 +601,7 @@ Tern 可将系列数据绘制为 **热力图**（日历样式的单元网格）�
 | --- | --- | --- | --- |
 | `kind` | `"heatmap"` \| `"bars"` \| `"spark"` \| `"line"` \| `"area"` \| `"donut"` \| `"scatter"` | `"heatmap"` | 图表类型。其他任何值都会绘制为热力图 |
 | `size` | `"sm"` \| `"md"` \| `"lg"` | `"md"` | 热力图单元为 8 / 11 / 13 px。条形高 2 / 4 / 8 行。spark 始终高一行。`line`/`area`/`scatter`：绘图区高 60 / 112 / 176 px（字体 13 px 时；宽度填满）。`donut`：圆环直径为 76 / 112 / 152 px。其他值按 `md` 绘制 |
-| `token` | span token | `accent` | 填充颜色，设为 `--chart-c`：用于条形、单元、折线或面积图的第一个系列、环形图的第一个分段、散点图的第一个分组及未分组的点。未设置 `token` 的后续系列、分段和分组依次使用 `--chart-2` … `--chart-10`（紫、琥珀、绿、青、红，然后是从主题颜色生成的四种色调），之后重新从头开始 |
+| `token` | 文本片段标记 | `accent` | 填充颜色，设为 `--chart-c`：用于条形、单元、折线或面积图的第一个系列、环形图的第一个分段、散点图的第一个分组及未分组的点。未设置 `token` 的后续系列、分段和分组依次使用 `--chart-2` … `--chart-10`（紫、琥珀、绿、青、红，然后是从主题颜色生成的四种色调），之后重新从头开始 |
 | `summary` | Spans | 无 | 图表下方的一行文本，也是其无障碍名称 |
 | `series`（`bars`、`spark`） | `{ { value, label?, title?, tone? } }` | 无 | 每个条目按顺序绘制一条柱。高度根据数值域（`min`..`max`）确定；值为零、负数或缺失时绘制 1 px 短线。柱宽最多 24 px（spark 为 4 px），并共用所在行的宽度。工具提示使用 `title`，否则使用 `label`。`tone` 会为该柱填色，而非使用 `token` |
 | `series`（`line`、`area`，单系列） | `{ number \| { value?, label?, title? } }` | 无 | 每个条目在绘图区域中均匀放置一个数据点。没有数值的条目（`null`，或没有 `value` 的表）表示间隙：折线会在该处断开。未提供 `labels` 时，`label` 是数据点的 x 标签；`title` 会替换该点的工具提示 |
@@ -609,7 +609,7 @@ Tern 可将系列数据绘制为 **热力图**（日历样式的单元网格）�
 | `series`（`donut`） | `{ number \| { value, label?, token?, title? } }` | 无 | 每个条目绘制一个分段，从顶部顺时针排列，大小按其占总量的份额确定。`value` 为零、负数或缺失时不会绘制分段，但会保留图例行。`title` 会替换分段的工具提示 |
 | `labels` | `{ string }` | 条目中的 `label`（单系列） | `line`/`area`：按数据点索引设置 x 标签。`""` 会让数据点不带标签。超过 8 个标签时会均匀抽稀。第一个标签与绘图区域左边缘对齐，最后一个与右边缘对齐 |
 | `unit` | string | 无 | `line`/`area`/`donut`：追加到 Tern 输出的每个数值之后（工具提示、最后的数值、环形图总数和图例）。货币符号（`$`、`€`、`£`、`¥`）放在数值前（`$51.4`）；`%`、`×` 和 `°` 紧跟数值（`64%`）；其他单位在空格后显示（`182 ms`） |
-| `last` | `boolean` \| Spans | `true` | 单系列 `line`/`area`：最后一个数据点旁的标签。`true` 会显示其数值和 `unit`；文本或 spans 会替代该数值；`false` 会隐藏标签。多系列不会显示该标签 |
+| `last` | `boolean` \| Spans | `true` | 单系列 `line`/`area`：最后一个数据点旁的标签。`true` 会显示其数值和 `unit`；文本或文本片段会替代该数值；`false` 会隐藏标签。多系列不会显示该标签 |
 | `min`、`max` | number | `0`、系列或标记中的最大值 | `bars`/`spark`：固定数值域。数值会限制在该范围内。退化域（`max ≤ min` 或非有限值）会让所有条形都为空。`line`/`area`：见下文。对于 `chart` 节点，它们是数值，而不是通用 `{ w, h }` 尺寸范围 |
 | `marks` | `{ { value, tone?, title? } }` | 无 | `bars`/`spark`/`line`/`area`：在数值单位对应的位置横跨图表绘制水平虚线参考线（目标值、限制值）。`tone` 设置线条颜色（默认：muted 前景色）；悬停时 `title` 是其工具提示。超出数值域的标记会限制到域的边缘 |
 | `total` | Spans | 数值总和及 `unit` | `donut`：环形图中间显示的内容 |
@@ -903,7 +903,7 @@ return ui.node("chart", {
 
 ## `effort`
 
-omp 输入区标签上的思考力度字形。它专为 omp 构建，但任何插件都可以显示。它绘制一个 14 px 圆环，每个等级按顺时针方向填充六分之一，并使用该等级对应的颜色。达到 `max` 时圆环闭合并“燃烧”：一圈火焰从圆环上方升起，内部有一个余烬，两者都会闪烁。其他任何等级（例如尚未解析的 `auto`）都会绘制虚线空圆环，并设置 class `unknown`。
+omp 消息输入框标签上的思考力度字形。它专为 omp 构建，但任何插件都可以显示。它绘制一个 14 px 圆环，每个等级按顺时针方向填充六分之一，并使用该等级对应的颜色。达到 `max` 时圆环闭合并“燃烧”：一圈火焰从圆环上方升起，内部有一个余烬，两者都会闪烁。其他任何等级（例如尚未解析的 `auto`）都会绘制虚线空圆环，并设置 class `unknown`。
 
 等级变化时，圆弧会扫至新的填充位置，火焰会交叉淡入淡出（CSS 过渡）。首次显示时，圆弧会在 0.6 s 内从空状态扫入。处于 `.sf-paused` 状态时，火焰会保持静止。
 
@@ -924,7 +924,7 @@ omp 输入区标签上的思考力度字形。它专为 omp 构建，但任何�
 | `xhigh` | 5/6 | `error` |
 | `max` | 全满，燃烧状态 | `error`（与火焰混合） |
 
-颜色是 span token 对应的颜色（`--sf-c-<token>`）。在 `max` 时，轨道和圆弧会淡出，改由带火焰渐变描边的圆环取代。节点具有 `role="meter"`、`aria-valuemin` 0、`aria-valuemax` 6、`aria-valuenow` 等级数值（尚未解析时为 0），以及表示等级的 `aria-valuetext`。
+颜色是文本片段标记对应的颜色（`--sf-c-<token>`）。在 `max` 时，轨道和圆弧会淡出，改由带火焰渐变描边的圆环取代。节点具有 `role="meter"`、`aria-valuemin` 0、`aria-valuemax` 6、`aria-valuenow` 等级数值（尚未解析时为 0），以及表示等级的 `aria-valuetext`。
 
 **子节点：**无（忽略）。
 
@@ -980,7 +980,7 @@ return ui.node("row", { gap = "lg" }, cells)
 ## 相关页面
 
 - [元素](index.md)：通用 props 和完整 kind 索引。
-- [文本](text.md)：span token 和 `fx = "shimmer"` span 效果。
-- [设置视图样式](../styles/index.md)：样式表、钩子和状态 class，例如 `.sf-paused`。
+- [文本与代码](text.md)：文本片段标记和 `fx = "shimmer"` 文本片段效果。
+- [为视图设置样式](../styles/index.md)：样式表、钩子和状态 class，例如 `.sf-paused`。
 - [变量](../styles/variables.md)：`--accent`、`--t1`…`--t4`、`--l1`…`--l3`、tone 颜色。
 - [支持的 CSS](../styles/css.md)：`@keyframes`、动画和过渡支持。

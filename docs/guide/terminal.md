@@ -1,16 +1,16 @@
 # 终端
 
-Shell 块就是运行 Shell 的终端。可在 Settings › General › Shell › Shell 中指定使用哪个 Shell，留空则运行你的登录 Shell。
+Shell 块（shell block）就是运行 Shell 的终端。可在 Settings › General › Shell › Shell 中指定使用哪个 Shell，留空则运行你的登录 Shell。
 
 ## Shell 集成 {#shell-integration}
 
-Tern 启动 zsh、bash、fish、nushell 和 PowerShell 时，会在你的启动文件执行完毕后加载 [Shell 集成](../guides/shell.md)。Shell 集成会告诉 Tern 每个提示符和每条命令的起止位置、命令的退出状态、目录和标题。命令 Lens、提示符跳转、折叠、原生提示符和块的忙碌状态都依赖这些信息。
+Tern 启动 zsh、bash、fish、nushell 和 PowerShell 时，会在你的启动文件执行完毕后加载 [Shell 集成](../guides/shell.md)。Shell 集成（shell integration）会告诉 Tern 每个提示符和每条命令的起止位置、命令的退出状态、目录和标题。命令 Lens、提示符跳转、折叠、原生提示符和块的忙碌状态都依赖这些信息。
 
 开启 Settings › Terminal › Prompt › Native prompt 后，Tern 会自行绘制 Shell 的提示符行。用 **Prompt style…** 和 **Prompt segments…** 可设置提示符的外观。
 
 ## 命令 Lens {#command-lenses}
 
-对于 git、ls、cargo 和 docker 等能识别的命令，Tern 会用表格、树和徽章等原生视图显示输出。单击一下即可查看原始输出。你可以在 Settings › Terminal › Programs › Native command output 中关闭这项功能，也可以在 Settings › Lenses 中单独开启或关闭各个内置 Lens。插件也可以添加自己的 Lens（参见[命令 Lens](../guides/lenses.md)）。
+对于 git、ls、cargo 和 docker 等能识别的命令，Tern 的命令 Lens（command lens）会用表格、树和徽标等原生视图显示输出。单击一下即可查看原始输出。你可以在 Settings › Terminal › Programs › Native command output 中关闭这项功能，也可以在 Settings › Lenses 中单独开启或关闭各个内置 Lens。插件也可以添加自己的 Lens（参见[命令 Lens](../guides/lenses.md)）。
 
 同一设置区还有以下选项：
 
@@ -30,7 +30,7 @@ Tern 启动 zsh、bash、fish、nushell 和 PowerShell 时，会在你的启动�
 | **Clear screen and scrollback** | ⇧⌘K (Ctrl+Shift+K) |
 | **Open scrollback in editor** | Mac 上无快捷键 (Ctrl+Shift+H) |
 
-Settings › Terminal › Scrolling › Scrollback 用于设置每个终端保留的行数。在同一设置区还可以设置平滑滚动、滚动条和滚动速度。**Restart shell** 会重启块中的 Shell。
+Settings › Terminal › Scrolling › Scrollback 用于设置每个终端的回滚区（scrollback）保留多少行。在同一设置区还可以设置平滑滚动、滚动条和滚动速度。**Restart shell** 会重启块中的 Shell。
 
 ## 链接 {#links}
 

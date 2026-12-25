@@ -1,6 +1,6 @@
 # Carly
 
-Carly 命令可让脚本和截图中的助手进入对话、工具、语音和定时任务等状态，也可以运行她的真实 Tern 工具。你可以使用模拟轮次在不启动 omp 的情况下测试她的 UI，也可以在没有代理的情况下通过工具调用检查或更改窗口。此命令系列仅适用于桌面端；无头窗口绝不会启动 omp。
+Carly 命令可让脚本和截图中的助手进入对话、工具、语音和定时任务等状态，也可以运行她的真实 Tern 工具。你可以使用模拟轮次（simulated turn）在不启动 omp 的情况下测试她的 UI，也可以在没有智能体的情况下通过工具调用检查或更改窗口。此命令系列仅适用于桌面端；无头窗口绝不会启动 omp。
 
 ## 打开和附件
 
@@ -27,10 +27,10 @@ Carly 命令可让脚本和截图中的助手进入对话、工具、语音和�
 | `carly reply "<markdown>"` | 开始并结束一个用户轮次，并提供最终回答。 |
 | `carly fail "<message>"` | 以错误结束用户轮次，包括正在等待的问题。 |
 | `carly step run\|ok\|bad ["<label>"]` | 记录正在运行、已完成或失败的工具步骤。 |
-| `carly command run\|ok\|bad ["<command line>"]` | 记录相同的步骤状态，并以 shell 命令形式显示。 |
+| `carly command run\|ok\|bad ["<command line>"]` | 记录相同的步骤状态，并以 Shell 命令形式显示。 |
 | `carly history "<file>"` | 提供 omp 在此窗口打开前保留的内容：一个 JSON 数组，包含 omp 的消息，与其 RPC `get_messages` 的回答相同。 |
 
-这些命令提供对话事件；`command` 不会执行其命令行。重复步骤标签会更新该步骤。`ask`、`queue`、`stream`、`reply` 和 `fail` 的文本必须包含非空白字符；步骤标签可以为空。在真实窗口中，提交问题也可能到达正在运行的代理；模拟不会等待代理回答。
+这些命令提供对话事件；`command` 不会执行其命令行。重复步骤标签会更新该步骤。`ask`、`queue`、`stream`、`reply` 和 `fail` 的文本必须包含非空白字符；步骤标签可以为空。在真实窗口中，提交问题也可能到达正在运行的智能体；模拟不会等待智能体回答。
 
 `state.carly.phase` 描述当前活动。`turns` 按从旧到新的顺序保存完整对话，每个轮次包含 `kind`（`asked`、`spoken`、`task`、`alert` 或 `flush`）、`past`（表示它来自 `history`）、`started`、`task`、`asked`、`steps`、`unfolded`、`answer`、`error` 和 `done`。步骤状态值为 `running`、`done` 和 `failed`。`state.carly.past` 的值为 `unasked`、`loading`、`loaded` 或 `{ "failed": … }`：表示 Carly 块（通过命令面板中的 New Carly block 打开）是否已取得此窗口打开前的对话。无头窗口不会向 omp 请求对话：显示 Carly 块时即将其标记为已加载，而 `history` 则会提供对话。
 
@@ -64,18 +64,18 @@ shot carly-answer
 
 | 工具 | 作用 |
 | --- | --- |
-| `inspect` | 读取结构化的窗口、会话、主机、标签页、窗格、代理、设置、进程或块数据，不改变焦点。 |
+| `inspect` | 读取结构化的窗口、会话、主机、标签页、窗格、智能体、设置、进程或块数据，不改变焦点。 |
 | `configure` | 通过常规保存路径应用经过验证的设置补丁。 |
-| `actions` | 查找内置和插件操作，或按 id 或精确标签运行操作。 |
+| `actions` | 查找内置和插件操作，或按 ID 或精确标签运行操作。 |
 | `processes` | 列出此机器采样到的进程，或向正数 PID 发送信号。 |
 | `session` | 列出、切换、创建、重命名或关闭会话。 |
 | `arrange` | 重命名、更改颜色、重新排序并重新分组标签页和块。 |
 | `read_block` | 读取块的可见内容，包括未保存的文件文本和原生块数据。 |
 | `send_input` | 向终端发送按键、文本以及可选的 Enter，并可选择等待输出。 |
-| `run_command` | 通过常规处理器按 id 运行 Tern 命令。 |
-| `canvas_read` | 列出画布块中的形状（id、页面框、文本、样式）、视图、选中项和步骤计数。 |
+| `run_command` | 通过常规处理器按 ID 运行 Tern 命令。 |
+| `canvas_read` | 列出画布块中的形状（ID、页面框、文本、样式）、视图、选中项和步骤计数。 |
 | `canvas_shot` | 将画布区域（默认是块所显示的区域）渲染为模型可见的 PNG。 |
-| `canvas_edit` | 按 id 添加、移动、调整大小、旋转、更改样式、重新输入文本、分组、排列或删除形状，作为一个撤销步骤；编辑失败时不会应用任何更改。 |
+| `canvas_edit` | 按 ID 添加、移动、调整大小、旋转、更改样式、重新输入文本、分组、排列或删除形状，作为一个撤销步骤；编辑失败时不会应用任何更改。 |
 | `canvas_history` | 列出、撤销或重做画布块的步骤。 |
 | `lua` | 使用 Carly 的 Tern API 和已注册的插件导出项运行 Lua。 |
 
@@ -118,11 +118,11 @@ carly ok
 | `carly task fire <id>` | 立即触发任务的检查或模型轮次。 |
 | `carly task run <id> ["<text>"]` | 模拟成功完成该任务的轮次；如有需要，会先启动该轮次。 |
 | `carly task fail <id> ["<message>"]` | 模拟任务轮次失败；如有需要，会先启动该轮次。 |
-| `carly task event command_finished <pane> <status> ["<line>"]` | 向定时任务检查传递模拟的 shell 完成事件。 |
+| `carly task event command_finished <pane> <status> ["<line>"]` | 向定时任务检查传递模拟的 Shell 完成事件。 |
 
-任务 id 是无符号 32 位整数；`0` 是内置心跳任务。窗格 id 是无符号 64 位整数，退出状态是有符号 32 位整数。完成文本、错误消息和命令行可以为空。模拟的完成事件时长固定为 1200 ms；它不会运行 shell 命令。
+任务 ID 是无符号 32 位整数；`0` 是内置心跳任务。窗格 ID 是无符号 64 位整数，退出状态是有符号 32 位整数。完成文本、错误消息和命令行可以为空。模拟的完成事件时长固定为 1200 ms；它不会运行 Shell 命令。
 
-`add` 规范要求包含字符串 `title`，并且必须提供 `when` 或 `on` 之一，不能同时提供二者。它接受 `id`、`check`、`prompt`、`pane`、`once`、`paused` 和事件字段 `expires`。对于单次触发和事件触发，`once` 默认为 true；其他情况下默认为 false；`paused` 默认为 false。事件过期时间默认为 `12h`，且必须在未来七天内。不能通过这种方式添加或替换任务 id `0`。无效规范和检查会使命令失败；检查会在任务保存前编译并进行试运行。新 id 会在 `state.carly.last_tool.text` 中返回。
+`add` 规范要求包含字符串 `title`，并且必须提供 `when` 或 `on` 之一，不能同时提供二者。它接受 `id`、`check`、`prompt`、`pane`、`once`、`paused` 和事件字段 `expires`。对于单次触发和事件触发，`once` 默认为 true；其他情况下默认为 false；`paused` 默认为 false。事件过期时间默认为 `12h`，且必须在未来七天内。不能通过这种方式添加或替换任务 ID `0`。无效规范和检查会使命令失败；检查会在任务保存前编译并进行试运行。新 ID 会在 `state.carly.last_tool.text` 中返回。
 
 如果 Carly 正忙，`fire` 会保留重试行为；它不会等待模型回答。`run` 和 `fail` 会将完成事件路由到指定任务，而不是排队中的用户问题。`HEARTBEAT_OK` 表示静默完成。成功的单次任务会完成其计划；失败则会记录失败结果。普通窗口会持久保存计划；临时无头会话则不会。查看 `state.carly.tasks`、`peek` 和带任务标签的 `turns` 获取结果；调度规范请参阅[扩展 Carly](../guides/carly.md)。
 

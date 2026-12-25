@@ -1,6 +1,6 @@
 # 路由打开与链接
 
-路由让插件的 Window 端决定有人打开文件或跟随链接时会发生什么：改为打开插件块、重定向到另一个 URL 或路径，或完全自行处理。路由在 Tern 内置处理之前运行，因此可以接管不存在的路径以及 Tern 不认识的 URL 方案。
+路由（route）让插件的 Window 端决定有人打开文件或跟随链接时会发生什么：改为打开插件块、重定向到另一个 URL 或路径，或完全自行处理。路由在 Tern 内置处理之前运行，因此可以接管不存在的路径以及 Tern 不认识的 URL 方案。
 
 ```lua
 tern.route.open(function(req, _cx)
@@ -18,7 +18,7 @@ end)
 | `tern.route.open(fn)` | 用户请求打开的文件。 | `fn(req, cx) -> decision?` |
 | `tern.route.link(fn)` | 在窗格和块中跟随的链接，以及系统交给 Tern 的 URL。 | `fn(link, cx) -> decision?` |
 
-两者都只能在 Window 端使用。插件可以分别注册多个处理器。处理器先按插件 ID 顺序运行，再按插件内的注册顺序运行，直到有一个返回决策；`nil` 会交给下一个处理器。所有处理器都放行后，Tern 才执行内置处理。
+两者都只能在 Window 端使用。插件可以分别注册多个处理器。处理器先按插件 ID 顺序运行，再按插件内的注册顺序运行，直到有一个返回路由决策（route decision）；`nil` 会交给下一个处理器。所有处理器都放行后，Tern 才执行内置处理。
 
 每次调用处理器的时间预算为 50 ms，并会获得一个全新的 `cx`。处理器出错（或返回表和 `nil` 以外的值）时，会显示提示 `Plugin <name>: route.open failed`（或 `route.link`），并按 `nil` 处理；随后运行下一个处理器。
 
@@ -58,7 +58,7 @@ end)
 | `link` | 在终端中点击文件路径；点击未被任何 `tern.route.link` 处理器接管的窗格内文件链接；点击文件块中的链接；打开 peek 的文件。 |
 | `system` | 系统操作：Finder 的 Open With、拖到 Dock 图标上、`--open-file`、第二次启动。 |
 | `cli` | 在窗格中运行 `tern open`（见[下文](#在窗格中运行-tern-open)）。 |
-| `carly` | 由 Carly 的 window 上下文打开文件；打开 URL 时会先查询 `tern.route.link`。 |
+| `carly` | 由 Carly 的 Window 上下文打开文件；打开 URL 时会先查询 `tern.route.link`。 |
 
 终端中打印的路径会直接交给 `tern.route.open`（来源为 `link`）；它是路径而不是 URL，因此 `tern.route.link` 不会收到它。`file://` URL 或指向文件的超链接则属于链接：`tern.route.link` 会先收到它；若没有处理器接管该链接，`tern.route.open` 才会收到该文件。
 
@@ -79,7 +79,7 @@ Tern 自行发起的打开操作不会经过路由：Files 窗格的预览、git
 - 终端窗格中的链接点击（URL 和 OSC 8 超链接）；
 - 窗格链接菜单中的“Open file”、“Open link”和“Open link in browser”项（“Open link in Tern”会直接打开浏览器块）；
 - 文件块和其他 surface 中的 URL 链接；
-- Host 端通过其副作用 `cx:open(target)` 请求打开的内容；
+- Host 端通过 `cx:open(target)` 这一副作用（effect）请求打开的内容；
 - 系统交给 Tern 的 URL（使用已注册给 Tern 的方案的链接）；
 - `tern.route.open` 决策中的 `url`。
 
@@ -101,7 +101,7 @@ Tern 自行发起的打开操作不会经过路由：Files 窗格的预览、git
 
 ## “Open with”菜单
 
-manifest 中声明了 `files` glob 的块类型，会在文件块的 ⋯ 菜单以及 Files 窗格中匹配文件的上下文菜单里显示“Open with `<title>`”项，但不会接管所有打开操作：
+在清单中声明了 `files` glob 的块类型，会在文件块的 ⋯ 菜单以及 Files 窗格中匹配文件的上下文菜单里显示“Open with `<title>`”项，但不会接管所有打开操作：
 
 ```toml
 [[blocks]]
@@ -121,7 +121,7 @@ path>}`。这些打开操作不会经过 `tern.route.open`。
 
 - 在会话守护进程的窗格中（通常情况），命令会与该守护进程通信；守护进程会将请求转发给一个接收打开请求的窗口：若当前焦点窗口显示此会话，则选择该窗口，否则选择最近连接的窗口。该窗口会以来源 `cli` 打开每个文件，先运行路由，再向命令返回结果。
 - 在不使用守护进程运行的窗口中的窗格内，命令会与窗口自身的 socket 通信，结果相同。
-- 如果没有窗口接收守护进程的打开请求，守护进程会自行打开文件，将会话布局作为编辑内容更新，所有已连接窗口都会采用该布局（若没有窗口显示该守护进程，则会为其启动一个窗口）。不会运行任何 window 端，因此没有路由会收到请求。
+- 如果没有窗口接收守护进程的打开请求，守护进程会自行打开文件，将会话布局作为编辑内容更新，所有已连接窗口都会采用该布局（若没有窗口显示该守护进程，则会为其启动一个窗口）。此时没有 Window 端运行，因此没有路由会收到请求。
 
 该命令会报告已打开的块；`--wait` 会等待这些块关闭。返回 `{block = …}` 的路由会将该块交给命令以便等待。返回 `{url = …}` 或 `{handled = true}` 的路由不会留下块，因此命令会失败并显示 `PATH cannot open in a file block`。由于 Tern 使用 `EDITOR='tern open --wait'` 编辑提交消息，因此除非插件为其打开块，否则应让 `origin == "cli"` 的打开操作保持原样。
 
@@ -189,6 +189,6 @@ end)
 ## 另请参阅
 
 - [块](blocks.md)：定义路由打开的块类型。
-- [命令、按键与覆盖](commands.md)：window `cx` 和递归保护。
+- [命令、按键与覆盖](commands.md)：Window 端的 `cx` 和递归保护。
 - [Window API](../reference/api-window.md)：`OpenRequest`、`LinkRequest` 和 `RouteDecision`。
 - [清单参考](../reference/manifest.md)：`[[blocks]] files`。

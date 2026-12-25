@@ -1,6 +1,6 @@
 # 传输
 
-TSP 通过 APC 字符串在窗格的 pty 上带内传输。这种方式可通过 ssh 工作，与程序写入的所有其他字节保持顺序，并允许 Tern 的会话守护进程保留并重放界面，而无需第二个通道。
+TSP 以 APC 字符串的形式，在窗格的伪终端（pty）上带内传输（in-band）。这种方式支持 ssh，能保持协议消息与程序写入的其他所有字节之间的顺序。Tern 的会话守护进程（session daemon）无需额外通道就能保留并重放 surface。
 
 ## 帧格式
 
@@ -19,18 +19,18 @@ Tern 读取的参数：
 | 参数 | 适用范围 | 含义 |
 | --- | --- | --- |
 | `c`, `m` | 任意 verb | [分块](#分块) |
-| `mime` | `b` | blob 的 MIME 类型（[Blob](#blob)） |
+| `mime` | `b` | 二进制数据块（blob）的 MIME 类型（[Blob](#blob)） |
 | `key`, `buf`, `seeded` | `o` | 为 Tern 会话守护进程重放的快照保留，且仅在此处读取：程序发送的 `o` 中这些参数会被忽略。 |
 
 | 动词 | 方向 | 含义 |
 | --- | --- | --- |
 | `q` | 程序 → 终端 | 查询：`hello`、blob 是否存在（[握手](handshake.md)） |
-| `o` | 程序 → 终端 | 打开一个界面（[界面](surfaces.md)） |
+| `o` | 程序 → 终端 | 打开一个[界面表面](surfaces.md)（surface） |
 | `f` | 程序 → 终端 | 一帧：文档操作的原子批次（[文档和帧](documents.md)） |
 | `b` | 程序 → 终端 | 一个 blob（见下文） |
 | `t` | 程序 → 终端 | 已废弃；忽略（[样式表和图标](theme.md)） |
 | `s` | 程序 → 终端 | 一个样式表（[样式表和图标](theme.md#样式表)） |
-| `x` | 程序 → 终端 | 关闭一个界面（[界面](surfaces.md)） |
+| `x` | 程序 → 终端 | 关闭一个 [surface](surfaces.md) |
 | `r` | 终端 → 程序 | 对 `q` 的回复 |
 | `e` | 终端 → 程序 | 一个事件（[输入和事件](input.md)） |
 
@@ -44,7 +44,7 @@ ESC _ tsp;f;{"sf":"s1","s":812,"ops":[["text","a41","append"," and then the pars
 
 ## 分块
 
-正文超过协商得到的 `apc` 限制（65 536 字节，除非 hello 回复另有说明）时，应拆分为多条具有相同 verb 的消息；每条消息都带有 `c=<chunk-id>`（由你选择的令牌），除最后一块外，每块还带有 `m=1`。Tern 会在解析前逐字节拼接正文，因此拆分点可以落在 UTF-8 字符中间，但不能使下一块正文以类似参数的片段开头（见下文）。拼接后的消息保留第一块的其他参数（例如 blob 的 `mime`）；后续块的参数会被忽略：
+正文超过协商得到的 `apc` 限制（65 536 字节，除非 hello 回复另有说明）时，应分块（chunking），拆成多条动词相同的消息；每条消息都带有 `c=<chunk-id>`（由你选择的令牌），除最后一块外，每块还带有 `m=1`。Tern 会在解析前逐字节拼接正文，因此拆分点可以落在 UTF-8 字符中间，但不能使下一块正文以类似参数的片段开头（见下文）。拼接后的消息保留第一块的其他参数（例如 blob 的 `mime`）；后续块的参数会被忽略：
 
 ```text
 ESC _ tsp;f;c=k7;m=1;{"sf":"s1","s":9,"ops":[["text","log","append","…first 65 000 bytes… ESC \
@@ -85,7 +85,7 @@ ESC _ tsp;b;mime=image/png;<base64> ESC \
 
 ## Windows
 
-在 Windows 上，pty 是 ConPTY，其 host（`OpenConsole.exe` 或 conhost）在两个方向上都位于 Tern 与程序之间。
+在 Windows 上，伪终端是 ConPTY。无论数据流向哪一端，都要经过 Tern 与程序之间的宿主进程（host），即 `OpenConsole.exe` 或 conhost。
 
 **终端 → 程序。** ConPTY 的输入解析器会丢弃 APC 字符串，因此 `ESC _ tsp;…` 输入永远不会到达程序。它会原样传递 OSC 字符串，所以 Tern 会将终端 → 程序消息写入 ConPTY，格式如下：
 
@@ -95,4 +95,4 @@ ESC ] 877 ; tsp ; <verb> [; <key>=<value>]* ; <body> ESC \
 
 正文逐字节保持相同，但 U+0080–U+009F 除外：解析器会处理字符串中的 C1 控制字符，而 U+009C 会终止字符串，因此这些码点（只会出现在 JSON 字符串内部）会以 JSON 转义 `\u0080`…`\u009f` 传输。应同时接受这两种帧格式，以及以 BEL 结束的 OSC 877，并将它们一视同仁。OSC 877 只会用于终端 → 程序方向；macOS 和 Linux 上的终端仍使用 APC。
 
-**程序 → 终端。** 消息仍使用 APC。Windows 自带的 conhost 会重新渲染程序输出并丢弃 APC，因此 TSP 需要使用 Tern 随附的 ConPTY（`conpty.dll` 和 `OpenConsole.exe`，安装在 `tern.exe` 旁边）。该 host 会原样将程序输出写入终端，并将 DA1 等查询交给终端处理，因此 hello 及其 DA1 哨兵会按顺序到达 Tern，并按顺序得到答复。
+**程序 → 终端。** 消息仍使用 APC。Windows 自带的 conhost 会重新渲染程序输出并丢弃 APC，因此 TSP 需要使用 Tern 随附的 ConPTY（`conpty.dll` 和 `OpenConsole.exe`，安装在 `tern.exe` 旁边）。该宿主进程会原样将程序输出写入终端，并将 DA1 等查询交给终端处理，因此 hello 及其 DA1 哨兵会按顺序到达 Tern，并按顺序得到答复。
